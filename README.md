@@ -6,14 +6,19 @@ Project Description: The purpose of this project is to develop a mobile and web-
 
 Team Members and Roles:
 Benjamin Birchall, Team Leader
+
 Jayden Hawkes, Deputy Team Leader
+
 Nicole Babb, Team Member
+
 Shane Henderson, Team Member
+
 Hayden McKenzie, Team Member
+
 Jarrod Strong, Team Member
 
-Project Charter:
+Project Charter: https://github.com/NerdyOgre254/Digital_Asset_Discovery_Platform/blob/main/Group3_ProjectCharter.docx
 
-Project Management Plan:
+Project Management Plan: https://github.com/NerdyOgre254/Digital_Asset_Discovery_Platform/blob/main/Group3_PMPlan.docx
 
 Setup Instructions:
