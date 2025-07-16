@@ -8,13 +8,16 @@ Team Members and Roles:
 Benjamin Birchall, Team Leader
 
 Jayden Hawkes, Deputy Team Leader
+
 - Test commit
 
 Nicole Babb, Team Member
 
 Shane Henderson, Team Member
+Test
 
 Hayden McKenzie, Team Member
+
 - Test
 
 Jarrod Strong, Team Member
@@ -24,4 +27,3 @@ Project Charter: https://github.com/NerdyOgre254/Digital_Asset_Discovery_Platfor
 Project Management Plan: https://github.com/NerdyOgre254/Digital_Asset_Discovery_Platform/blob/main/Group3_PMPlan.docx
 
 Setup Instructions:
-
