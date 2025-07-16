@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: secret #Use a secrets management solution or change this on deployment
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  proxy:
+    image: caddy
+    restart: always
+    cap_add: 
+      - NET_ADMIN
+    ports:
+      - "80:80"
+      - "80:80/udp"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - $PWD/caddyconf:/etc/caddy
+      - $PWD/staticsite:/srv
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
