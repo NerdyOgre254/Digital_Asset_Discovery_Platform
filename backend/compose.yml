@@ -21,6 +21,13 @@ services:
       - $PWD/staticsite:/srv
       - caddy_data:/data
       - caddy_config:/config
+    depends_on:
+      - status
+  status:
+    build:
+     context: ./apis/status
+    container_name: status
+
 volumes:
   pgdata:
   caddy_data:

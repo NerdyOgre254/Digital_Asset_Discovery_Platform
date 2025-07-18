@@ -6,7 +6,7 @@ function App() {
 
   return (
     <>
-      <h1>Asset Scanner Front Page</h1>
+      <h1>Asset Scanner Front Pages special counter button</h1>
       <div className="card">
         <button onClick={() => setCount((count) => count + 1)}>
           count is {count}
