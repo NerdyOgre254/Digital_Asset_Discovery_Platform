@@ -3,6 +3,7 @@ services:
     image: postgres
     restart: always
     environment:
+      POSTGRES_USER: notroot #As below we need a secrets management setup like openbao
       POSTGRES_PASSWORD: secret #Use a secrets management solution or change this on deployment
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -25,6 +26,8 @@ services:
     build:
      context: ./apis/status
     container_name: status
+    environment:
+      DATABASE_URL: postgres://notroot:secret@db:5432/postgres?sslmode=disable
 
 volumes:
   pgdata:
