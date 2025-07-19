@@ -28,8 +28,14 @@ services:
     container_name: status
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432?sslmode=disable
+    develop:
+      watch:  
+        - path: ./apis/status/
+          action: rebuild
+        
 
 volumes:
   pgdata:
   caddy_data:
   caddy_config:
+
