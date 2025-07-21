@@ -5,6 +5,7 @@ services:
     environment:
       POSTGRES_USER: notroot #As below we need a secrets management setup like openbao
       POSTGRES_PASSWORD: secret #Use a secrets management solution or change this on deployment
+      POSTGRES_DB: daddb
     volumes:
       - pgdata:/var/lib/postgresql/data
   proxy:
@@ -24,13 +25,27 @@ services:
       - caddy_config:/config
   status:
     build:
-     context: ./apis/status
+     context: ./apis
+     args:
+      SERVICE: status
     container_name: status
     environment:
-      DATABASE_URL: postgres://notroot:secret@db:5432?sslmode=disable
+      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
     develop:
       watch:  
         - path: ./apis/status/
+          action: rebuild
+  auth:
+    build:
+     context: ./apis
+     args:
+      SERVICE: auth
+    container_name: auth
+    environment:
+      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+    develop:
+      watch:  
+        - path: ./apis/auth/
           action: rebuild
         
 

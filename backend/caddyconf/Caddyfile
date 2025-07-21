@@ -9,4 +9,10 @@ http://localhost {
   handle /status {
     reverse_proxy status:8080
   }
+  handle /login/* {
+    reverse_proxy auth:8080
+  }
+  handle /login {
+    reverse_proxy auth:8080
+  }
 }
