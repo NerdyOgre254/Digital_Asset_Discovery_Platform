@@ -1,0 +1,10 @@
+If you need to write or read from the database
+You can check the queries folder for any queries that match your need, and add any new statements you'd like, just run sqlc generate afterwards in the db directory to make the new sql queries available in code.
+
+They will be accessable by importing "api/db" into your code, see the auth service code to see an example.
+
+To make changes to the database itself, you have to patch the database, were using dbmate to make this simpler. pretty much we make a bunch of sql migrations that get added to the db one patch after the other. It was this or have people manually delete and remake the db every startup (or make it just do that for now and turn it off for production).
+
+To start a patch/migration, run dbmate new tablebame, and use Alter / create sql statements to edit/create that specific table.
+
+once done run sqlc generate, to have the new / edited table changes be accessable in the code base.

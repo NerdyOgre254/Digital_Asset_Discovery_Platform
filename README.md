@@ -27,4 +27,9 @@ Project Charter: https://github.com/NerdyOgre254/Digital_Asset_Discovery_Platfor
 
 Project Management Plan: https://github.com/NerdyOgre254/Digital_Asset_Discovery_Platform/blob/main/Group3_PMPlan.docx
 
-Setup Instructions:
+Build Instructions:
+  - Required software for building
+    - docker
+    - deno
+    - sqlc
+    - dbmate
