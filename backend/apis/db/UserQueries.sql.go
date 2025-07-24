@@ -32,6 +32,21 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const doesTableExist = `-- name: DoesTableExist :one
+SELECT EXISTS (
+    SELECT FROM information_schema.tables
+    WHERE table_schema = 'public'
+    AND table_name = $1
+)
+`
+
+func (q *Queries) DoesTableExist(ctx context.Context, tableName interface{}) (bool, error) {
+	row := q.db.QueryRow(ctx, doesTableExist, tableName)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
 const getUserByUsername = `-- name: GetUserByUsername :one
 SELECT id, username, password, created_at FROM users
 WHERE username = $1 LIMIT 1

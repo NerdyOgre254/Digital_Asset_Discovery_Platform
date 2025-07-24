@@ -8,5 +8,6 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
     <StatusChecker /> 
+    <StatusChecker /> 
   </StrictMode>,
 )

@@ -7,12 +7,12 @@ cloud:
 
 sql:
   - engine: "postgresql"
-    queries: "./queries"
-    schema: "schema.sql" 
+    queries: "queries"
+    schema: "migrations"
     gen:
       go:
         package: "db"
-        out: "../db"
+        out: "."
         sql_package: "pgx/v5"
 
 overrides:

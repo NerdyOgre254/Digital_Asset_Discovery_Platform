@@ -16,11 +16,11 @@ type Server struct {
 }
 
 func main() {
-	ctx := context.Background()
+	pgctx := context.Background()
 	log.Println("Starting authentication service on :8080")
 	app := fiber.New()
 
-	conn, err := pgxpool.New(ctx, os.Getenv("DATABASE_URL"))
+	conn, err := pgxpool.New(pgctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
 		log.Fatal("Could not connect to db")
 	}
@@ -40,7 +40,7 @@ func (s *Server) login(c fiber.Ctx) error {
 		return c.SendString(err.Error())
 	}
 	c.SendString(fmt.Sprintf("%d", thisuser.ID))
-	log.Println("shhh, there password is: %s", password)
+	log.Printf("shhh, there password is: %s\n", password)
 
 	return nil
 }

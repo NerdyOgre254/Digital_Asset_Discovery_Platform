@@ -15,4 +15,10 @@ http://localhost {
   handle /login {
     reverse_proxy auth:8080
   }
+  handle /setup {
+    reverse_proxy setup:8080
+  }
+  handle /setup/* {
+    reverse_proxy setup:8080
+  }
 }

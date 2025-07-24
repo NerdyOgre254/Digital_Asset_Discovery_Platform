@@ -11,7 +11,7 @@ services:
   proxy:
     image: caddy
     restart: always
-    cap_add: 
+    cap_add:
       - NET_ADMIN
     ports:
       - "80:80"
@@ -25,32 +25,42 @@ services:
       - caddy_config:/config
   status:
     build:
-     context: ./apis
-     args:
-      SERVICE: status
+      context: ./apis
+      args:
+        SERVICE: status
     container_name: status
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
     develop:
-      watch:  
+      watch:
         - path: ./apis/status/
           action: rebuild
   auth:
     build:
-     context: ./apis
-     args:
-      SERVICE: auth
+      context: ./apis
+      args:
+        SERVICE: auth
     container_name: auth
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
     develop:
-      watch:  
+      watch:
         - path: ./apis/auth/
           action: rebuild
-        
+  setup:
+    build:
+      context: ./apis
+      args:
+        SERVICE: setup
+    container_name: setup
+    environment:
+      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+    develop:
+      watch:
+        - path: ./apis/setup/
+          action: rebuild
 
 volumes:
   pgdata:
   caddy_data:
   caddy_config:
-
