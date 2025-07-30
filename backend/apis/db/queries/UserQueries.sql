@@ -14,7 +14,7 @@ SELECT EXISTS (
     AND table_name = $1
 );
 
--- name: MakeAmin :one
+-- name: MakeAdmin :one
 INSERT INTO admins (user_id, assigned_by)
 VALUES ($1, $2)
 RETURNING user_id, assigned_at, assigned_by;

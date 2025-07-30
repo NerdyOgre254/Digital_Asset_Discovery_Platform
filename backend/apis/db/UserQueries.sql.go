@@ -66,26 +66,26 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 	return i, err
 }
 
-const makeAmin = `-- name: MakeAmin :one
+const makeAdmin = `-- name: MakeAdmin :one
 INSERT INTO admins (user_id, assigned_by)
 VALUES ($1, $2)
 RETURNING user_id, assigned_at, assigned_by
 `
 
-type MakeAminParams struct {
+type MakeAdminParams struct {
 	UserID     int64
 	AssignedBy pgtype.Int8
 }
 
-type MakeAminRow struct {
+type MakeAdminRow struct {
 	UserID     int64
 	AssignedAt pgtype.Timestamp
 	AssignedBy pgtype.Int8
 }
 
-func (q *Queries) MakeAmin(ctx context.Context, arg MakeAminParams) (MakeAminRow, error) {
-	row := q.db.QueryRow(ctx, makeAmin, arg.UserID, arg.AssignedBy)
-	var i MakeAminRow
+func (q *Queries) MakeAdmin(ctx context.Context, arg MakeAdminParams) (MakeAdminRow, error) {
+	row := q.db.QueryRow(ctx, makeAdmin, arg.UserID, arg.AssignedBy)
+	var i MakeAdminRow
 	err := row.Scan(&i.UserID, &i.AssignedAt, &i.AssignedBy)
 	return i, err
 }
