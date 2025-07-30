@@ -10,7 +10,9 @@ import (
 	"github.com/amacneil/dbmate/v2/pkg/dbmate"
 	_ "github.com/amacneil/dbmate/v2/pkg/driver/postgres"
 	"github.com/gofiber/fiber/v3"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type Server struct {
@@ -47,6 +49,22 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 	}
 
 	//Setup default admin user
+	password := c.FormValue("password") //TODO validate its good.
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return c.SendStatus(fiber.StatusInternalServerError)
+	}
+
+	username := c.FormValue("username")
+	user, err := s.queries.CreateUser(c, db.CreateUserParams{Username: username, Password: string(hashedPassword)})
+	if err != nil {
+		return c.SendStatus(fiber.StatusInternalServerError)
+	}
+	_, err = s.queries.MakeAdmin(c, db.MakeAdminParams{UserID: user.ID, AssignedBy: pgtype.Int8{Int64: -1, Valid: true}})
+	if err != nil {
+		return c.SendStatus(fiber.StatusInternalServerError)
+	}
 
 	return c.SendString("Success")
 }
