@@ -43,6 +43,7 @@ services:
     container_name: auth
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
     develop:
       watch:
         - path: ./apis/auth/
@@ -56,6 +57,7 @@ services:
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
       ADMIN_PASSWORD: Sup3rPass
+      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
     develop:
       watch:
         - path: ./apis/setup/
