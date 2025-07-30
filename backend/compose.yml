@@ -55,6 +55,7 @@ services:
     container_name: setup
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+      ADMIN_PASSWORD: Sup3rPass
     develop:
       watch:
         - path: ./apis/setup/

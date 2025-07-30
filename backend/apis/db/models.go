@@ -8,6 +8,12 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Admin struct {
+	UserID     int64
+	AssignedBy pgtype.Int8
+	AssignedAt pgtype.Timestamp
+}
+
 type User struct {
 	ID        int64
 	Username  string

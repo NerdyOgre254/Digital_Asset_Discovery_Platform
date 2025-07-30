@@ -19,12 +19,16 @@ type Server struct {
 
 func main() {
 	app := fiber.New()
+
+	//Postgresql connection pool setup
 	pgctx := context.Background()
 	conn, err := pgxpool.New(pgctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
 		log.Fatal("Could not connect to db")
 	}
 	defer conn.Close()
+
+	//Store the connection pool in a globally acessable object, its thread safe.
 	server := &Server{db.New(conn)}
 
 	app.Post("/setup/createdb", server.CreateDB)
@@ -41,6 +45,9 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 	if err != nil {
 		return c.SendString(err.Error())
 	}
+
+	//Setup default admin user
+
 	return c.SendString("Success")
 }
 func (s *Server) DoesExist(c fiber.Ctx) error {

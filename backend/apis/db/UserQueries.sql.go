@@ -7,6 +7,8 @@ package db
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createUser = `-- name: CreateUser :one
@@ -61,5 +63,29 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 		&i.Password,
 		&i.CreatedAt,
 	)
+	return i, err
+}
+
+const makeAmin = `-- name: MakeAmin :one
+INSERT INTO admins (user_id, assigned_by)
+VALUES ($1, $2)
+RETURNING user_id, assigned_at, assigned_by
+`
+
+type MakeAminParams struct {
+	UserID     int64
+	AssignedBy pgtype.Int8
+}
+
+type MakeAminRow struct {
+	UserID     int64
+	AssignedAt pgtype.Timestamp
+	AssignedBy pgtype.Int8
+}
+
+func (q *Queries) MakeAmin(ctx context.Context, arg MakeAminParams) (MakeAminRow, error) {
+	row := q.db.QueryRow(ctx, makeAmin, arg.UserID, arg.AssignedBy)
+	var i MakeAminRow
+	err := row.Scan(&i.UserID, &i.AssignedAt, &i.AssignedBy)
 	return i, err
 }
