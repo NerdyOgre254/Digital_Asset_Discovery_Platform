@@ -56,7 +56,11 @@ func (s *Server) login(c fiber.Ctx) error {
 		"exp": time.Now().Add(time.Hour * 5),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	signedToken, err := token.SignedString(os.Getenv("JWT_SECRET"))
+	signedToken, err := token.SignedString([]byte(os.Getenv("JWT_SECRET")))
+	if err != nil {
+		return c.SendString(err.Error())
+	}
+	log.Printf("The token is %s", signedToken)
 
 	return c.SendString(signedToken)
 }
