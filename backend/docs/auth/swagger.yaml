@@ -1,4 +1,13 @@
-basePath: /auth
+definitions:
+  main.LoginResponse:
+    properties:
+      error:
+        type: string
+      success:
+        type: boolean
+      token:
+        type: string
+    type: object
 host: localhost
 info:
   contact: {}
@@ -6,7 +15,7 @@ info:
   title: Authentication API
   version: "0.1"
 paths:
-  /login:
+  /auth/login:
     post:
       consumes:
       - application/x-www-form-urlencoded
@@ -23,21 +32,21 @@ paths:
         required: true
         type: string
       produces:
-      - text/plain
+      - application/json
       responses:
         "200":
-          description: JWT token
+          description: OK
           schema:
-            type: string
+            $ref: '#/definitions/main.LoginResponse'
         "401":
           description: Unauthorized
           schema:
-            type: string
+            $ref: '#/definitions/main.LoginResponse'
         "500":
           description: Internal Server Error
           schema:
-            type: string
-      summary: Authenticate user
+            $ref: '#/definitions/main.LoginResponse'
+      summary: User Authentication
       tags:
       - auth
 swagger: "2.0"

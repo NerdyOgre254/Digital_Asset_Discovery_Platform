@@ -1,4 +1,39 @@
+host: localhost
 info:
   contact: {}
-paths: {}
+  description: Only used to setup the app, so far just the database
+  title: Setup API
+  version: "0.1"
+paths:
+  /setup/createdb:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Creates the main database and applies and changes made to the schema
+        if the db allready exists
+      parameters:
+      - description: 'Username: For the initial admin acc'
+        in: formData
+        name: username
+        required: true
+        type: string
+      - description: 'Password: For the initial admin acc'
+        in: formData
+        name: password
+        required: true
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: Success
+          schema:
+            type: string
+        "500":
+          description: Some error
+          schema:
+            type: string
+      summary: Creates the main database
+      tags:
+      - setup
 swagger: "2.0"

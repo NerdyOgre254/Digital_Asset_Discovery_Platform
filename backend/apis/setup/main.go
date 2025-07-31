@@ -19,6 +19,10 @@ type Server struct {
 	queries *db.Queries
 }
 
+// @title Setup API
+// @version 0.1
+// @description Only used to setup the app, so far just the database
+// @host localhost
 func main() {
 	app := fiber.New()
 
@@ -39,6 +43,17 @@ func main() {
 	log.Fatal(app.Listen(":8080"))
 }
 
+// CreateDB godoc
+// @Summary Creates the main database
+// @Description Creates the main database and applies and changes made to the schema if the db allready exists
+// @Tags setup
+// @Accept application/x-www-form-urlencoded
+// @Produce plain
+// @Param username formData string true "Username: For the initial admin acc"
+// @Param password formData string true "Password: For the initial admin acc"
+// @Success 200 {string} string "Success"
+// @Failure 500 {string} string "Some error"
+// @Router /setup/createdb [post]
 func (s *Server) CreateDB(c fiber.Ctx) error {
 	u, _ := url.Parse(os.Getenv("DATABASE_URL"))
 	newdb := dbmate.New(u)
