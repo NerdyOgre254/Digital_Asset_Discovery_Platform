@@ -68,7 +68,6 @@ services:
       watch:
         - path: ./apis/setup/
           action: rebuild
-
 volumes:
   pgdata:
   caddy_data:
