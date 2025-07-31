@@ -19,6 +19,11 @@ type Server struct {
 	queries *db.Queries
 }
 
+// @title Authentication API
+// @version 0.1
+// @description This is the authentication microservice.
+// @host localhost
+// @BasePath /auth
 func main() {
 	pgctx := context.Background()
 	log.Println("Starting authentication service on :8080")
@@ -36,6 +41,18 @@ func main() {
 	log.Fatal(app.Listen(":8080"))
 }
 
+// login godoc
+// @Summary Authenticate user
+// @Description Logs in a user and returns a JWT token if successful
+// @Tags auth
+// @Accept application/x-www-form-urlencoded
+// @Produce plain
+// @Param username formData string true "Username"
+// @Param password formData string true "Password"
+// @Success 200 {string} string "JWT token"
+// @Failure 401 {string} string "Unauthorized"
+// @Failure 500 {string} string "Internal Server Error"
+// @Router /login [post]
 func (s *Server) login(c fiber.Ctx) error {
 	username := c.FormValue("username")
 	password := c.FormValue("password")

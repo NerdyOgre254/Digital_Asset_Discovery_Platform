@@ -29,6 +29,8 @@ services:
       args:
         SERVICE: status
     container_name: status
+    volumes:
+      - ./swagger:/swagger
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
     develop:
@@ -41,6 +43,8 @@ services:
       args:
         SERVICE: auth
     container_name: auth
+    volumes:
+      - ./swagger:/swagger
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
       JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
@@ -54,6 +58,8 @@ services:
       args:
         SERVICE: setup
     container_name: setup
+    volumes:
+      - ./swagger:/swagger
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
       ADMIN_PASSWORD: Sup3rPass
