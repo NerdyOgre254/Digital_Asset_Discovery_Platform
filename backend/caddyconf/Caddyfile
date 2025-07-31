@@ -2,7 +2,10 @@ http://localhost {
 
   root * /srv
   file_server
-
+  handle_path /docs/* {
+        root * /docs
+        file_server
+    }
   handle /status/* {
     reverse_proxy status:8080
   }

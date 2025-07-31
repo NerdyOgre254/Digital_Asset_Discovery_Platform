@@ -21,6 +21,7 @@ services:
     volumes:
       - $PWD/caddyconf:/etc/caddy
       - $PWD/staticsite:/srv
+      - ./docs:/docs
       - caddy_data:/data
       - caddy_config:/config
   status:
@@ -30,7 +31,7 @@ services:
         SERVICE: status
     container_name: status
     volumes:
-      - ./staticsite/docs:/swagger
+      - ./docs:/swagger
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
     develop:
@@ -44,7 +45,7 @@ services:
         SERVICE: auth
     container_name: auth
     volumes:
-      - ./staticsite/docs:/swagger
+      - ./docs:/swagger
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
       JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
@@ -59,7 +60,7 @@ services:
         SERVICE: setup
     container_name: setup
     volumes:
-      - ./staticsite/docs:/swagger
+      - ./docs:/swagger
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
       ADMIN_PASSWORD: Sup3rPass
