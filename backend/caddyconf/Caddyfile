@@ -1,4 +1,4 @@
-http://localhost {
+http://0.0.0.0:80 {
 
   root * /srv
   file_server
