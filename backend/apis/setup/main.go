@@ -93,3 +93,20 @@ func (s *Server) DoesExist(c fiber.Ctx) error {
 	}
 	return c.SendString("False")
 }
+func (s *Server) CreateNewUser(c fiber.Ctx) error {
+	userName := c.FormValue("Username")
+	password := c.FormValue("Password")
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return c.SendString("Error creating user, password invalid")
+	}
+
+	_, err = s.queries.CreateUser(c, db.CreateUserParams{
+		Username: userName,
+		Password: string(hashedPassword),
+	})
+	if err != nil {
+		return c.SendString("Error creating user, db rejected")
+	}
+	return c.SendString("Success")
+}
