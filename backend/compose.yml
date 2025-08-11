@@ -3,11 +3,13 @@ services:
     image: postgres
     restart: always
     environment:
-      POSTGRES_USER: notroot #As below we need a secrets management setup like openbao
-      POSTGRES_PASSWORD: secret #Use a secrets management solution or change this on deployment
+      POSTGRES_USER: notroot
+      POSTGRES_PASSWORD: secret
       POSTGRES_DB: daddb
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks: [web]
+
   proxy:
     image: caddy
     restart: always
@@ -15,21 +17,22 @@ services:
       - NET_ADMIN
     ports:
       - "80:80"
-      - "80:80/udp"
       - "443:443"
       - "443:443/udp"
     volumes:
-      - $PWD/caddyconf:/etc/caddy
-      - $PWD/staticsite:/srv
+      - ./caddyconf:/etc/caddy
+      - ./staticsite:/srv
       - ./docs:/docs
-      - caddy_data:/data
-      - caddy_config:/config
+    depends_on:
+      - setup
+      - auth
+      - status
+    networks: [web]
+
   status:
     build:
       context: ./apis
-      args:
-        SERVICE: status
-    container_name: status
+      args: { SERVICE: status }
     volumes:
       - ./docs:/swagger
     environment:
@@ -38,12 +41,11 @@ services:
       watch:
         - path: ./apis/status/
           action: rebuild
+    networks: [web]
   auth:
     build:
       context: ./apis
-      args:
-        SERVICE: auth
-    container_name: auth
+      args: { SERVICE: auth }
     volumes:
       - ./docs:/swagger
     environment:
@@ -53,22 +55,24 @@ services:
       watch:
         - path: ./apis/auth/
           action: rebuild
+    networks: [web]
   setup:
     build:
       context: ./apis
-      args:
-        SERVICE: setup
-    container_name: setup
+      args: { SERVICE: setup }
     volumes:
       - ./docs:/swagger
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
-      ADMIN_PASSWORD: Sup3rPass
       JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
     develop:
       watch:
         - path: ./apis/setup/
           action: rebuild
+    networks: [web]
+networks:
+  web:
+    driver: bridge
 volumes:
   pgdata:
   caddy_data:

@@ -1,10 +1,10 @@
 -- migrate:up
 CREATE TABLE devices (
-    id BIGSERIAL PRIMARY KEY
-    hostname STRING,
+    id BIGSERIAL PRIMARY KEY,
+    hostname TEXT,
     ipfour INET,
     ipsix INET,
-    mac STRING UNIQUE,
+    mac TEXT UNIQUE,
     firstscanned TIMESTAMP DEFAULT NOW(),
     lastscanned TIMESTAMP DEFAULT NOW(),
     details JSONB
