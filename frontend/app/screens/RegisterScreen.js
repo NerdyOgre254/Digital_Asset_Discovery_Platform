@@ -1,0 +1,265 @@
+// app/screens/RegisterScreen.js
+import React, { useEffect, useState } from 'react';
+import Screen from '../components/Screen';
+import {
+  StyleSheet,
+  Text,
+  KeyboardAvoidingView,
+  ScrollView,
+  View,
+  TextInput,
+  ActivityIndicator,
+  Platform,
+  Alert,
+  Button,
+  TouchableOpacity,
+} from 'react-native';
+import { useForm, Controller } from 'react-hook-form';
+import { useNavigation } from '@react-navigation/native';
+import BackButton from '../components/BackButton';
+import AppButton from '../components/AppButton';
+import * as SecureStore from 'expo-secure-store';
+
+const BASE_URL = process.env.EXPO_PUBLIC_API_BASE || 'http://192.168.0.49';
+
+export default function RegisterScreen() {
+  const navigation = useNavigation();
+  const {
+    control,
+    handleSubmit,
+    getValues,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm({
+    defaultValues: { username: '', password: '', confirmPassword: '' },
+  });
+
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [token, setToken] = useState(null);
+  const [health, setHealth] = useState('unknown');
+  const [checking, setChecking] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const t = await SecureStore.getItemAsync('authToken');
+        setToken(t || null);
+      } catch {
+        setToken(null);
+      }
+    })();
+  }, []);
+
+  const checkBackend = async () => {
+    if (!BASE_URL) return setHealth('fail');
+    try {
+      setChecking(true);
+      
+      const urls = [`/setup/doesexist`, `/setup/DoesExist`];
+      for (const url of urls) {
+        const headers = {};
+        if (token) headers.Cookie = `auth=${token}`;
+        console.log('[Register] Health check GET', url, headers);
+        const r = await fetch(url, { headers });
+        const t = await r.text();
+        console.log('[Register] Health →', r.status, t);
+        
+        if (r.status < 500) {
+          setHealth('ok');
+          setChecking(false);
+          return;
+        }
+      }
+      setHealth('fail');
+    } catch (e) {
+      console.log('[Register] Health error', e);
+      setHealth('fail');
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const createUser = async (username, password) => {
+    const url = `/setup/CreateNewUser`;
+    const headers = {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'text/plain, application/json',
+    };
+    if (token) headers.Cookie = `auth=${token}`;
+
+    
+    const body =
+      `username=${encodeURIComponent(username.trim())}` +
+      `&password=${encodeURIComponent(password)}`;
+
+    console.log('[Register] POST', url, { hasToken: !!token, headers });
+    const res = await fetch(url, { method: 'POST', headers, body });
+    const text = await res.text();
+    console.log('[Register] →', res.status, text);
+    return { ok: res.ok, status: res.status, text };
+  };
+
+  const onSubmit = async ({ username, password, confirmPassword }) => {
+    setErrorMsg(null);
+
+    if (!BASE_URL) {
+      Alert.alert('Config error', 'Set EXPO_PUBLIC_API_BASE to your LAN IP and restart Expo.');
+      return;
+    }
+    if (!username?.trim() || !password) {
+      Alert.alert('Error', 'Username and password are required');
+      return;
+    }
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
+      return;
+    }
+    if (!token) {
+      Alert.alert('Not logged in', 'Please log in first (admin) so we can create a user.');
+      return;
+    }
+
+    try {
+      const { ok, status, text } = await createUser(username, password);
+      if (!ok) throw new Error(text || `HTTP ${status}`);
+
+      reset();
+      Alert.alert('Success', 'User created successfully!', [
+        { text: 'OK', onPress: () => navigation.replace('Dashboard') },
+      ]);
+    } catch (e) {
+      const msg = e?.message || 'Registration failed';
+      setErrorMsg(msg);
+      Alert.alert('Registration failed', msg);
+    }
+  };
+
+  return (
+    <Screen style={styles.container}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
+
+        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          {/* Tiny backend status row */}
+          <View style={styles.healthRow}>
+            <TouchableOpacity onPress={checkBackend} disabled={checking}>
+              <Text style={styles.linkText}>
+                {checking ? 'Checking server…' : 'Check backend status'}
+              </Text>
+            </TouchableOpacity>
+            <View
+              style={[
+                styles.dot,
+                health === 'ok' ? styles.dotOk : health === 'fail' ? styles.dotFail : styles.dotUnknown,
+              ]}
+            />
+          </View>
+
+          <View style={styles.form}>
+            <Text style={styles.text}>Username</Text>
+            <Controller
+              control={control}
+              name="username"
+              rules={{ required: 'Username is required' }}
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Username"
+                  autoCapitalize="none"
+                  value={value}
+                  onChangeText={onChange}
+                  returnKeyType="next"
+                />
+              )}
+            />
+            {errors.username ? <Text style={styles.errorText}>{String(errors.username.message)}</Text> : null}
+
+            <Text style={styles.text}>Password</Text>
+            <Controller
+              control={control}
+              name="password"
+              rules={{ required: 'Password is required', minLength: { value: 6, message: 'Min 6 characters' } }}
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Password"
+                  secureTextEntry
+                  autoCapitalize="none"
+                  value={value}
+                  onChangeText={onChange}
+                  returnKeyType="next"
+                />
+              )}
+            />
+            {errors.password ? <Text style={styles.errorText}>{String(errors.password.message)}</Text> : null}
+
+            <Text style={styles.text}>Confirm Password</Text>
+            <Controller
+              control={control}
+              name="confirmPassword"
+              rules={{
+                required: 'Confirm your password',
+                validate: (v) => v === getValues('password') || 'Passwords do not match',
+              }}
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Confirm password"
+                  secureTextEntry
+                  autoCapitalize="none"
+                  value={value}
+                  onChangeText={onChange}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmit(onSubmit)}
+                />
+              )}
+            />
+            {errors.confirmPassword ? (
+              <Text style={styles.errorText}>{String(errors.confirmPassword.message)}</Text>
+            ) : null}
+
+            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
+            {isSubmitting ? (
+              <ActivityIndicator />
+            ) : (
+              <AppButton title="Register" onPress={handleSubmit(onSubmit)} />
+            )}
+          </View>
+
+          <View style={styles.link}>
+            <Button title="Go to Login" onPress={() => navigation.replace('Login')} />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { backgroundColor: '#afd7ad', flex: 1, justifyContent: 'center', alignItems: 'center' },
+  form: {
+    backgroundColor: 'white',
+    padding: 20,
+    width: 350,
+    borderRadius: 10,
+    shadowColor: 'black',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.75,
+    shadowRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  input: { height: 40, width: 300, margin: 12, padding: 10, borderWidth: 1, borderRadius: 5 },
+  text: { paddingLeft: 10, fontSize: 16 },
+  errorText: { fontSize: 12, color: 'red', marginTop: 4 },
+  link: { marginVertical: 20 },
+  linkText: { textDecorationLine: 'underline', color: '#0a5' },
+  healthRow: { width: 350, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  dot: { width: 10, height: 10, borderRadius: 5, marginRight: 6 },
+  dotOk: { backgroundColor: '#2ecc71' },
+  dotFail: { backgroundColor: '#e74c3c' },
+  dotUnknown: { backgroundColor: '#bdc3c7' },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 20 },
+  backButton: { alignSelf: 'flex-start', margin: 12 },
+});
