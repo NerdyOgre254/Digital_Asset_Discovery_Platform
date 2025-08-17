@@ -1,16 +1,8 @@
 import React, { useState } from 'react';
 import Screen from '../components/Screen';
 import {
-  StyleSheet,
-  Text,
-  KeyboardAvoidingView,
-  ScrollView,
-  View,
-  TextInput,
-  Button,
-  ActivityIndicator,
-  Platform,
-  Alert,
+  StyleSheet, Text, KeyboardAvoidingView, ScrollView, View,
+  TextInput, Button, ActivityIndicator, Platform, Alert,
 } from 'react-native';
 import Logo from '../components/Logo';
 import LoginIcon from '../components/LoginIcon';
@@ -20,18 +12,22 @@ import { useNavigation } from '@react-navigation/native';
 import AppButton from '../components/AppButton';
 import * as SecureStore from 'expo-secure-store';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_BASE;
+const BASE_URL = process.env.EXPO_PUBLIC_API_BASE; 
 
 export default function LoginPage() {
   const navigation = useNavigation();
   const { control, handleSubmit } = useForm({ defaultValues: { username: '', password: '' } });
-
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
-
   const onSubmit = async ({ username, password }) => {
+    console.log('BASE_URL =', BASE_URL);
+
     if (!BASE_URL) {
+
+      const m = 'BASE_URL is not set';
+      setErrorMsg(m);
+      Alert.alert('Login failed', m);
       return;
     }
 
@@ -43,21 +39,44 @@ export default function LoginPage() {
       body.append('username', username.trim());
       body.append('password', password);
 
-      const res = await fetch(`${BASE_URL}/auth/login`, {
+      
+      let url = `${BASE_URL}/login`;
+      let res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.success || !data.token) {
-        throw new Error(data.error || `HTTP ${res.status}`);
+      let ct = res.headers.get('content-type') || '';
+      let raw = await res.text();
+      console.log('[TRY1]', url, 'status=', res.status, 'ct=', ct, 'raw=', raw.slice(0, 200));
+
+      if (!ct.includes('application/json') || !res.ok) {
+        url = `${BASE_URL}/auth/login`;
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString(),
+        });
+        ct = res.headers.get('content-type') || '';
+        raw = await res.text();
+        console.log('[TRY2]', url, 'status=', res.status, 'ct=', ct, 'raw=', raw.slice(0, 200));
+      }
+
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Unexpected response (${res.status}): ${raw.slice(0, 120)}`);
+      }
+
+      if (!res.ok || !data?.success || !data?.token) {
+        throw new Error(data?.error || `HTTP ${res.status}`);
       }
 
       await SecureStore.setItemAsync('authToken', data.token);
-
       Alert.alert('Success', 'Logged in successfully!', [
-        { text: 'OK', onPress: () => navigation.replace('Dashboard') }
+        { text: 'OK', onPress: () => navigation.replace('Dashboard') },
       ]);
     } catch (e) {
       const msg = e?.message || 'Login failed';
@@ -73,11 +92,9 @@ export default function LoginPage() {
     <Screen style={styles.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
-
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Logo />
           <LoginIcon title="Login" />
-
           <View style={styles.form}>
             <Text style={styles.text}>Enter your username:</Text>
             <Controller
@@ -97,7 +114,6 @@ export default function LoginPage() {
                 />
               )}
             />
-
             <Text style={styles.text}>Enter your password:</Text>
             <Controller
               control={control}
@@ -118,16 +134,13 @@ export default function LoginPage() {
                 />
               )}
             />
-
             {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
-
             {submitting ? (
               <ActivityIndicator />
             ) : (
               <AppButton title="Login" onPress={handleSubmit(onSubmit)} />
             )}
           </View>
-
           <View style={styles.link}>
             <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
           </View>
