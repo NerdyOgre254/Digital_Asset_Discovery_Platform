@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Screen from '../components/Screen';
 import {
-  StyleSheet, Text, KeyboardAvoidingView, ScrollView, View,
-  TextInput, Button, ActivityIndicator, Platform, Alert,
+  StyleSheet,
+  Text,
+  KeyboardAvoidingView,
+  ScrollView,
+  View,
+  TextInput,
+  Button,
+  ActivityIndicator,
+  Platform,
+  Alert,
 } from 'react-native';
 import Logo from '../components/Logo';
 import LoginIcon from '../components/LoginIcon';
@@ -12,7 +20,7 @@ import { useNavigation } from '@react-navigation/native';
 import AppButton from '../components/AppButton';
 import * as SecureStore from 'expo-secure-store';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_BASE; 
+const BASE_URL = process.env.EXPO_PUBLIC_API_BASE;
 
 export default function LoginPage() {
   const navigation = useNavigation();
@@ -21,13 +29,7 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState(null);
 
   const onSubmit = async ({ username, password }) => {
-    console.log('BASE_URL =', BASE_URL);
-
     if (!BASE_URL) {
-
-      const m = 'BASE_URL is not set';
-      setErrorMsg(m);
-      Alert.alert('Login failed', m);
       return;
     }
 
@@ -39,55 +41,35 @@ export default function LoginPage() {
       body.append('username', username.trim());
       body.append('password', password);
 
-      
-      let url = `${BASE_URL}/login`;
-      let res = await fetch(url, {
+      const res = await fetch(`${BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
       });
 
-      let ct = res.headers.get('content-type') || '';
-      let raw = await res.text();
-      console.log('[TRY1]', url, 'status=', res.status, 'ct=', ct, 'raw=', raw.slice(0, 200));
+      const data = await res.json();
 
-      if (!ct.includes('application/json') || !res.ok) {
-        url = `${BASE_URL}/auth/login`;
-        res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: body.toString(),
-        });
-        ct = res.headers.get('content-type') || '';
-        raw = await res.text();
-        console.log('[TRY2]', url, 'status=', res.status, 'ct=', ct, 'raw=', raw.slice(0, 200));
-      }
-
-      let data;
-      try {
-        data = JSON.parse(raw);
-      } catch {
-        throw new Error(`Unexpected response (${res.status}): ${raw.slice(0, 120)}`);
-      }
-
-      if (!res.ok || !data?.success || !data?.token) {
-        throw new Error(data?.error || `HTTP ${res.status}`);
+      if (!res.ok || !data.success || !data.token) {
+        throw new Error(data.error || `HTTP ${res.status}`);
       }
 
       await SecureStore.setItemAsync('authToken', data.token);
+
       Alert.alert('Success', 'Logged in successfully!', [
-        { text: 'OK', onPress: () => navigation.replace('Dashboard') },
+        { text: 'OK', onPress: () => navigation.replace('Dashboard') }
       ]);
+
     } catch (e) {
       const msg = e?.message || 'Login failed';
       console.error('Login failed:', msg);
       setErrorMsg(msg);
       Alert.alert('Login failed', msg);
-    } finally {
+    } 
+
+    finally {
       setSubmitting(false);
     }
   };
-
   return (
     <Screen style={styles.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -149,26 +131,60 @@ export default function LoginPage() {
     </Screen>
   );
 }
-
 const styles = StyleSheet.create({
-  container: { backgroundColor: '#afd7ad', flex: 1, justifyContent: 'center', alignItems: 'center' },
+  backButton: { 
+    alignSelf: 'flex-start', 
+    marginLeft: -10, 
+    marginTop: 15 
+  },
+  container: { 
+    alignItems: 'center', 
+    backgroundColor: '#f0d4d6ff', 
+    flex: 1, 
+    justifyContent: 'center', 
+  },
+  errorText: { 
+    color: 'red', 
+    fontSize: 12, 
+    marginTop: 8 
+  },
   form: {
-    backgroundColor: 'white',
-    padding: 20,
-    width: 350,
+    alignItems: 'center',
+    backgroundColor: '#85b4e9ff',
     borderRadius: 10,
+    justifyContent: 'center',
+    padding: 20,
     shadowColor: 'black',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.75,
     shadowRadius: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: 350,
   },
-  input: { height: 40, width: 300, margin: 12, padding: 10, borderWidth: 1, borderRadius: 5 },
-  text: { paddingLeft: 10, fontSize: 16 },
-  errorText: { fontSize: 12, color: 'red', marginTop: 8 },
-  warnText: { fontSize: 12, color: '#9b6b00', marginBottom: 8 },
-  link: { marginVertical: 20 },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 20 },
-  backButton: { alignSelf: 'flex-start', margin: 12 },
+  input: { 
+    backgroundColor: 'white', 
+    borderRadius: 5, 
+    borderWidth: 1, 
+    height: 40, 
+    margin: 12, 
+    padding: 10, 
+    width: 300, 
+  },
+  link: { 
+    marginVertical: 20 
+  },
+  scrollContent: { 
+    alignItems: 'center', 
+    flexGrow: 1, 
+    justifyContent: 'center', 
+    paddingBottom: 20 
+  },
+  text: { 
+    fontSize: 16, 
+    paddingLeft: 10, 
+  },
+  warnText: { 
+    color: '#9b6b00', 
+    fontSize: 12, 
+    marginBottom: 8 
+  },
 });
