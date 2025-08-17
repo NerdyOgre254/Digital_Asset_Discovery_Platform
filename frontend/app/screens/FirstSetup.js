@@ -1,4 +1,3 @@
-// app/screens/RegisterScreen.js
 import React, { useEffect, useState } from "react";
 import Screen from "../components/Screen";
 import {
