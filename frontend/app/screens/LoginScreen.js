@@ -7,7 +7,6 @@ import { useNavigation } from '@react-navigation/native';
 import LighthouseLogo from '../components/LighthouseLogo';
 
 function LoginScreen(props) {
-<<<<<<< HEAD
     const navigation = useNavigation(); 
     return (
         <Screen style={styles.screen}>
@@ -15,27 +14,10 @@ function LoginScreen(props) {
             <Logo />
             <View style={styles.box}>
                 <AppButton title="Login" onPress={() => navigation.navigate('Login')}/>
-                <AppButton title="Register" onPress={() => navigation.navigate('Register')} />
+                <AppButton title="Register" onPress={() => navigation.navigate('FirstSetup')} />
             </View>
         </Screen>
     );
-=======
-  const navigation = useNavigation();
-
-  return (
-    <Screen style={styles.screen}>
-      <LighthouseLogo size={200} gap={0} iconColor="#df260dff" />
-      <Logo />
-      <View style={styles.box}>
-        <AppButton title="Login" onPress={() => navigation.navigate("Login")} />
-        <AppButton
-          title="First Setup"
-          onPress={() => navigation.navigate("FirstSetup")}
-        />
-      </View>
-    </Screen>
-  );
->>>>>>> f087d226 (Cleaned up naming)
 }
 const styles = StyleSheet.create({
     box: {
