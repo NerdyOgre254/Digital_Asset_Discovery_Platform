@@ -25,8 +25,10 @@ const BASE_URL = process.env.EXPO_PUBLIC_API_BASE;
 export default function LoginPage() {
   const navigation = useNavigation();
   const { control, handleSubmit } = useForm({ defaultValues: { username: '', password: '' } });
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
+
 
   const onSubmit = async ({ username, password }) => {
     if (!BASE_URL) {
@@ -74,9 +76,11 @@ export default function LoginPage() {
     <Screen style={styles.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
+
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Logo />
           <LoginIcon title="Login" />
+
           <View style={styles.form}>
             <Text style={styles.text}>Enter your username:</Text>
             <Controller
@@ -96,6 +100,7 @@ export default function LoginPage() {
                 />
               )}
             />
+
             <Text style={styles.text}>Enter your password:</Text>
             <Controller
               control={control}
@@ -116,13 +121,16 @@ export default function LoginPage() {
                 />
               )}
             />
+
             {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
             {submitting ? (
               <ActivityIndicator />
             ) : (
               <AppButton title="Login" onPress={handleSubmit(onSubmit)} />
             )}
           </View>
+
           <View style={styles.link}>
             <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
           </View>
