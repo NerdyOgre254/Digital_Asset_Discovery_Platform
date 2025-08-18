@@ -1,3 +1,4 @@
+import 'react-native-url-polyfill/auto';
 import LoginScreen from "./screens/LoginScreen";
 import LoginPage from "./screens/LoginPage";
 import ForgotPass from "./screens/ForgotPass";
