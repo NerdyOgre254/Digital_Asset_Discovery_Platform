@@ -1,4 +1,3 @@
-// app/screens/RegisterScreen.js
 import React, { useEffect, useState } from "react";
 import Screen from "../components/Screen";
 import {
@@ -21,7 +20,7 @@ import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
 import * as SecureStore from "expo-secure-store";
 
-export default function RegisterScreen() {
+export default function FirstSetupScreen() {
   const navigation = useNavigation();
   const {
     control,
@@ -45,10 +44,10 @@ export default function RegisterScreen() {
     try {
       setChecking(true);
 
-      console.log("[Register] Health check GET: " + url);
+      console.log("[First_Setup] Health check GET: " + url);
       const r = await fetch(url);
       const t = await r.text();
-      console.log("[Register] Health →", r.status, t);
+      console.log("[First_Setup] Health →", r.status, t);
 
       if (r.status < 500) {
         setHealth("ok");
@@ -58,7 +57,7 @@ export default function RegisterScreen() {
 
       setHealth("fail");
     } catch (e) {
-      console.log("[Register] Health error", e);
+      console.log("[First_Setup] Health error", e);
       setHealth("fail");
     } finally {
       setChecking(false);
@@ -78,10 +77,10 @@ export default function RegisterScreen() {
       `username=${encodeURIComponent(username.trim())}` +
       `&password=${encodeURIComponent(password)}`;
 
-    console.log("[Register] POST", url, { hasToken: !!token, headers });
+    console.log("[First_Setup] POST", url, { hasToken: !!token, headers });
     const res = await fetch(url, { method: "POST", headers, body });
     const text = await res.text();
-    console.log("[Register] →", res.status, text);
+    console.log("[First_Setup] →", res.status, text);
     return { ok: res.ok, status: res.status, text };
   };
 
@@ -230,7 +229,7 @@ export default function RegisterScreen() {
         {isSubmitting ? (
           <ActivityIndicator />
         ) : (
-          <AppButton title="Register" onPress={handleSubmit(onSubmit)} />
+          <AppButton title="Create DB" onPress={handleSubmit(onSubmit)} />
         )}
       </View>
 

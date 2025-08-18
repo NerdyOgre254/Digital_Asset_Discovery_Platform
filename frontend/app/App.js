@@ -1,7 +1,7 @@
 import LoginScreen from "./screens/LoginScreen";
 import LoginPage from "./screens/LoginPage";
 import ForgotPass from "./screens/ForgotPass";
-import RegisterScreen from "./screens/FirstSetup";
+import FirstSetupScreen from "./screens/FirstSetup";
 import Dashboard from "./screens/Dashboard";
 import { StyleSheet, Text, View } from "react-native";
 import * as React from "react";
@@ -20,7 +20,7 @@ const RootStack = createNativeStackNavigator({
     },
     Login: LoginPage,
     ForgotPass: ForgotPass,
-    Register: RegisterScreen,
+    FirstSetup: FirstSetupScreen,
     HomePage: Home,
     Dashboard: Dashboard,
   },
