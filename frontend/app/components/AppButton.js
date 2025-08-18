@@ -1,6 +1,5 @@
 import React from 'react'
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-
 function AppButton({title, onPress, style}) {
     return (
         <TouchableOpacity style={[styles.button, style]} onPress={onPress}>
@@ -8,13 +7,12 @@ function AppButton({title, onPress, style}) {
         </TouchableOpacity>
     );
 }
-
 const styles = StyleSheet.create({
     button: {
-        backgroundColor: "white",
+        backgroundColor: '#eb4d4b',
         borderWidth: 1,
         borderRadius: 5,
-        borderColor: '#dd2a2aff',
+        borderColor: '#eb4d4b',
         justifyContent: 'center',
         alignItems: 'center',
         padding: 15,
@@ -23,10 +21,9 @@ const styles = StyleSheet.create({
         display: 'block'
     },
     text: {
-        color: '#3b3636',
+        color: 'white',
         fontSize: 18, 
-        fontWeigth: 'bold'
+        fontWeight: 'bold'
     }
 })
-
 export default AppButton;
