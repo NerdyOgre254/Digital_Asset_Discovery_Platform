@@ -14,7 +14,7 @@ function LoginScreen(props) {
             <Logo />
             <View style={styles.box}>
                 <AppButton title="Login" onPress={() => navigation.navigate('Login')}/>
-                <AppButton title="Register" onPress={() => navigation.navigate('FirstSetup')} />
+                <AppButton title="First Setup" onPress={() => navigation.navigate('FirstSetup')} />
             </View>
         </Screen>
     );
