@@ -5,6 +5,8 @@
 package db
 
 import (
+	"net/netip"
+
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -12,6 +14,17 @@ type Admin struct {
 	UserID     int64
 	AssignedBy pgtype.Int8
 	AssignedAt pgtype.Timestamp
+}
+
+type Device struct {
+	ID           int64
+	Hostname     pgtype.Text
+	Ipfour       *netip.Addr
+	Ipsix        *netip.Addr
+	Mac          pgtype.Text
+	Firstscanned pgtype.Timestamp
+	Lastscanned  pgtype.Timestamp
+	Details      []byte
 }
 
 type User struct {

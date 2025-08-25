@@ -42,6 +42,18 @@ func main() {
 	app.Get("/setup/doesexist", server.DoesExist)
 	app.Use(authenticate.RequireLogin)
 	app.Post("/setup/ceateuser", server.CreateNewUser)
+	//Dev only, apply database patches if its not the first time running
+	setup, err := server.queries.IsSetup(context.Background())
+	if setup || err != nil {
+		u, _ := url.Parse(os.Getenv("DATABASE_URL"))
+		newdb := dbmate.New(u)
+		newdb.MigrationsDir = []string{"/api/db/migrations"}
+		err := newdb.CreateAndMigrate()
+		if err != nil {
+			log.Fatal("Error applying database patches")
+		}
+	}
+
 	log.Fatal(app.Listen(":8080"))
 }
 
@@ -86,7 +98,7 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 	return c.SendString("Success")
 }
 func (s *Server) DoesExist(c fiber.Ctx) error {
-	exists, err := s.queries.DoesTableExist(c, "users")
+	exists, err := s.queries.IsSetup(c)
 	if err != nil {
 		return c.SendString(err.Error())
 	}

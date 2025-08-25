@@ -18,3 +18,10 @@ SELECT EXISTS (
 INSERT INTO admins (user_id, assigned_by)
 VALUES ($1, $2)
 RETURNING user_id, assigned_at, assigned_by;
+
+-- name: IsSetup :one
+SELECT CASE 
+           WHEN EXISTS (SELECT 1 FROM users) 
+           THEN TRUE 
+           ELSE FALSE 
+       END AS is_not_empty;

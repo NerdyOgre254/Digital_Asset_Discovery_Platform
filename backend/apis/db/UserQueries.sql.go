@@ -66,6 +66,21 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 	return i, err
 }
 
+const isSetup = `-- name: IsSetup :one
+SELECT CASE 
+           WHEN EXISTS (SELECT 1 FROM users) 
+           THEN TRUE 
+           ELSE FALSE 
+       END AS is_not_empty
+`
+
+func (q *Queries) IsSetup(ctx context.Context) (bool, error) {
+	row := q.db.QueryRow(ctx, isSetup)
+	var is_not_empty bool
+	err := row.Scan(&is_not_empty)
+	return is_not_empty, err
+}
+
 const makeAdmin = `-- name: MakeAdmin :one
 INSERT INTO admins (user_id, assigned_by)
 VALUES ($1, $2)
