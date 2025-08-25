@@ -14,6 +14,16 @@ type Admin struct {
 	AssignedAt pgtype.Timestamp
 }
 
+type Event struct {
+	ID        int64
+	Type      string
+	Source    string
+	DeviceID  pgtype.Int8
+	VulnCode  pgtype.Text
+	Payload   []byte
+	CreatedAt pgtype.Timestamp
+}
+
 type User struct {
 	ID        int64
 	Username  string

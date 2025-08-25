@@ -11,6 +11,46 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createEvent = `-- name: CreateEvent :one
+
+
+INSERT INTO events (type, source, device_id, vuln_code, payload)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id, type, source, device_id, vuln_code, payload, created_at
+`
+
+type CreateEventParams struct {
+	Type     string
+	Source   string
+	DeviceID pgtype.Int8
+	VulnCode pgtype.Text
+	Payload  []byte
+}
+
+// =========================== EVENTS TABLE QUERIES ===========================
+// Front end discussion to occur about return limits on events to generate limits and offsets
+// backend discussion on whether we want each col to be a filter option, ListEventsByType is an example of how each would look
+func (q *Queries) CreateEvent(ctx context.Context, arg CreateEventParams) (Event, error) {
+	row := q.db.QueryRow(ctx, createEvent,
+		arg.Type,
+		arg.Source,
+		arg.DeviceID,
+		arg.VulnCode,
+		arg.Payload,
+	)
+	var i Event
+	err := row.Scan(
+		&i.ID,
+		&i.Type,
+		&i.Source,
+		&i.DeviceID,
+		&i.VulnCode,
+		&i.Payload,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (username, password)
 VALUES ($1, $2)
@@ -34,6 +74,15 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const deleteEventByID = `-- name: DeleteEventByID :exec
+DELETE FROM events WHERE id = $1
+`
+
+func (q *Queries) DeleteEventByID(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteEventByID, id)
+	return err
+}
+
 const doesTableExist = `-- name: DoesTableExist :one
 SELECT EXISTS (
     SELECT FROM information_schema.tables
@@ -47,6 +96,27 @@ func (q *Queries) DoesTableExist(ctx context.Context, tableName interface{}) (bo
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const getEvent = `-- name: GetEvent :one
+SELECT id, type, source, device_id, vuln_code, payload, created_at
+FROM events
+WHERE id = $1
+`
+
+func (q *Queries) GetEvent(ctx context.Context, id int64) (Event, error) {
+	row := q.db.QueryRow(ctx, getEvent, id)
+	var i Event
+	err := row.Scan(
+		&i.ID,
+		&i.Type,
+		&i.Source,
+		&i.DeviceID,
+		&i.VulnCode,
+		&i.Payload,
+		&i.CreatedAt,
+	)
+	return i, err
 }
 
 const getUserByUsername = `-- name: GetUserByUsername :one
@@ -64,6 +134,88 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const listEvents = `-- name: ListEvents :many
+SELECT id, type, source, device_id, vuln_code, payload, created_at
+FROM events
+ORDER BY created_at DESC
+LIMIT $1 OFFSET $2
+`
+
+type ListEventsParams struct {
+	Limit  int32
+	Offset int32
+}
+
+func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event, error) {
+	rows, err := q.db.Query(ctx, listEvents, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Event
+	for rows.Next() {
+		var i Event
+		if err := rows.Scan(
+			&i.ID,
+			&i.Type,
+			&i.Source,
+			&i.DeviceID,
+			&i.VulnCode,
+			&i.Payload,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listEventsByType = `-- name: ListEventsByType :many
+SELECT id, type, source, device_id, vuln_code, payload, created_at
+FROM events
+WHERE type = $1
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3
+`
+
+type ListEventsByTypeParams struct {
+	Type   string
+	Limit  int32
+	Offset int32
+}
+
+func (q *Queries) ListEventsByType(ctx context.Context, arg ListEventsByTypeParams) ([]Event, error) {
+	rows, err := q.db.Query(ctx, listEventsByType, arg.Type, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Event
+	for rows.Next() {
+		var i Event
+		if err := rows.Scan(
+			&i.ID,
+			&i.Type,
+			&i.Source,
+			&i.DeviceID,
+			&i.VulnCode,
+			&i.Payload,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const makeAdmin = `-- name: MakeAdmin :one
@@ -87,5 +239,32 @@ func (q *Queries) MakeAdmin(ctx context.Context, arg MakeAdminParams) (MakeAdmin
 	row := q.db.QueryRow(ctx, makeAdmin, arg.UserID, arg.AssignedBy)
 	var i MakeAdminRow
 	err := row.Scan(&i.UserID, &i.AssignedAt, &i.AssignedBy)
+	return i, err
+}
+
+const updateEventPayload = `-- name: UpdateEventPayload :one
+UPDATE events
+SET payload = $2
+WHERE id = $1
+RETURNING id, type, source, device_id, vuln_code, payload, created_at
+`
+
+type UpdateEventPayloadParams struct {
+	ID      int64
+	Payload []byte
+}
+
+func (q *Queries) UpdateEventPayload(ctx context.Context, arg UpdateEventPayloadParams) (Event, error) {
+	row := q.db.QueryRow(ctx, updateEventPayload, arg.ID, arg.Payload)
+	var i Event
+	err := row.Scan(
+		&i.ID,
+		&i.Type,
+		&i.Source,
+		&i.DeviceID,
+		&i.VulnCode,
+		&i.Payload,
+		&i.CreatedAt,
+	)
 	return i, err
 }
