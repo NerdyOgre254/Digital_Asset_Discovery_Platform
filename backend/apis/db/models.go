@@ -14,6 +14,17 @@ type Admin struct {
 	AssignedAt pgtype.Timestamp
 }
 
+type Device struct {
+	ID           int64
+	Hostname     pgtype.Text
+	Ipfour       *netip.Addr
+	Ipsix        *netip.Addr
+	Mac          pgtype.Text
+	Firstscanned pgtype.Timestamp
+	Lastscanned  pgtype.Timestamp
+	Details      []byte
+}
+
 type Event struct {
 	ID        int64
 	Type      string

@@ -19,6 +19,13 @@ INSERT INTO admins (user_id, assigned_by)
 VALUES ($1, $2)
 RETURNING user_id, assigned_at, assigned_by;
 
+-- name: IsSetup :one
+SELECT CASE 
+           WHEN EXISTS (SELECT 1 FROM users) 
+           THEN TRUE 
+           ELSE FALSE 
+       END AS is_not_empty;
+
 -- =========================== EVENTS TABLE QUERIES ===========================
 
 -- Front end discussion to occur about return limits on events to generate limits and offsets
@@ -41,7 +48,7 @@ ORDER BY created_at DESC
 LIMIT $1 OFFSET $2; 
 
 -- name: ListEventsByType :many
-SELECT id, type, source, device_id, vuln_code, payload, created_at/
+SELECT id, type, source, device_id, vuln_code, payload, created_at
 FROM events
 WHERE type = $1
 ORDER BY created_at DESC
