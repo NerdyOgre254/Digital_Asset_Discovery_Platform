@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: "../../backend/staticsite",
-    emptyOutDir: true,
+    outDir: "../../backend/staticsite", // relative to vite.config.js
+    emptyOutDir: false, // optional: cleans before building
   },
 });

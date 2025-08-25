@@ -74,7 +74,7 @@ func (s *Server) login(c fiber.Ctx) error {
 
 	claims := jwt.MapClaims{
 		"sub": user.ID,
-		"exp": time.Now().Add(time.Hour * 5),
+		"exp": time.Now().Add(time.Hour * 5).Unix(),
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	signedToken, err := token.SignedString([]byte(os.Getenv("JWT_SECRET")))

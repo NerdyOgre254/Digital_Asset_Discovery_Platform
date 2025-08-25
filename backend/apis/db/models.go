@@ -5,6 +5,8 @@
 package db
 
 import (
+	"net/netip"
+
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -24,6 +26,7 @@ type Device struct {
 	Lastscanned  pgtype.Timestamp
 	Details      []byte
 }
+
 
 type Event struct {
 	ID        int64

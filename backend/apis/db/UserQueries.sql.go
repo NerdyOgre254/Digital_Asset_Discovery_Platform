@@ -151,6 +151,7 @@ func (q *Queries) IsSetup(ctx context.Context) (bool, error) {
 	return is_not_empty, err
 }
 
+
 const listEvents = `-- name: ListEvents :many
 SELECT id, type, source, device_id, vuln_code, payload, created_at
 FROM events

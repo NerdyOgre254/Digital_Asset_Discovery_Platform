@@ -24,6 +24,7 @@ SELECT CASE
            WHEN EXISTS (SELECT 1 FROM users) 
            THEN TRUE 
            ELSE FALSE 
+
        END AS is_not_empty;
 
 -- =========================== EVENTS TABLE QUERIES ===========================
@@ -64,4 +65,7 @@ RETURNING id, type, source, device_id, vuln_code, payload, created_at;
 DELETE FROM events WHERE id = $1;
 
 -- =========================== END EVENTS TABLE QUERIES ===========================
+
+=======
+  
 

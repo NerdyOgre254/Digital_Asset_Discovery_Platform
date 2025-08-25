@@ -2,6 +2,7 @@ package main
 
 import (
 	"api/db"
+	authenticate "api/middleware"
 	"context"
 	"log"
 	"net/url"
@@ -39,6 +40,19 @@ func main() {
 
 	app.Post("/setup/createdb", server.CreateDB)
 	app.Get("/setup/doesexist", server.DoesExist)
+	app.Use(authenticate.RequireLogin)
+	app.Post("/setup/ceateuser", server.CreateNewUser)
+	//Dev only, apply database patches if its not the first time running
+	setup, err := server.queries.IsSetup(context.Background())
+	if setup || err != nil {
+		u, _ := url.Parse(os.Getenv("DATABASE_URL"))
+		newdb := dbmate.New(u)
+		newdb.MigrationsDir = []string{"/api/db/migrations"}
+		err := newdb.CreateAndMigrate()
+		if err != nil {
+			log.Fatal("Error applying database patches")
+		}
+	}
 
 	log.Fatal(app.Listen(":8080"))
 }
@@ -84,7 +98,7 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 	return c.SendString("Success")
 }
 func (s *Server) DoesExist(c fiber.Ctx) error {
-	exists, err := s.queries.DoesTableExist(c, "users")
+	exists, err := s.queries.IsSetup(c)
 	if err != nil {
 		return c.SendString(err.Error())
 	}
@@ -92,4 +106,33 @@ func (s *Server) DoesExist(c fiber.Ctx) error {
 		return c.SendString("True")
 	}
 	return c.SendString("False")
+}
+
+// CreateNewUser godoc
+// @Summary Creates a new non admin user
+// @Description Creates a new user with no permissions
+// @Accept application/x-www-form-urlencoded
+// @Produce plain
+// @Param username formData string true "Username: For the new user"
+// @Param password formData string true "Password: For the new user"
+// @Success 200 {string} string "Success"
+// @Failure 500 {string} string "Some error"
+// @Router /setup/CreateNewUser [post]
+func (s *Server) CreateNewUser(c fiber.Ctx) error {
+	log.Panicln("hi")
+	userName := c.FormValue("Username")
+	password := c.FormValue("Password")
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return c.SendString("Error creating user, password invalid")
+	}
+
+	_, err = s.queries.CreateUser(c, db.CreateUserParams{
+		Username: userName,
+		Password: string(hashedPassword),
+	})
+	if err != nil {
+		return c.SendString("Error creating user, db rejected")
+	}
+	return c.SendString("Success")
 }
