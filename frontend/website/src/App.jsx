@@ -6,9 +6,26 @@ function App() {
   const [userPassword, setUserPassword] = useState("");
   const [isOnline, setIsOnline] = useState("offline");
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     console.log({ userName }, { userPassword });
+
+    const params = new URLSearchParams();
+    params.append("username", userName);
+    params.append("password", userPassword);
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params.toString(),
+    };
+    await fetch("/auth/login", options)
+      .then((response) => response.json())
+      .then((data) => {
+        console.log(data);
+      })
+      .catch((error) => console.error("Error:", error));
   };
 
   //sends network request to backend, creating 'promise' Object. On click, this function waits for the return result of the promise object
@@ -45,7 +62,7 @@ function App() {
           value={userPassword}
           onChange={(e) => setUserPassword(e.target.value)}
         />
-        <input type="submit" />
+        <input type="submit" onClick={handleSubmit} />
       </form>
     </div>
   );
