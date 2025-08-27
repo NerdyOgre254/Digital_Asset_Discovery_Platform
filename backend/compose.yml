@@ -27,6 +27,7 @@ services:
       - setup
       - auth
       - status
+      - scanapi
     networks: [web]
 
   status:
@@ -42,6 +43,7 @@ services:
         - path: ./apis/status/
           action: rebuild
     networks: [web]
+
   auth:
     build:
       context: ./apis
@@ -56,9 +58,8 @@ services:
         - path: ./apis/auth/
           action: rebuild
     networks: [web]
+
   setup:
-    depends_on:
-      - db
     build:
       context: ./apis
       args: { SERVICE: setup }
@@ -72,10 +73,26 @@ services:
         - path: ./apis/setup/
           action: rebuild
     networks: [web]
+
+  scanapi:
+    build:
+      context: ./apis
+      args: { SERVICE: scanapi }
+    environment:
+      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+      PORT: 8081
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./scanner/scans:/app/scans
+    networks: [web]
+
 networks:
   web:
     driver: bridge
+
 volumes:
   pgdata:
   caddy_data:
   caddy_config:
+
