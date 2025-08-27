@@ -10,6 +10,10 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+// @title Status API
+// @version 0.1
+// @description Used to deternime weather parts of the app are running
+// @host localhost
 func main() {
 	http.HandleFunc("/status", statusHandler)
 	http.HandleFunc("/status/db", dbHandler)
@@ -20,11 +24,23 @@ func main() {
 	}
 }
 
+// Status godoc
+// @Summary Checks if the backend is responding
+// @Success 200 {string} string "OK"
+// @Failure 500 {string} string "Some error"
+// @Router /status [get]
 func statusHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("OK"))
 }
 
+// DBStatus godoc
+// @Summary Checks if the database is running
+// @Description Ensures the backend is able to talk to the database
+// @Accept application/x-www-form-urlencoded
+// @Success 200 {string} string "Database Online and connected"
+// @Failure 500 {string} string "Some error | Offline"
+// @Router /status/db [get]
 func dbHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
