@@ -17,6 +17,9 @@ const docTemplate = `{
     "paths": {
         "/status": {
             "get": {
+                "tags": [
+                    "status"
+                ],
                 "summary": "Checks if the backend is responding",
                 "responses": {
                     "200": {

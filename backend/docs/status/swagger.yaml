@@ -17,6 +17,8 @@ paths:
           schema:
             type: string
       summary: Checks if the backend is responding
+      tags:
+      - status
   /status/db:
     get:
       consumes:

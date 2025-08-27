@@ -12,6 +12,7 @@ import (
 
 // @title Status API
 // @version 0.1
+// @Tags status
 // @description Used to deternime weather parts of the app are running
 // @host localhost
 func main() {
@@ -26,6 +27,7 @@ func main() {
 
 // Status godoc
 // @Summary Checks if the backend is responding
+// @Tags status
 // @Success 200 {string} string "OK"
 // @Failure 500 {string} string "Some error"
 // @Router /status [get]
