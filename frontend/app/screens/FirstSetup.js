@@ -19,6 +19,7 @@ import BackButton from "../components/BackButton";
 import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
 import * as SecureStore from "expo-secure-store";
+import UserIcon from '../components/UserIcon';
 
 export default function FirstSetupScreen() {
   const navigation = useNavigation();
@@ -121,30 +122,27 @@ export default function FirstSetupScreen() {
 
   return (
     <Screen style={styles.container}>
-      <BackButton
-        label="< Back"
-        fallbackRoute="Home"
-        style={styles.backButton}
-      />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <BackButton fallbackRoute="Home" style={styles.back}/>
+      <UserIcon title="Login" />
+      <View style={styles.backendForm}>
       <ServerUrl />
-
-      {/* Tiny backend status row */}
-      <View style={styles.healthRow}>
-        <TouchableOpacity onPress={checkBackend} disabled={checking}>
-          <Text style={styles.linkText}>
-            {checking ? "Checking server…" : "Check backend status"}
-          </Text>
-        </TouchableOpacity>
-        <View
-          style={[
+        {/* Tiny backend status row */}
+        <View style={styles.healthRow}>
+          <TouchableOpacity onPress={checkBackend} disabled={checking}>
+            <Text style={styles.linkText}>{checking ? "Checking server…" : "Check backend status"}</Text>
+          </TouchableOpacity>
+          <View
+            style={[
             styles.dot,
             health === "ok"
               ? styles.dotOk
               : health === "fail"
                 ? styles.dotFail
                 : styles.dotUnknown,
-          ]}
-        />
+            ]}
+          />
+      </View>
       </View>
 
       <View style={styles.form}>
@@ -161,6 +159,7 @@ export default function FirstSetupScreen() {
               value={value}
               onChangeText={onChange}
               returnKeyType="next"
+              backgroundColor="white"
             />
           )}
         />
@@ -187,6 +186,7 @@ export default function FirstSetupScreen() {
               value={value}
               onChangeText={onChange}
               returnKeyType="next"
+              backgroundColor="white"
             />
           )}
         />
@@ -215,6 +215,7 @@ export default function FirstSetupScreen() {
               onChangeText={onChange}
               returnKeyType="done"
               onSubmitEditing={handleSubmit(onSubmit)}
+              backgroundColor="white"
             />
           )}
         />
@@ -239,57 +240,100 @@ export default function FirstSetupScreen() {
           onPress={() => navigation.replace("Login")}
         />
       </View>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: "#afd7ad",
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+  back: {
+    alignSelf: "flex-start",
+    marginLeft: 10, 
+    marginTop: 15 
   },
-  form: {
-    backgroundColor: "white",
-    padding: 20,
-    width: 350,
+  backendForm: {
+    backgroundColor: '#85b4e9ff',
     borderRadius: 10,
-    shadowColor: "black",
+    justifyContent: 'center',
+    marginTop: 5,
+    marginBottom: 40,
+    padding: 15,
+    shadowColor: 'black',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.75,
     shadowRadius: 5,
-    justifyContent: "center",
-    alignItems: "center",
   },
-  input: {
-    height: 40,
-    width: 300,
-    margin: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderRadius: 5,
+  container: {
+    alignItems: 'center',
+    backgroundColor: '#f0d4d6ff', 
+    flex: 1,
+    justifyContent: 'space-between', 
   },
-  text: { paddingLeft: 10, fontSize: 16 },
-  errorText: { fontSize: 12, color: "red", marginTop: 4 },
-  link: { marginVertical: 20 },
-  linkText: { textDecorationLine: "underline", color: "#0a5" },
-  healthRow: {
+  dot: { 
+    borderRadius: 5, 
+    height: 10, 
+    marginRight: 6, 
+    marginTop: 10, 
+    width: 10, 
+  },
+  dotFail: { 
+    backgroundColor: "#e74c3c" 
+  },
+  dotOk: { 
+    backgroundColor: "#2ecc71" 
+  },
+  dotUnknown: { 
+    backgroundColor: "#bdc3c7" 
+  },
+  errorText: { 
+    color: "red", 
+    fontSize: 12, 
+    marginTop: 4 
+  },
+  form: {
+    alignItems: 'center',
+    backgroundColor: '#85b4e9ff',
+    borderRadius: 10,
+    justifyContent: 'center',
+    marginLeft: 20,
+    padding: 20,
+    shadowColor: 'black',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.75,
+    shadowRadius: 5,
     width: 350,
-    flexDirection: "row",
+  },
+  healthRow: {
     alignItems: "center",
+    flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 8,
+    width: 350,
   },
-  dot: { width: 10, height: 10, borderRadius: 5, marginRight: 6 },
-  dotOk: { backgroundColor: "#2ecc71" },
-  dotFail: { backgroundColor: "#e74c3c" },
-  dotUnknown: { backgroundColor: "#bdc3c7" },
+  input: {
+    borderRadius: 5,
+    borderWidth: 1,
+    height: 40,
+    margin: 12,
+    padding: 10,
+    width: 300,
+  },
+  link: { 
+    marginVertical: 20 
+  },
+  linkText: { 
+    color: "rgba(5, 113, 59, 1)", 
+    marginTop: 10,
+    textDecorationLine: "underline", 
+  },
   scrollContent: {
+    alignItems: "center",
     flexGrow: 1,
     justifyContent: "center",
-    alignItems: "center",
     paddingBottom: 20,
   },
-  backButton: { alignSelf: "flex-start", margin: 12 },
+  text: { 
+    fontSize: 16, 
+    paddingLeft: 10, 
+  },
 });
