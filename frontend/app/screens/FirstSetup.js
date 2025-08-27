@@ -124,6 +124,7 @@ export default function FirstSetupScreen() {
     <Screen style={styles.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <BackButton fallbackRoute="Home" style={styles.back}/>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
       <UserIcon title="Login" />
       <View style={styles.backendForm}>
       <ServerUrl />
@@ -240,6 +241,7 @@ export default function FirstSetupScreen() {
           onPress={() => navigation.replace("Login")}
         />
       </View>
+      </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );
