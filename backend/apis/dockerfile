@@ -20,4 +20,4 @@ WORKDIR /api/${SERVICE}
 RUN go build -o main .
 
 EXPOSE 8080
-CMD ["/bin/sh", "-c", "/go/bin/swag init --output /swagger/${SERVICE} && ./main"]
+CMD ["/bin/sh", "-c", "/go/bin/swag init --output /swagger/${SERVICE} ; ./main"]
