@@ -4,6 +4,7 @@ import LoginPage from "./screens/LoginPage";
 import ForgotPass from "./screens/ForgotPass";
 import FirstSetupScreen from "./screens/FirstSetup";
 import Dashboard from "./screens/Dashboard";
+import Scans from './screens/Scans';
 import { StyleSheet, Text, View } from "react-native";
 import * as React from "react";
 import { createStaticNavigation } from "@react-navigation/native";
@@ -24,6 +25,7 @@ const RootStack = createNativeStackNavigator({
     FirstSetup: FirstSetupScreen,
     HomePage: Home,
     Dashboard: Dashboard,
+    Scans: Scans,
   },
 });
 

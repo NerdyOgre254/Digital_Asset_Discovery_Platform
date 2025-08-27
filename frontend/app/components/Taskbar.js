@@ -26,8 +26,10 @@ export default function TaskBar({ active }) {
   function onPress(tabKey) {
     if (tabKey === 'Dashboard') {
       navigation.navigate('Dashboard');    
-    } else {
+    } 
+    else {
       console.log(`${tabKey} tapped`);
+      navigation.navigate('Scans');
     }
   }
 
