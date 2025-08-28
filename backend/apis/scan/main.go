@@ -43,11 +43,11 @@ func main() {
 	server := &Server{db.New(conn)}
 
 	app.Use(authenticate.RequireLogin)
-	app.Post("/scan/adddevice", server.addDevice)
+	app.Post("/scan/newscan", server.newScan)
 
 	log.Fatal(app.Listen(":8080"))
 }
-func (s *Server) addDevice(c fiber.Ctx) error {
+func (s *Server) newScan(c fiber.Ctx) error {
 	var scanResult ScanResult
 	err := c.Bind().JSON(scanResult)
 	if err != nil {
