@@ -49,7 +49,7 @@ func main() {
 }
 func (s *Server) submitScan(c fiber.Ctx) error {
 	var scanResult ScanResult
-	err := c.Bind().JSON(scanResult)
+	err := c.Bind().JSON(&scanResult)
 	if err != nil {
 		return c.SendString(err.Error())
 	}
