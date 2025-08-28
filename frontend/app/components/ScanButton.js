@@ -1,4 +1,4 @@
-import {Pressable, Text, StyleSheet, } from 'react-native';
+import {TouchableOpacity, Text, StyleSheet, } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -17,10 +17,10 @@ export default function ScanButton ({
     };
 
     return (
-    <Pressable onPress={handlePress} style={[styles.button, style]} hitSlop={10}>
+    <TouchableOpacity onPress={handlePress} style={[styles.button, style]} hitSlop={10}>
         <MaterialCommunityIcons name="access-point-network" size={24} color="white" />
         <Text style= {[styles.text, textStyle]}>Scan</Text>
-        </Pressable>
+        </TouchableOpacity>
     );
 }
 

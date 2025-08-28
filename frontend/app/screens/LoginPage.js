@@ -57,6 +57,7 @@ export default function LoginPage() {
         throw new Error(data.error || `HTTP ${res.status}`);
       }
 
+      //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
       await SecureStore.setItemAsync('authToken', data.token);
 
       Alert.alert('Success', 'Logged in successfully!', [

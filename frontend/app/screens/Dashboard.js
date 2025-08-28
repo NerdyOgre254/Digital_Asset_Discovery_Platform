@@ -5,6 +5,9 @@ import BackButton from '../components/BackButton';
 import { useNavigation } from '@react-navigation/native';
 import Taskbar from '../components/Taskbar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Logo from '../components/Logo';
+import LighthouseLogo from '../components/LighthouseLogo';
+import Logout from '../components/Logout';
 
 function TopBar({ title = 'Dashboard', onBack, onNotifications, onSettings }) {
   return (
@@ -52,9 +55,19 @@ export default function DashboardPage() {
         }}
       />
 
-      <View style={styles.placeholder}>
-        
-        <Text style={{ color: '#fff' }}>Work in progress...</Text>
+      <View style={styles.base}>
+        <View style={styles.form}>
+          <LighthouseLogo />
+          <Text style={styles.heading}>Digital Asset Discovery Platform</Text>
+          <Text style={styles.text}>What would you like to do?</Text>
+        </View>
+        <View style={styles.form}>
+        </View>
+        <View style={styles.form}>
+        </View>
+        <View style={styles.form}>
+        <Logout title="Logout"/>
+        </View>
       </View>
 
       <Taskbar />
@@ -63,6 +76,9 @@ export default function DashboardPage() {
 }
 
 const styles = StyleSheet.create({
+  base: {
+    alignItems: 'center',
+  },
   container: {
     flex: 1,
     paddingHorizontal: 16,
@@ -70,8 +86,28 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     backgroundColor: '#48585fff', 
   },
-
-  
+  form: {
+    alignItems: 'center',
+    backgroundColor: '#85b4e9ff',
+    borderRadius: 10,
+    justifyContent: 'center',
+    padding: 20,
+    marginBottom: 20,
+    shadowColor: 'black',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.75,
+    shadowRadius: 5,
+    width: 370,
+  },
+  heading: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 20,
+  },
+  text: {
+    fontSize: 18,
+    marginBottom: 15,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
