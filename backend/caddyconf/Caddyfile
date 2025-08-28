@@ -21,6 +21,12 @@
   handle /setup/* {
     reverse_proxy setup:8080
   }
+    handle /scan {
+    reverse_proxy scan:8080
+  }
+  handle /scan/* {
+    reverse_proxy scan:8080
+  }
   handle /* {
     root * /srv
     file_server

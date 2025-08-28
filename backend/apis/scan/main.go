@@ -43,7 +43,7 @@ func main() {
 	server := &Server{db.New(conn)}
 
 	app.Use(authenticate.RequireLogin)
-	app.Post("adddevice", server.addDevice)
+	app.Post("/scan/adddevice", server.addDevice)
 
 	log.Fatal(app.Listen(":8080"))
 }
