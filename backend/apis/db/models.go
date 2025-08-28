@@ -27,7 +27,6 @@ type Device struct {
 	Details      []byte
 }
 
-
 type Event struct {
 	ID        int64
 	Type      string
