@@ -76,17 +76,15 @@ services:
           action: rebuild
     networks: [web]
 
-  scanapi:
+  scan:
     build:
       context: ./apis
-      args: { SERVICE: scanapi }
+      args: { SERVICE: scan }
     environment:
       DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
       PORT: 8081
     ports:
       - "8081:8081"
-    volumes:
-      - ./scanner/scans:/app/scans
     networks: [web]
 
 networks:
