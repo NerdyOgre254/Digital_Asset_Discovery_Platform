@@ -60,6 +60,8 @@ services:
     networks: [web]
 
   setup:
+    depends_on:
+      - db
     build:
       context: ./apis
       args: { SERVICE: setup }
