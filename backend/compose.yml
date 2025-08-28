@@ -27,7 +27,7 @@ services:
       - setup
       - auth
       - status
-      - scanapi
+      - scan
     networks: [web]
 
   status:
