@@ -22,7 +22,7 @@ import AppButton from '../components/AppButton';
 import * as SecureStore from 'expo-secure-store';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_BASE;
+const BASE_URL = SecureStore.getItem("app.baseUrl");
 
 export default function LoginPage() {
   const navigation = useNavigation();
