@@ -22,9 +22,8 @@ import AppButton from '../components/AppButton';
 import * as SecureStore from 'expo-secure-store';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_BASE;
-
 export default function LoginPage() {
+  
   const navigation = useNavigation();
   const { control, handleSubmit } = useForm({ defaultValues: { username: '', password: '' } });
 
@@ -33,6 +32,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const onSubmit = async ({ username, password }) => {
+    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
     if (!BASE_URL) {
       return;
     }
