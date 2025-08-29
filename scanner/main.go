@@ -241,12 +241,20 @@ func main() {
 
 	// SAVE TO EXPECTED JSON SCHEMA
 	jsonOut, _ := json.MarshalIndent(apiScan, "", "  ")
-	resp, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
+	request, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
+	if err != nil {
+		log.Fatalf("Error making scan result request: %s", err.Error())
+	}
+	request.Header.Add("Content-Type", "application/json")
+	httpClient := &http.Client{}
+	response, err := httpClient.Do(request)
 	if err != nil {
 		log.Fatalf("Error submitting scan results: %s", err.Error())
 	}
-	if resp.Response.StatusCode != 200 {
-		log.Fatalf("Error submitting scan results, Status: %s", resp.Response.Status)
+	defer response.Body.Close()
+	if response.StatusCode != 200 {
+		log.Fatalf("Server did not accept scan submition, Status: %s", response.Status)
 	}
+
 	fmt.Println("Scan submitted")
 }
