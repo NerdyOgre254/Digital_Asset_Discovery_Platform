@@ -1,15 +1,20 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"io"
+	"log"
 	"net"
+	"net/http"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/pelletier/go-toml/v2"
 )
 
 /*
@@ -83,6 +88,12 @@ func maskToCIDR(mask net.IPMask) int {
 	return ones
 }
 
+// We can add things like scan type and how often to scan etc...
+type Config struct {
+	Version  int
+	Hostname string
+}
+
 /*
 	 Determine the network range to be scanned if one is not provided by an argument
 		NOTE: THIS WILL FAIL AND CHOOSE THE WRONG ADAPTER IN CASES SUCH AS VPN OR
@@ -123,6 +134,43 @@ func main() {
 
 	var networkRange string
 	var err error
+	var config Config
+	if _, err := os.Stat("settings.toml"); os.IsNotExist(err) {
+		_, err = os.Create("settings.toml")
+	}
+	if err != nil {
+		log.Fatalf("Error creating settings.toml: %s", err.Error())
+	}
+	configFile, err := os.Open("settings.toml")
+	if err != nil {
+		log.Fatalf("Error opening settings.toml %s", err.Error())
+	}
+	defer configFile.Close()
+
+	configData, err := io.ReadAll(configFile)
+	if err != nil {
+		log.Fatalf("Error reading settings.toml %s", err.Error())
+	}
+	if err := toml.Unmarshal(configData, &config); err != nil {
+		log.Fatalf("Error parsing settings.toml %s", err.Error())
+	}
+
+	//Change this as we change versions (at least in production, for now we can break things)
+	if config.Version == 0 {
+		config.Version = 1
+	}
+	if config.Hostname == "" {
+		fmt.Print("Enter hostname/url of backend server (with http/s://): ")
+		fmt.Scanln(&config.Hostname)
+	}
+	configOut, err := toml.Marshal(config)
+	if err != nil {
+		log.Fatalf("Error saving settings: %s", err.Error())
+	}
+	if err := os.WriteFile("settings.toml", configOut, 0644); err != nil {
+		log.Fatalf("Error writing settings to file: %s", err.Error())
+	}
+	fmt.Println("Configuration saved to settings.toml")
 
 	/* Allows the range to be passed as an argument, otherwise
 	determines one via known adapter */
@@ -199,16 +247,22 @@ func main() {
 		apiScan.Hosts = append(apiScan.Hosts, host)
 	}
 
-	// PATH EXISTS
-	scansDir := "scans"
-	if err := os.MkdirAll(scansDir, 0755); err != nil {
-		fmt.Println("Error creating scans folder:", err)
-		return
-	}
-
 	// SAVE TO EXPECTED JSON SCHEMA
 	jsonOut, _ := json.MarshalIndent(apiScan, "", "  ")
-	filename := filepath.Join(scansDir, fmt.Sprintf("scan_%s.json", time.Now().Format("20060102_150405")))
-	os.WriteFile(filename, jsonOut, 0644)
-	fmt.Println("Scan saved locally as:", filename)
+	request, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
+	if err != nil {
+		log.Fatalf("Error making scan result request: %s", err.Error())
+	}
+	request.Header.Add("Content-Type", "application/json")
+	httpClient := &http.Client{}
+	response, err := httpClient.Do(request)
+	if err != nil {
+		log.Fatalf("Error submitting scan results: %s", err.Error())
+	}
+	defer response.Body.Close()
+	if response.StatusCode != 200 {
+		log.Fatalf("Server did not accept scan submition, Status: %s", response.Status)
+	}
+
+	fmt.Println("Scan submitted")
 }
