@@ -2,7 +2,6 @@ package main
 
 import (
 	"api/db"
-	authenticate "api/middleware"
 	"context"
 	"log"
 	"net"
@@ -42,7 +41,8 @@ func main() {
 	defer conn.Close()
 	server := &Server{db.New(conn)}
 
-	app.Use(authenticate.RequireLogin)
+	//Disabling for now, Will create endpoint for api keys so we can give that to the scanner in future
+	//app.Use(authenticate.RequireLogin)
 	app.Post("/scan/submitscan", server.submitScan)
 
 	log.Fatal(app.Listen(":8080"))
