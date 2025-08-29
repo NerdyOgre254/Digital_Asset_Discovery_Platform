@@ -39,9 +39,9 @@ export default function FirstSetupScreen() {
   const [checking, setChecking] = useState(false);
 
   const checkBackend = async () => {
-    const BASE_URL = SecureStore.getItem("app.baseUrl");
+    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
     if (!BASE_URL) return setHealth("fail");
-    const url = BASE_URL + "/setup/createdb";
+    const url = BASE_URL + "/setup/doesexist";
     try {
       setChecking(true);
 
