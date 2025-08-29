@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -147,7 +147,7 @@ func main() {
 	}
 	defer configFile.Close()
 
-	configData, err := ioutil.ReadAll(configFile)
+	configData, err := io.ReadAll(configFile)
 	if err != nil {
 		log.Fatalf("Error reading settings.toml %s", err.Error())
 	}
@@ -160,9 +160,17 @@ func main() {
 		config.Version = 1
 	}
 	if config.Hostname == "" {
-		fmt.Print("Enter hostname/url of backend server: ")
+		fmt.Print("Enter hostname/url of backend server (with http/s://): ")
 		fmt.Scanln(&config.Hostname)
 	}
+	configOut, err := toml.Marshal(config)
+	if err != nil {
+		log.Fatalf("Error saving settings: %s", err.Error())
+	}
+	if err := os.WriteFile("settings.toml", configOut, 0644); err != nil {
+		log.Fatalf("Error writing settings to file: %s", err.Error())
+	}
+	fmt.Println("Configuration saved to settings.toml")
 
 	/* Allows the range to be passed as an argument, otherwise
 	determines one via known adapter */
