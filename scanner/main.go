@@ -241,7 +241,7 @@ func main() {
 
 	// SAVE TO EXPECTED JSON SCHEMA
 	jsonOut, _ := json.MarshalIndent(apiScan, "", "  ")
-	resp, err := http.NewRequest("POST", config.Hostname, bytes.NewReader(jsonOut))
+	resp, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
 	if err != nil {
 		log.Fatalf("Error submitting scan results: %s", err.Error())
 	}
