@@ -7,9 +7,48 @@ package db
 
 import (
 	"context"
+	"net"
+	"net/netip"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const addDevice = `-- name: AddDevice :exec
+
+INSERT INTO devices (hostname, ipfour, ipsix, mac, details)
+VALUES ($1::text, $2::inet, $3::inet, $4::macaddr, $5::jsonb)
+ON CONFLICT (mac)
+DO UPDATE SET
+  hostname   = EXCLUDED.hostname,
+  ipfour     = EXCLUDED.ipfour,
+  ipsix      = EXCLUDED.ipsix,
+  details    = EXCLUDED.details,
+  lastscanned = NOW()
+WHERE devices.hostname IS DISTINCT FROM EXCLUDED.hostname
+   OR devices.ipfour   IS DISTINCT FROM EXCLUDED.ipfour
+   OR devices.ipsix    IS DISTINCT FROM EXCLUDED.ipsix
+   OR devices.details  IS DISTINCT FROM EXCLUDED.details
+`
+
+type AddDeviceParams struct {
+	Column1 string
+	Column2 netip.Addr
+	Column3 netip.Addr
+	Column4 net.HardwareAddr
+	Column5 []byte
+}
+
+// =========================== END EVENTS TABLE QUERIES ===========================
+func (q *Queries) AddDevice(ctx context.Context, arg AddDeviceParams) error {
+	_, err := q.db.Exec(ctx, addDevice,
+		arg.Column1,
+		arg.Column2,
+		arg.Column3,
+		arg.Column4,
+		arg.Column5,
+	)
+	return err
+}
 
 const createEvent = `-- name: CreateEvent :one
 
@@ -141,6 +180,7 @@ SELECT CASE
            WHEN EXISTS (SELECT 1 FROM users) 
            THEN TRUE 
            ELSE FALSE 
+
        END AS is_not_empty
 `
 
@@ -150,7 +190,6 @@ func (q *Queries) IsSetup(ctx context.Context) (bool, error) {
 	err := row.Scan(&is_not_empty)
 	return is_not_empty, err
 }
-
 
 const listEvents = `-- name: ListEvents :many
 SELECT id, type, source, device_id, vuln_code, payload, created_at
