@@ -1,10 +1,17 @@
 import { useState } from "react";
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
-const Login = () => {
+const Login = (props) => {
   const [userName, setUserName] = useState("");
   const [userPassword, setUserPassword] = useState("");
   const [isOnline, setIsOnline] = useState("offline");
+  const [isAuth, setAuth] = useState(false);
+  let navigate = useNavigate();
+
+  const handleChange = (value) => {
+    setAuth(value);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -23,7 +30,8 @@ const Login = () => {
     await fetch("/auth/login", options)
       .then((response) => response.json())
       .then((data) => {
-        console.log(data);
+        if (data.token) {
+        }
       })
       .catch((error) => console.error("Error:", error));
   };
