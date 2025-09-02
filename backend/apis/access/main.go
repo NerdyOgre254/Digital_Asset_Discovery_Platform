@@ -2,6 +2,7 @@ package main
 
 import (
 	"api/db"
+	authenticate "api/middleware"
 	"context"
 	"log"
 	"os"
@@ -29,8 +30,8 @@ func main() {
 	}
 	defer conn.Close()
 	server := &Server{db.New(conn)}
-
-	app.Get("/auth/login", server.getDevices)
+	app.Use(authenticate.RequireLogin)
+	app.Get("/access/getdevices", server.getDevices)
 
 	log.Fatal(app.Listen(":8080"))
 }
