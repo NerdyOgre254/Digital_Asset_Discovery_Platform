@@ -82,3 +82,5 @@ WHERE devices.hostname IS DISTINCT FROM EXCLUDED.hostname
    OR devices.details  IS DISTINCT FROM EXCLUDED.details;
   
 
+-- name: GetDevices :many
+SELECT * FROM devices;
