@@ -3,28 +3,16 @@
         root * /docs
         file_server
         }
-  handle /status/* {
+  handle /status* {
     reverse_proxy status:8080
   }
-  handle /status {
-    reverse_proxy status:8080
-  }
-  handle /auth/* {
+  handle /auth* {
     reverse_proxy auth:8080
   }
-  handle /auth {
-    reverse_proxy auth:8080
-  }
-  handle /setup {
+  handle /setup* {
     reverse_proxy setup:8080
   }
-  handle /setup/* {
-    reverse_proxy setup:8080
-  }
-    handle /scan {
-    reverse_proxy scan:8080
-  }
-  handle /scan/* {
+    handle /scan* {
     reverse_proxy scan:8080
   }
   handle /* {
