@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Link } from "react-router-dom";
@@ -13,14 +13,19 @@ import Settings from "./screens/settings";
 */
 
 function App() {
-  const [loginState, setLoginState] = useState("");
+  const [isLoggedIn, setLoggedIn] = useState("");
 
-  const handleLoginChange = (newState) => {};
+  useEffect(() => {
+    const token = document.cookie;
+    if (!!document.cookie) {
+      setLoggedIn(true);
+    }
+  });
 
   return (
     <>
+      {isLoggedIn ? <Dashboard /> : <Login />}
       <Routes>
-        <Route path="/" element={<Login handleChange={handleAuth} />} />
         <Route path="/dashboard" element={<Dashboard />} />
       </Routes>
     </>
