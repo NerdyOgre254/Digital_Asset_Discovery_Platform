@@ -16,15 +16,20 @@ function App() {
   const [isLoggedIn, setLoggedIn] = useState("");
 
   useEffect(() => {
+    console.log("useEffect here");
     const token = document.cookie;
     if (!!document.cookie) {
       setLoggedIn(true);
     }
   });
 
+  const onLogin = (newState) => {
+    setLoggedIn(newState);
+  };
+
   return (
     <>
-      {isLoggedIn ? <Dashboard /> : <Login />}
+      {isLoggedIn ? <Dashboard /> : <Login atLogin={onLogin} />}
       <Routes>
         <Route path="/dashboard" element={<Dashboard />} />
       </Routes>

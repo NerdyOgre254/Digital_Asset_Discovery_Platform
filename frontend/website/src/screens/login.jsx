@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-const Login = () => {
+const Login = ({ atLogin }) => {
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  let navigate = useNavigate();
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -27,6 +28,10 @@ const Login = () => {
       const data = await response.json();
       if (data.success) {
         document.cookie = "auth=" + data.token;
+        console.log("here");
+        atLogin(true);
+      } else {
+        console.log("error");
       }
       console.log(data);
     } catch (e) {
