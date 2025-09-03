@@ -15,6 +15,7 @@ import Settings from "./screens/settings";
 function App() {
   const [isLoggedIn, setLoggedIn] = useState("");
 
+  //strips event handlers
   useEffect(() => {
     console.log("useEffect here");
     const token = document.cookie;
