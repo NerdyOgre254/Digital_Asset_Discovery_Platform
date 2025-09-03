@@ -31,11 +31,11 @@ WHERE devices.hostname IS DISTINCT FROM EXCLUDED.hostname
 `
 
 type AddDeviceParams struct {
-	Column1 string
-	Column2 netip.Addr
-	Column3 netip.Addr
-	Column4 net.HardwareAddr
-	Column5 []byte
+	Column1 string           `json:"column_1"`
+	Column2 netip.Addr       `json:"column_2"`
+	Column3 netip.Addr       `json:"column_3"`
+	Column4 net.HardwareAddr `json:"column_4"`
+	Column5 []byte           `json:"column_5"`
 }
 
 // =========================== END EVENTS TABLE QUERIES ===========================
@@ -59,11 +59,11 @@ RETURNING id, type, source, device_id, vuln_code, payload, created_at
 `
 
 type CreateEventParams struct {
-	Type     string
-	Source   string
-	DeviceID pgtype.Int8
-	VulnCode pgtype.Text
-	Payload  []byte
+	Type     string      `json:"type"`
+	Source   string      `json:"source"`
+	DeviceID pgtype.Int8 `json:"device_id"`
+	VulnCode pgtype.Text `json:"vuln_code"`
+	Payload  []byte      `json:"payload"`
 }
 
 // =========================== EVENTS TABLE QUERIES ===========================
@@ -97,8 +97,8 @@ RETURNING id, username, password, created_at
 `
 
 type CreateUserParams struct {
-	Username string
-	Password string
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
@@ -135,6 +135,39 @@ func (q *Queries) DoesTableExist(ctx context.Context, tableName interface{}) (bo
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const getDevices = `-- name: GetDevices :many
+SELECT id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned, details FROM devices
+`
+
+func (q *Queries) GetDevices(ctx context.Context) ([]Device, error) {
+	rows, err := q.db.Query(ctx, getDevices)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Device
+	for rows.Next() {
+		var i Device
+		if err := rows.Scan(
+			&i.ID,
+			&i.Hostname,
+			&i.Ipfour,
+			&i.Ipsix,
+			&i.Mac,
+			&i.Firstscanned,
+			&i.Lastscanned,
+			&i.Details,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getEvent = `-- name: GetEvent :one
@@ -199,8 +232,8 @@ LIMIT $1 OFFSET $2
 `
 
 type ListEventsParams struct {
-	Limit  int32
-	Offset int32
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
 }
 
 func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event, error) {
@@ -240,9 +273,9 @@ LIMIT $2 OFFSET $3
 `
 
 type ListEventsByTypeParams struct {
-	Type   string
-	Limit  int32
-	Offset int32
+	Type   string `json:"type"`
+	Limit  int32  `json:"limit"`
+	Offset int32  `json:"offset"`
 }
 
 func (q *Queries) ListEventsByType(ctx context.Context, arg ListEventsByTypeParams) ([]Event, error) {
@@ -280,14 +313,14 @@ RETURNING user_id, assigned_at, assigned_by
 `
 
 type MakeAdminParams struct {
-	UserID     int64
-	AssignedBy pgtype.Int8
+	UserID     int64       `json:"user_id"`
+	AssignedBy pgtype.Int8 `json:"assigned_by"`
 }
 
 type MakeAdminRow struct {
-	UserID     int64
-	AssignedAt pgtype.Timestamp
-	AssignedBy pgtype.Int8
+	UserID     int64            `json:"user_id"`
+	AssignedAt pgtype.Timestamp `json:"assigned_at"`
+	AssignedBy pgtype.Int8      `json:"assigned_by"`
 }
 
 func (q *Queries) MakeAdmin(ctx context.Context, arg MakeAdminParams) (MakeAdminRow, error) {
@@ -305,8 +338,8 @@ RETURNING id, type, source, device_id, vuln_code, payload, created_at
 `
 
 type UpdateEventPayloadParams struct {
-	ID      int64
-	Payload []byte
+	ID      int64  `json:"id"`
+	Payload []byte `json:"payload"`
 }
 
 func (q *Queries) UpdateEventPayload(ctx context.Context, arg UpdateEventPayloadParams) (Event, error) {

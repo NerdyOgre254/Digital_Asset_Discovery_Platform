@@ -75,7 +75,22 @@ services:
         - path: ./apis/setup/
           action: rebuild
     networks: [web]
-
+  access:
+    depends_on:
+      - db
+    build:
+      context: ./apis
+      args: { SERVICE: access }
+    volumes:
+      - ./docs:/swagger
+    environment:
+      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
+    develop:
+      watch:
+        - path: ./apis/access/
+          action: rebuild
+    networks: [web]
   scan:
     build:
       context: ./apis

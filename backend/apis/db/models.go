@@ -11,35 +11,35 @@ import (
 )
 
 type Admin struct {
-	UserID     int64
-	AssignedBy pgtype.Int8
-	AssignedAt pgtype.Timestamp
+	UserID     int64            `json:"user_id"`
+	AssignedBy pgtype.Int8      `json:"assigned_by"`
+	AssignedAt pgtype.Timestamp `json:"assigned_at"`
 }
 
 type Device struct {
-	ID           int64
-	Hostname     pgtype.Text
-	Ipfour       *netip.Addr
-	Ipsix        *netip.Addr
-	Mac          pgtype.Text
-	Firstscanned pgtype.Timestamp
-	Lastscanned  pgtype.Timestamp
-	Details      []byte
+	ID           int64            `json:"id"`
+	Hostname     pgtype.Text      `json:"hostname"`
+	Ipfour       *netip.Addr      `json:"ipfour"`
+	Ipsix        *netip.Addr      `json:"ipsix"`
+	Mac          pgtype.Text      `json:"mac"`
+	Firstscanned pgtype.Timestamp `json:"firstscanned"`
+	Lastscanned  pgtype.Timestamp `json:"lastscanned"`
+	Details      []byte           `json:"details"`
 }
 
 type Event struct {
-	ID        int64
-	Type      string
-	Source    string
-	DeviceID  pgtype.Int8
-	VulnCode  pgtype.Text
-	Payload   []byte
-	CreatedAt pgtype.Timestamp
+	ID        int64            `json:"id"`
+	Type      string           `json:"type"`
+	Source    string           `json:"source"`
+	DeviceID  pgtype.Int8      `json:"device_id"`
+	VulnCode  pgtype.Text      `json:"vuln_code"`
+	Payload   []byte           `json:"payload"`
+	CreatedAt pgtype.Timestamp `json:"created_at"`
 }
 
 type User struct {
-	ID        int64
-	Username  string
-	Password  string
-	CreatedAt pgtype.Timestamp
+	ID        int64            `json:"id"`
+	Username  string           `json:"username"`
+	Password  string           `json:"password"`
+	CreatedAt pgtype.Timestamp `json:"created_at"`
 }
