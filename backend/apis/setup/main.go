@@ -44,7 +44,10 @@ func main() {
 	app.Post("/setup/ceateuser", server.CreateNewUser)
 	//Dev only, apply database patches if its not the first time running
 	setup, err := server.queries.IsSetup(context.Background())
-	if setup || err != nil {
+	if err != nil {
+		log.Printf("Setup query returned: " + err.Error())
+	}
+	if setup {
 		u, _ := url.Parse(os.Getenv("DATABASE_URL"))
 		newdb := dbmate.New(u)
 		newdb.MigrationsDir = []string{"/api/db/migrations"}
@@ -100,7 +103,8 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 func (s *Server) DoesExist(c fiber.Ctx) error {
 	exists, err := s.queries.IsSetup(c)
 	if err != nil {
-		return c.SendString(err.Error())
+		log.Printf("DoesExist: %s", err.Error())
+		return c.SendString("False")
 	}
 	if exists {
 		return c.SendString("True")
