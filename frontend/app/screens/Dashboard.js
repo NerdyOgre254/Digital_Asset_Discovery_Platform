@@ -57,8 +57,8 @@ export default function DashboardPage() {
 
       <View style={styles.base}>
         <View style={styles.form}>
-          <LighthouseLogo />
-          <Text style={styles.heading}>Digital Asset Discovery Platform</Text>
+          <LighthouseLogo iconColor="red"/>
+          <Text style={styles.heading}>ScanHouse</Text>
           <Text style={styles.text}>What would you like to do?</Text>
         </View>
         <View style={styles.form}>

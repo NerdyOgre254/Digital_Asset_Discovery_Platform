@@ -10,6 +10,9 @@ import * as React from "react";
 import { createStaticNavigation } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Home from "./screens/Home";
+import Assets from './screens/Assets';
+import Risks from './screens/Risks';
+import Map from './screens/Map';
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: "Home",
@@ -26,6 +29,9 @@ const RootStack = createNativeStackNavigator({
     HomePage: Home,
     Dashboard: Dashboard,
     Scans: Scans,
+    Assets: Assets,
+    Risks: Risks,
+    Map: Map,
   },
 });
 
