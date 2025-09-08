@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import "./login.css";
+import logo from "../assets/logo-new.png";
 
 const Login = ({ atLogin }) => {
   const [userName, setUserName] = useState("");
@@ -38,25 +40,30 @@ const Login = ({ atLogin }) => {
   };
   //return UI
   return (
-    <div>
-      <form onSubmit={handleLogin}>
-        <label>Username:</label>
-        <input
-          type="text"
-          required
-          value={userName}
-          onChange={(e) => setUserName(e.target.value)}
-        />
-        <label>Password:</label>
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <input type="submit" onClick={handleLogin} />
-      </form>
-    </div>
+    <>
+      <div className="LoginForm">
+        <img src={logo} alt="Logo" />;
+        <form onSubmit={handleLogin}>
+          <label>Username:</label>
+          <input
+            type="text"
+            required
+            value={userName}
+            onChange={(e) => setUserName(e.target.value)}
+          />
+          <br />
+          <label>Password:</label>
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <br />
+          <input type="submit" onClick={handleLogin} />
+        </form>
+      </div>
+    </>
   );
 };
 
