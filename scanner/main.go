@@ -101,6 +101,9 @@ type Config struct {
 	Version  int
 	Hostname string
 	IPRange  string
+	Timeout  string //in seconds
+	Retries  string
+	Scantype string
 }
 
 /*
@@ -225,7 +228,15 @@ func main() {
 			networkRange = config.IPRange
 		}
 	}
-
+	if config.Timeout == "" {
+		config.Timeout = "60s"
+	}
+	if config.Retries == "" {
+		config.Retries = "1"
+	}
+	if config.Scantype == "" {
+		config.Scantype = "-A"
+	}
 	configOut, err := toml.Marshal(config)
 	if err != nil {
 		log.Fatalf("Error saving settings: %s", err.Error())
@@ -238,14 +249,29 @@ func main() {
 
 	// BEGIN SCAN WITH SIMESTAMP, SOME SCANS CAN BE LONG
 	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, time.Now().Format(time.RFC1123))
-	cmd := exec.Command("nmap", "-A", "-oX", "-", networkRange)
+	cmd := exec.Command(
+		"nmap",
+		config.Scantype, // default -A
+		"-oX", "-",      //xml output, std-out
+		"--host-timeout", config.Timeout, // default 45s
+		"--max-retries", config.Retries, // default 1
+		config.IPRange, // in CIDR
+	)
 	xmlOut, err := cmd.CombinedOutput()
 
 	/* If the scan is performed on a device lacking permissions
 	or non eth interfaces, --unpriveleged may be required */
 	if err != nil && strings.Contains(strings.ToLower(string(xmlOut)), "unprivileged") {
 		fmt.Println("Lacking privileges or scanning on a non-eth port. Retrying with --unprivileged")
-		cmd = exec.Command("nmap", "--unprivileged", "-A", "-oX", "-", networkRange)
+		cmd := exec.Command(
+			"nmap",
+			"--unpriveleged",
+			config.Scantype, // default -A
+			"-oX", "-",
+			"--host-timeout", config.Timeout, // default 45s
+			"--max-retries", config.Retries, // default 1
+			config.IPRange, // in CIDR
+		)
 		xmlOut, err = cmd.CombinedOutput()
 	}
 
