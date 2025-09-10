@@ -56,7 +56,8 @@ type State struct {
 }
 
 type Service struct {
-	Name string `xml:"name,attr"`
+	Name string   `xml:"name,attr"`
+	CPE  []string `xml:"cpe"`
 }
 
 type OS struct {
@@ -64,8 +65,9 @@ type OS struct {
 }
 
 type OSMatch struct {
-	Name     string `xml:"name,attr"`
-	Accuracy string `xml:"accuracy,attr"`
+	Name     string   `xml:"name,attr"`
+	Accuracy string   `xml:"accuracy,attr"`
+	CPE      []string `xml:"cpe"`
 }
 
 // EXPECTED JSON OUTPUT
@@ -76,6 +78,7 @@ type APIHost struct {
 	MAC      string   `json:"mac,omitempty"`
 	OS       string   `json:"os,omitempty"`
 	Ports    []string `json:"ports,omitempty"`
+	CPEs     []string `json:"cpes,omitempty"`
 }
 
 type APIScan struct {
@@ -88,10 +91,16 @@ func maskToCIDR(mask net.IPMask) int {
 	return ones
 }
 
+func verifyCIDR(input string) bool {
+	_, _, err := net.ParseCIDR(input)
+	return err == nil
+}
+
 // We can add things like scan type and how often to scan etc...
 type Config struct {
 	Version  int
 	Hostname string
+	IPRange  string
 }
 
 /*
@@ -106,6 +115,7 @@ func getNetworkRange() (string, error) {
 	}
 
 	for _, iface := range ifaces {
+		// skip down or loopback interfaces
 		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
 			continue
 		}
@@ -121,15 +131,31 @@ func getNetworkRange() (string, error) {
 				continue
 			}
 
-			networkIP := ipnet.IP.Mask(ipnet.Mask)
-			return fmt.Sprintf("%s/%d", networkIP.String(), maskToCIDR(ipnet.Mask)), nil
+			// Attempt pinging google.com to test adapter activity
+			localAddr := &net.TCPAddr{IP: ipnet.IP}
+			dialer := net.Dialer{
+				LocalAddr: localAddr,
+				Timeout:   2 * time.Second,
+			}
+
+			conn, err := dialer.Dial("tcp", "google.com:80")
+			if err == nil {
+				conn.Close()
+				networkIP := ipnet.IP.Mask(ipnet.Mask)
+				return fmt.Sprintf("%s/%d", networkIP.String(), maskToCIDR(ipnet.Mask)), nil
+			}
 		}
 	}
 
-	return "", fmt.Errorf("no active network found")
+	return "", fmt.Errorf("PINGTEST failed: no active network adapter could reach google.com")
 }
 
-// MAIN: CALLS NETWORK RANGE OR ACCEPTS IP RANGE AS AN ARGUMENT
+/*
+MAIN: CALLS NETWORK RANGE OR ACCEPTS IP RANGE AS AN ARGUMENT
+
+TO REFRACTOR: ADD SETTINGS SCAN AND CREATION TO SEPERATE FUNCTION
+CURRENT FORM LOOKS TERRIBLE
+*/
 func main() {
 
 	var networkRange string
@@ -163,29 +189,55 @@ func main() {
 		fmt.Print("Enter hostname/url of backend server (with http/s://): ")
 		fmt.Scanln(&config.Hostname)
 	}
+	if len(os.Args) > 1 {
+		networkRange = os.Args[1]
+		if verifyCIDR(networkRange) {
+			config.IPRange = networkRange
+		} else {
+			fmt.Printf("%s IP Range is not valid, checking settings.toml...\n", networkRange)
+			if config.IPRange == "" {
+				fmt.Println("No IP Range found in settings.toml, checking adapters...")
+				networkRange, err = getNetworkRange()
+				if err != nil {
+					fmt.Println("Error detecting subnet:", err)
+					os.Exit(1)
+				} else {
+					fmt.Printf("IP Range found at %s, saving to settings.toml...\n", networkRange)
+					config.IPRange = networkRange
+				}
+			} else {
+				networkRange = config.IPRange
+			}
+		}
+	} else {
+		fmt.Println("IP Range not provided as an argument, checking settings.toml...")
+		if config.IPRange == "" {
+			fmt.Println("No IP Range found in settings.toml, checking adapters...")
+			networkRange, err = getNetworkRange()
+			if err != nil {
+				fmt.Println("Error detecting subnet:", err)
+				os.Exit(1)
+			} else {
+				fmt.Printf("IP Range found at %s, saving to settings.toml...\n", networkRange)
+				config.IPRange = networkRange
+			}
+		} else {
+			networkRange = config.IPRange
+		}
+	}
+
 	configOut, err := toml.Marshal(config)
 	if err != nil {
 		log.Fatalf("Error saving settings: %s", err.Error())
 	}
 	if err := os.WriteFile("settings.toml", configOut, 0644); err != nil {
 		log.Fatalf("Error writing settings to file: %s", err.Error())
-	}
-	fmt.Println("Configuration saved to settings.toml")
-
-	/* Allows the range to be passed as an argument, otherwise
-	determines one via known adapter */
-	if len(os.Args) > 1 {
-		networkRange = os.Args[1]
 	} else {
-		networkRange, err = getNetworkRange()
-		if err != nil {
-			fmt.Println("Error detecting subnet:", err)
-			os.Exit(1)
-		}
+		fmt.Println("Configuration saved to settings.toml")
 	}
 
 	// BEGIN SCAN WITH SIMESTAMP, SOME SCANS CAN BE LONG
-	fmt.Println("Beginning scan at", time.Now())
+	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, time.Now().Format(time.RFC1123))
 	cmd := exec.Command("nmap", "-A", "-oX", "-", networkRange)
 	xmlOut, err := cmd.CombinedOutput()
 
@@ -235,12 +287,17 @@ func main() {
 		// OS DETECTION, CAN BE HIDDEN
 		if len(h.OS.Matches) > 0 {
 			host.OS = h.OS.Matches[0].Name
+			// Add OS-level CPEs
+			host.CPEs = append(host.CPEs, h.OS.Matches[0].CPE...)
 		}
 
 		// PORTS
 		for _, p := range h.Ports {
 			if p.State.State == "open" {
+				// service name
 				host.Ports = append(host.Ports, fmt.Sprintf("%s/%s (%s)", p.PortID, p.Proto, p.Service.Name))
+				// service-level CPEs
+				host.CPEs = append(host.CPEs, p.Service.CPE...)
 			}
 		}
 
