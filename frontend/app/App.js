@@ -13,6 +13,7 @@ import Home from "./screens/Home";
 import Assets from './screens/Assets';
 import Risks from './screens/Risks';
 import Map from './screens/Map';
+import ScanDetails from './screens/ScanDetails';
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: "Home",
@@ -32,6 +33,7 @@ const RootStack = createNativeStackNavigator({
     Assets: Assets,
     Risks: Risks,
     Map: Map,
+    ScanDetails: ScanDetails,
   },
 });
 
