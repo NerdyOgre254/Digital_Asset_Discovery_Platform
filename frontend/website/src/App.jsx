@@ -10,7 +10,6 @@ function App() {
 
   //note that the useEffect hook strips event handlers
   useEffect(() => {
-    console.log("useEffect here");
     const token = document.cookie;
     if (!!document.cookie) {
       setLoggedIn(true);
