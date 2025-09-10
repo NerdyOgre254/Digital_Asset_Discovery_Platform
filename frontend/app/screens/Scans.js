@@ -28,7 +28,7 @@ async function getScanHistory() {
     const text = await res.text().catch(() => '');
     throw new Error(`GET ${SCAN_HISTORY_PATH} ${res.status}: ${text}`);
   }
-  return res.json(); 
+  return res.json();
 }
 
 async function getScanResultById(id) {
@@ -37,7 +37,7 @@ async function getScanResultById(id) {
     const text = await res.text().catch(() => '');
     throw new Error(`GET ${SCAN_RESULT_PATH(id)} ${res.status}: ${text}`);
   }
-  return res.json(); 
+  return res.json();
 }
 
 function TopBar({ title = 'Scans', onBack, onNotifications, onSettings }) {
@@ -61,10 +61,12 @@ export default function ScansPage() {
   const navigation = useNavigation();
 
   const [firstIP, setFirstIP] = useState('');
-  const [lastIP, setLastIP] = useState('');
+  const [lastIP, setLastIP]   = useState('');
+  const [scanMode, setScanMode] = useState('quick'); 
+
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError]     = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadHistory = useCallback(async () => {
@@ -81,9 +83,7 @@ export default function ScansPage() {
     }
   }, []);
 
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
+  useEffect(() => { loadHistory(); }, [loadHistory]);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -99,9 +99,9 @@ export default function ScansPage() {
       const clean = (s) => (s || '').trim();
       const f = clean(firstIP);
       const l = clean(lastIP);
-      if (!f) throw new Error('Please enter at least a first IP (e.g., 192.168.0.1)');
+      if (!f) throw new Error('Please enter at least a first IP (e.g., 192.168.0.1 or 192.168.0.0/24)');
 
-      const payload = { first_ip: f, last_ip: l || undefined, mode: 'quick' };
+      const payload = { first_ip: f, last_ip: l || undefined, mode: scanMode };
       const res = await fetch(`${BASE}${SCAN_START_PATH}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -111,7 +111,6 @@ export default function ScansPage() {
       const text = await res.text().catch(() => '');
       if (!res.ok) throw new Error(`Start failed: ${res.status} ${text}`);
 
-      
       await loadHistory();
     } catch (e) {
       setError(e.message || 'Failed to start scan');
@@ -130,72 +129,99 @@ export default function ScansPage() {
       />
 
       <View style={styles.base}>
-       
+        
         <View style={styles.form}>
           <Text style={styles.subheading}>Enter your IP address or IP address range</Text>
+
           <InputField
             placeholder="Enter the first IP address"
             value={firstIP}
             onChangeText={setFirstIP}
           />
           <InputField
-            placeholder="Enter the last IP address"
+            placeholder="Enter the last IP address (optional)"
             value={lastIP}
             onChangeText={setLastIP}
           />
+
+          
+          <View style={styles.modeRow}>
+            <Text style={styles.modeLabel}>Mode:</Text>
+            <View style={styles.segment}>
+              <TouchableOpacity
+                style={[styles.segmentBtn, scanMode === 'quick' && styles.segmentBtnActive]}
+                onPress={() => setScanMode('quick')}
+              >
+                <Text style={[styles.segmentText, scanMode === 'quick' && styles.segmentTextActive]}>
+                  Quick
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.segmentBtn, scanMode === 'full' && styles.segmentBtnActive]}
+                onPress={() => setScanMode('full')}
+              >
+                <Text style={[styles.segmentText, scanMode === 'full' && styles.segmentTextActive]}>
+                  Full
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <Text style={styles.modeHint}>
+            Quick = fast scan Full = thorough scan
+          </Text>
+
           <ScanButton title="Scan" onPress={startScan} disabled={loading} />
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
 
-        
-     
-<View style={styles.form}>
-  <View style={styles.headerRow}>
-    <Text style={styles.heading}>Previous Scans</Text>
-    <TouchableOpacity onPress={loadHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-      <MaterialCommunityIcons name="refresh" size={22} />
-    </TouchableOpacity>
-  </View>
+      
+        <View style={styles.form}>
+          <View style={styles.headerRow}>
+            <Text style={styles.heading}>Previous Scans</Text>
+            <TouchableOpacity onPress={loadHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <MaterialCommunityIcons name="refresh" size={22} />
+            </TouchableOpacity>
+          </View>
 
-  {loading && <ActivityIndicator size="large" />}
+          {loading && <ActivityIndicator size="large" />}
 
-  {!loading && (
-    <FlatList
-      style={styles.historyList}  
-      data={history}
-      keyExtractor={(item) => String(item.id)}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      renderItem={({ item }) => {
-        const started = new Date(item.started);
-        const finished = new Date(item.finished);
-        const when = isNaN(started) ? '' : started.toLocaleString();
-        const durMs = isNaN(finished) || isNaN(started) ? null : (finished - started);
-        const durSec = durMs != null ? Math.max(1, Math.round(durMs / 1000)) : null;
+          {!loading && (
+            <FlatList
+              style={styles.historyList}
+              data={history}
+              keyExtractor={(item) => String(item.id)}
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+              renderItem={({ item }) => {
+                const started = new Date(item.started);
+                const finished = new Date(item.finished);
+                const when = isNaN(started) ? '' : started.toLocaleString();
+                const durMs = isNaN(finished) || isNaN(started) ? null : (finished - started);
+                const durSec = durMs != null ? Math.max(1, Math.round(durMs / 1000)) : null;
 
-        const subtitleParts = [
-          item.target ? `Target: ${item.target}` : '',
-          item.mode ? `Mode: ${item.mode}` : '',
-          when ? `Started: ${when}` : '',
-          durSec != null ? `Duration: ${durSec}s` : '',
-          `Hosts: ${item.count}`,
-        ].filter(Boolean);
+                const subtitleParts = [
+                  item.target ? `Target: ${item.target}` : '',
+                  item.mode ? `Mode: ${item.mode}` : '',
+                  when ? `Started: ${when}` : '',
+                  durSec != null ? `Duration: ${durSec}s` : '',
+                  `Hosts: ${item.count}`,
+                ].filter(Boolean);
 
-        return (
-          <PreviousScan
-            title={`Scan #${item.id}`}
-            subtitle={subtitleParts.join('  |  ')}
-            onPress={() => navigation.navigate('ScanDetails', { id: item.id })}
-            onExpand={() => navigation.navigate('ScanDetails', { id: item.id })}
-            onDownload={async () => {
-              try { await getScanResultById(item.id); } catch {}
-            }}
-          />
-        );
-      }}
-      ListEmptyComponent={<Text>No previous scans yet.</Text>}
-    />
-  )}
-</View>
+                return (
+                  <PreviousScan
+                    title={`Scan #${item.id}`}
+                    subtitle={subtitleParts.join('  |  ')}
+                    onPress={() => navigation.navigate('ScanDetails', { id: item.id })}
+                    onExpand={() => navigation.navigate('ScanDetails', { id: item.id })}
+                    onDownload={async () => {
+                      try { await getScanResultById(item.id); } catch {}
+                    }}
+                  />
+                );
+              }}
+              ListEmptyComponent={<Text>No previous scans yet.</Text>}
+            />
+          )}
+        </View>
       </View>
 
       <Taskbar />
@@ -206,6 +232,7 @@ export default function ScansPage() {
 const styles = StyleSheet.create({
   base: { alignItems: 'center' },
   container: { backgroundColor: '#48585fff', flex: 1, paddingHorizontal: 16, paddingTop: 12 },
+
   form: {
     alignItems: 'center',
     backgroundColor: '#85b4e9ff',
@@ -220,6 +247,33 @@ const styles = StyleSheet.create({
     width: 370,
     gap: 10,
   },
+
+ 
+  modeRow: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  modeLabel: { fontWeight: 'bold' },
+  segment: {
+    flexDirection: 'row',
+    backgroundColor: '#d9e6f7',
+    borderRadius: 999,
+    padding: 4,
+  },
+  segmentBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+  },
+  segmentBtnActive: {
+    backgroundColor: '#2f7bdc',
+  },
+  segmentText: { color: '#245', fontWeight: '600' },
+  segmentTextActive: { color: 'white' },
+  modeHint: { fontSize: 12, color: '#1b1b1b', alignSelf: 'flex-start' },
+
   headerRow: {
     alignSelf: 'stretch',
     flexDirection: 'row',
@@ -233,9 +287,9 @@ const styles = StyleSheet.create({
   topBar: { alignItems: 'center', flexDirection: 'row', marginBottom: 16, minHeight: 48 },
   topTitle: { color: '#fff', flex: 1, fontSize: 26, fontWeight: 'bold', textAlign: 'center' },
   errorText: { color: 'maroon', marginTop: 8, alignSelf: 'flex-start' },
-    historyList: {
-    maxHeight: 300,     
+
+  historyList: {
+    maxHeight: 300,
     alignSelf: 'stretch',
   },
-
 });

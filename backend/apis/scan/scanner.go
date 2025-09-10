@@ -82,7 +82,7 @@ const (
 
 func defaultTimeout(mode ScanMode) time.Duration {
 	if mode == ModeFull {
-		return 2 * time.Minute
+		return 5 * time.Minute
 	}
 	return 25 * time.Second
 }
@@ -90,9 +90,23 @@ func defaultTimeout(mode ScanMode) time.Duration {
 func RunScan(ctx context.Context, target string, mode ScanMode) (*APIScan, error) {
 	var args []string
 	if mode == ModeFull {
-		args = []string{"-A", "-T3", "-oX", "-", target}
+
+		args = []string{
+			"-Pn",
+			"-A",
+			"-T4",
+			"--max-retries", "1",
+			"--host-timeout", "90s",
+			"-oX", "-", target,
+		}
 	} else {
-		args = []string{"-n", "-F", "-T4", "--max-retries", "1", "--host-timeout", "10s", "-Pn", "-oX", "-", target}
+		args = []string{
+			"-n", "-F", "-T4",
+			"--max-retries", "1",
+			"--host-timeout", "10s",
+			"-Pn",
+			"-oX", "-", target,
+		}
 	}
 
 	cmd := exec.CommandContext(ctx, "nmap", args...)
