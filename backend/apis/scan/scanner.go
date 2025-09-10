@@ -9,8 +9,6 @@ import (
 	"time"
 )
 
-// ---------- Nmap XML structs ----------
-
 type nmapRun struct {
 	XMLName xml.Name `xml:"nmaprun"`
 	Hosts   []host   `xml:"host"`
@@ -57,8 +55,6 @@ type osMatch struct {
 	Accuracy string `xml:"accuracy,attr"`
 }
 
-// ---------- API structs ----------
-
 type APIHost struct {
 	Hostname string   `json:"hostname"`
 	IPv4     string   `json:"ipv4"`
@@ -69,16 +65,19 @@ type APIHost struct {
 }
 
 type APIScan struct {
-	Hosts []APIHost `json:"hosts"`
+	ID       int       `json:"id"`
+	Target   string    `json:"target,omitempty"`
+	Mode     ScanMode  `json:"mode,omitempty"`
+	Started  time.Time `json:"started,omitempty"`
+	Finished time.Time `json:"finished,omitempty"`
+	Hosts    []APIHost `json:"hosts"`
 }
-
-// ---------- Scan modes & defaults ----------
 
 type ScanMode string
 
 const (
-	ModeQuick ScanMode = "quick" // fast: fewer ports, no DNS/OS detection
-	ModeFull  ScanMode = "full"  // thorough: slower (similar to -A)
+	ModeQuick ScanMode = "quick"
+	ModeFull  ScanMode = "full"
 )
 
 func defaultTimeout(mode ScanMode) time.Duration {
@@ -88,24 +87,17 @@ func defaultTimeout(mode ScanMode) time.Duration {
 	return 25 * time.Second
 }
 
-// ---------- Scanner ----------
-
-// RunScan executes nmap for the given target/range and returns parsed results.
-// The context controls total time (we recommend defaultTimeout(mode)).
 func RunScan(ctx context.Context, target string, mode ScanMode) (*APIScan, error) {
 	var args []string
 	if mode == ModeFull {
-		// Thorough (can be slow)
 		args = []string{"-A", "-T3", "-oX", "-", target}
 	} else {
-		// Quick: fast and less likely to time out over mobile
 		args = []string{"-n", "-F", "-T4", "--max-retries", "1", "--host-timeout", "10s", "-Pn", "-oX", "-", target}
 	}
 
 	cmd := exec.CommandContext(ctx, "nmap", args...)
 	xmlOut, err := cmd.CombinedOutput()
 
-	// Fallback if privileges cause issues
 	if err != nil && strings.Contains(strings.ToLower(string(xmlOut)), "unprivileged") {
 		cmd = exec.CommandContext(ctx, "nmap", append([]string{"--unprivileged"}, args...)...)
 		xmlOut, err = cmd.CombinedOutput()
