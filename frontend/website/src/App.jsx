@@ -1,70 +1,33 @@
-import { useState } from "react";
-import "./App.css";
+import { useState, useEffect } from "react";
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Login from "./screens/login";
+import Dashboard from "./screens/dashboard";
 
 function App() {
-  const [userName, setUserName] = useState("");
-  const [userPassword, setUserPassword] = useState("");
-  const [isOnline, setIsOnline] = useState("offline");
+  const [isLoggedIn, setLoggedIn] = useState("");
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    console.log({ userName }, { userPassword });
+  //note that the useEffect hook strips event handlers
+  useEffect(() => {
+    console.log("useEffect here");
+    const token = document.cookie;
+    if (!!document.cookie) {
+      setLoggedIn(true);
+    }
+  });
 
-    const params = new URLSearchParams();
-    params.append("username", userName);
-    params.append("password", userPassword);
-    const options = {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: params.toString(),
-    };
-    await fetch("/auth/login", options)
-      .then((response) => response.json())
-      .then((data) => {
-        console.log(data);
-      })
-      .catch((error) => console.error("Error:", error));
-  };
-
-  //sends network request to backend, creating 'promise' Object. On click, this function waits for the return result of the promise object
-  //await = promise object, allows waiting for other object (folding clothes while waiting for pot to boil)
-  const handleClick = async () => {
-    const backEndStatus = await fetch("/status")
-      .then((Response) => Response.text())
-      .then((status) => {
-        setIsOnline(status);
-      })
-      .catch((error) => {
-        console.error("Error fetching status:", error);
-      });
-
-    /*Response = await backEndStatus.json();*/
+  const onLogin = (newState) => {
+    setLoggedIn(newState);
   };
 
   return (
-    <div>
-      <button onClick={handleClick}>Status Check</button>
-      <p>Status: {isOnline}</p>
-      <form onSubmit={handleSubmit}>
-        <label>Username:</label>
-        <input
-          type="text"
-          required
-          value={userName}
-          onChange={(e) => setUserName(e.target.value)}
-        />
-        <label>Password:</label>
-        <input
-          type="password"
-          required
-          value={userPassword}
-          onChange={(e) => setUserPassword(e.target.value)}
-        />
-        <input type="submit" onClick={handleSubmit} />
-      </form>
-    </div>
+    <>
+      {isLoggedIn ? <Dashboard /> : <Login atLogin={onLogin} />}
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Routes>
+    </>
   );
 }
 

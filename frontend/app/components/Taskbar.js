@@ -1,4 +1,3 @@
-// components/TaskBar.js
 import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -12,36 +11,42 @@ const TABS = [
   { key: 'Dashboard', label: 'Dashboard', icon: 'home' },
   { key: 'Assets',    label: 'Assets',    icon: 'cube-scan' },
   { key: 'Risks',     label: 'Risks',     icon: 'alert-outline' },
-  { key: 'Scans',     label: 'Scans',     icon: 'radar' },         
-  { key: 'Network',   label: 'Map',       icon: 'map' }, 
+  { key: 'Scans',     label: 'Scans',     icon: 'radar' },
+  { key: 'Map',       label: 'Map',       icon: 'map' },  
 ];
+
+
+const ROUTE_BY_KEY = {
+  Dashboard: 'Dashboard',
+  Assets: 'Assets',
+  Risks: 'Risks',
+  Scans: 'Scans',
+  Map: 'Map', 
+};
 
 export default function TaskBar({ active }) {
   const navigation = useNavigation();
   const route = useRoute();
 
  
-  const current = active || route?.name;
+  const currentRouteName = route?.name;
+  const currentKey = active || currentRouteName;
 
-  function onPress(tabKey) {
-    if (tabKey === 'Dashboard') {
-      navigation.navigate('Dashboard');    
-    } 
-    else {
-      console.log(`${tabKey} tapped`);
-      navigation.navigate('Scans');
-    }
-  }
+  const go = (tabKey) => {
+    const target = ROUTE_BY_KEY[tabKey] || tabKey;
+    if (!target || target === currentRouteName) return; 
+    navigation.navigate(target);
+  };
 
   return (
     <View style={styles.container}>
       {TABS.map(t => {
-        const isActive = current === t.key;
+        const isActive = currentKey === t.key; 
         return (
           <TouchableOpacity
             key={t.key}
             style={styles.button}
-            onPress={() => onPress(t.key)}
+            onPress={() => go(t.key)}
             activeOpacity={0.85}
           >
             <Icon
@@ -73,15 +78,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingBottom: Platform.OS === 'ios' ? 8 : 4,
   },
-  button: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-  },
+  button: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   icon: { marginBottom: 2 },
   buttonText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
-  
   glow: {
     marginBottom: 2,
     textShadowColor: 'rgba(79,156,255,0.8)',
