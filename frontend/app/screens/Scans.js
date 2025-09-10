@@ -18,9 +18,9 @@ import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 
 const BASE = process.env.EXPO_PUBLIC_SCANNER_API;
-const SCAN_START_PATH = '/scan/start';              
-const SCAN_HISTORY_PATH = '/scan/history';          
-const SCAN_RESULT_PATH = (id) => `/scan/result/${id}`; 
+const SCAN_START_PATH = '/scan/start';
+const SCAN_HISTORY_PATH = '/scan/history';
+const SCAN_RESULT_PATH = (id) => `/scan/result/${id}`;
 
 async function getScanHistory() {
   const res = await fetch(`${BASE}${SCAN_HISTORY_PATH}`);
@@ -62,7 +62,7 @@ export default function ScansPage() {
 
   const [firstIP, setFirstIP] = useState('');
   const [lastIP, setLastIP] = useState('');
-  const [history, setHistory] = useState([]); 
+  const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -111,7 +111,7 @@ export default function ScansPage() {
       const text = await res.text().catch(() => '');
       if (!res.ok) throw new Error(`Start failed: ${res.status} ${text}`);
 
-     
+      
       await loadHistory();
     } catch (e) {
       setError(e.message || 'Failed to start scan');
@@ -148,60 +148,54 @@ export default function ScansPage() {
         </View>
 
         
-        <View style={styles.form}>
-          <View style={styles.headerRow}>
-            <Text style={styles.heading}>Previous Scans</Text>
-            <TouchableOpacity onPress={loadHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <MaterialCommunityIcons name="refresh" size={22} />
-            </TouchableOpacity>
-          </View>
+     
+<View style={styles.form}>
+  <View style={styles.headerRow}>
+    <Text style={styles.heading}>Previous Scans</Text>
+    <TouchableOpacity onPress={loadHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+      <MaterialCommunityIcons name="refresh" size={22} />
+    </TouchableOpacity>
+  </View>
 
-          {loading && <ActivityIndicator size="large" />}
+  {loading && <ActivityIndicator size="large" />}
 
-          {!loading && (
-            <FlatList
-              style={{ alignSelf: 'stretch' }}
-              data={history}
-              keyExtractor={(item) => String(item.id)}
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-              renderItem={({ item }) => {
-                const started = new Date(item.started);
-                const finished = new Date(item.finished);
-                const when = isNaN(started) ? '' : started.toLocaleString();
-                const durMs = isNaN(finished) || isNaN(started) ? null : (finished - started);
-                const durSec = durMs != null ? Math.max(1, Math.round(durMs / 1000)) : null;
+  {!loading && (
+    <FlatList
+      style={styles.historyList}  
+      data={history}
+      keyExtractor={(item) => String(item.id)}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      renderItem={({ item }) => {
+        const started = new Date(item.started);
+        const finished = new Date(item.finished);
+        const when = isNaN(started) ? '' : started.toLocaleString();
+        const durMs = isNaN(finished) || isNaN(started) ? null : (finished - started);
+        const durSec = durMs != null ? Math.max(1, Math.round(durMs / 1000)) : null;
 
-                const subtitleParts = [
-                  item.target ? `Target: ${item.target}` : '',
-                  item.mode ? `Mode: ${item.mode}` : '',
-                  when ? `Started: ${when}` : '',
-                  durSec != null ? `Duration: ${durSec}s` : '',
-                  `Hosts: ${item.count}`,
-                ].filter(Boolean);
+        const subtitleParts = [
+          item.target ? `Target: ${item.target}` : '',
+          item.mode ? `Mode: ${item.mode}` : '',
+          when ? `Started: ${when}` : '',
+          durSec != null ? `Duration: ${durSec}s` : '',
+          `Hosts: ${item.count}`,
+        ].filter(Boolean);
 
-                return (
-                  <PreviousScan
-                    title={`Scan #${item.id}`}
-                    subtitle={subtitleParts.join('  |  ')}
-                    onPress={async () => {
-                      
-                      try {
-                        setLoading(true);
-                        await getScanResultById(item.id); 
-                        
-                      } catch (e) {
-                        setError(e?.message || 'Failed to load scan result');
-                      } finally {
-                        setLoading(false);
-                      }
-                    }}
-                  />
-                );
-              }}
-              ListEmptyComponent={<Text>No previous scans yet.</Text>}
-            />
-          )}
-        </View>
+        return (
+          <PreviousScan
+            title={`Scan #${item.id}`}
+            subtitle={subtitleParts.join('  |  ')}
+            onPress={() => navigation.navigate('ScanDetails', { id: item.id })}
+            onExpand={() => navigation.navigate('ScanDetails', { id: item.id })}
+            onDownload={async () => {
+              try { await getScanResultById(item.id); } catch {}
+            }}
+          />
+        );
+      }}
+      ListEmptyComponent={<Text>No previous scans yet.</Text>}
+    />
+  )}
+</View>
       </View>
 
       <Taskbar />
@@ -210,15 +204,8 @@ export default function ScansPage() {
 }
 
 const styles = StyleSheet.create({
-  base: {
-    alignItems: 'center',
-  },
-  container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
+  base: { alignItems: 'center' },
+  container: { backgroundColor: '#48585fff', flex: 1, paddingHorizontal: 16, paddingTop: 12 },
   form: {
     alignItems: 'center',
     backgroundColor: '#85b4e9ff',
@@ -239,41 +226,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  heading: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
+  heading: { fontSize: 20, fontWeight: 'bold', marginBottom: 10 },
+  rightIcons: { justifyContent: 'flex-end' },
+  side: { alignItems: 'center', flexDirection: 'row', width: 100 },
+  subheading: { fontSize: 16, fontWeight: 'bold', marginBottom: 10, textAlign: 'center' },
+  topBar: { alignItems: 'center', flexDirection: 'row', marginBottom: 16, minHeight: 48 },
+  topTitle: { color: '#fff', flex: 1, fontSize: 26, fontWeight: 'bold', textAlign: 'center' },
+  errorText: { color: 'maroon', marginTop: 8, alignSelf: 'flex-start' },
+    historyList: {
+    maxHeight: 300,     
+    alignSelf: 'stretch',
   },
-  rightIcons: {
-    justifyContent: 'flex-end',
-  },
-  side: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    width: 100,
-  },
-  subheading: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textAlign: 'center',
-  },
-  topBar: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginBottom: 16,
-    minHeight: 48,
-  },
-  topTitle: {
-    color: '#fff',
-    flex: 1,
-    fontSize: 26,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  errorText: {
-    color: 'maroon',
-    marginTop: 8,
-    alignSelf: 'flex-start',
-  },
+
 });
