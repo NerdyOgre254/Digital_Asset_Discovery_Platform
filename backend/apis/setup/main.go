@@ -27,7 +27,7 @@ type Server struct {
 func main() {
 	app := fiber.New()
 
-	//Postgresql connection pool setup
+	// Postgresql connection pool setup
 	pgctx := context.Background()
 	conn, err := pgxpool.New(pgctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
@@ -35,14 +35,14 @@ func main() {
 	}
 	defer conn.Close()
 
-	//Store the connection pool in a globally acessable object, its thread safe.
+	// Store the connection pool in a globally acessable object, its thread safe.
 	server := &Server{db.New(conn)}
 
 	app.Post("/setup/createdb", server.CreateDB)
 	app.Get("/setup/doesexist", server.DoesExist)
 	app.Use(authenticate.RequireLogin)
 	app.Post("/setup/ceateuser", server.CreateNewUser)
-	//Dev only, apply database patches if its not the first time running
+	// Dev only, apply database patches if its not the first time running
 	setup, err := server.queries.IsSetup(context.Background())
 	if err != nil {
 		log.Printf("Setup query returned: " + err.Error())
@@ -80,8 +80,8 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 		return c.SendString(err.Error())
 	}
 
-	//Setup default admin user
-	password := c.FormValue("password") //TODO validate its good.
+	// Setup default admin user
+	password := c.FormValue("password") // TODO validate its good.
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -100,6 +100,7 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 
 	return c.SendString("Success")
 }
+
 func (s *Server) DoesExist(c fiber.Ctx) error {
 	exists, err := s.queries.IsSetup(c)
 	if err != nil {
