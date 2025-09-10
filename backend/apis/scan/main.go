@@ -3,6 +3,7 @@ package main
 import (
 	"api/db"
 	"context"
+	"encoding/json"
 	"log"
 	"net"
 	"net/netip"
@@ -18,7 +19,7 @@ type Host struct {
 	IPv6     string   `json:"ipv6,omitempty"`
 	MAC      string   `json:"mac"`
 	OS       string   `json:"os,omitempty"`
-	Ports    []string `json:"ports,omitempty"`
+	Details  []string `json:"details,omitempty"`
 }
 
 type Server struct {
@@ -66,7 +67,11 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 		if err != nil {
 			c.SendString(err.Error())
 		}
-
+		details, err := json.Marshal(device.Details)
+		if err != nil {
+			log.Printf("Failed to marshal device details for %s: %v", device.Hostname, err)
+			continue
+		}
 		//sqlc could not generate column names, I'll fix this later
 		//TODO, add the other info like os, ports, into the details field (Column5 for now)
 		dbdev := db.AddDeviceParams{
@@ -74,7 +79,7 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 			Column2: ipfour,
 			Column3: ipsix,
 			Column4: mac,
-			Column5: nil,
+			Column5: details,
 		}
 		s.queries.AddDevice(c, dbdev)
 		log.Printf("Adding device with mac %s", mac)
