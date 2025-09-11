@@ -2,6 +2,7 @@ import { useState } from "react";
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./dashboard.css";
+import Sidebar from "../components/sidebar";
 
 /* 
 TODO LIST
@@ -24,14 +25,14 @@ BLOCK
 
 */
 
-function Sidebar() {}
-
 function Dashboard() {
   return (
     <>
       <div className="banner">Digital Asset Discovery Platform</div>
       <div className="container">
-        <div className="sidebar">Sidebar</div>
+        <div className="sidebar">
+          <Sidebar />
+        </div>
         <div className="mainColumn">Main Column</div>
         <div className="notificationColumn">Notifications column</div>
       </div>
