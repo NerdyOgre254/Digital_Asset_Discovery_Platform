@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"os"
 
+	authenticate "api/middleware"
 	"github.com/gofiber/fiber/v3"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -42,8 +43,7 @@ func main() {
 	defer conn.Close()
 	server := &Server{db.New(conn)}
 
-	//Disabling for now, Will create endpoint for api keys so we can give that to the scanner in future
-	//app.Use(authenticate.RequireLogin)
+	app.Use(authenticate.RequireLogin)
 	app.Post("/scan/submitscan", server.submitScan)
 
 	log.Fatal(app.Listen(":8080"))

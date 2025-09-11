@@ -16,6 +16,13 @@ type Admin struct {
 	AssignedAt pgtype.Timestamp `json:"assigned_at"`
 }
 
+type Apiuser struct {
+	ID        int64            `json:"id"`
+	Nickname  string           `json:"nickname"`
+	Password  string           `json:"password"`
+	CreatedAt pgtype.Timestamp `json:"created_at"`
+}
+
 type Device struct {
 	ID           int64            `json:"id"`
 	Hostname     pgtype.Text      `json:"hostname"`

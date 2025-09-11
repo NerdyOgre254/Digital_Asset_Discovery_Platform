@@ -84,3 +84,23 @@ WHERE devices.hostname IS DISTINCT FROM EXCLUDED.hostname
 
 -- name: GetDevices :many
 SELECT * FROM devices;
+
+-- =========================== API USERS TABLE QUERIES ===========================
+
+-- name: CreateAPIUser :one
+INSERT INTO apiusers (nickname, password)
+VALUES ($1, $2)
+RETURNING id, nickname, password, created_at;
+
+-- name: GetAPIUserByNickname :one
+SELECT * FROM apiusers
+WHERE nickname = $1 LIMIT 1;
+
+-- name: ListAPIUsers :many
+SELECT id, nickname, created_at FROM apiusers
+ORDER BY created_at DESC;
+
+-- name: DeleteAPIUser :exec
+DELETE FROM apiusers WHERE id = $1;
+
+-- =========================== END API USERS TABLE QUERIES ===========================

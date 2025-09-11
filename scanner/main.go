@@ -70,6 +70,12 @@ type OSMatch struct {
 	CPE      []string `xml:"cpe"`
 }
 
+type AuthResponse struct {
+	Success bool   `json:"success"`
+	Token   string `json:"token,omitempty"`
+	Error   string `json:"error,omitempty"`
+}
+
 // EXPECTED JSON OUTPUT
 type APIHost struct {
 	Hostname string   `json:"hostname"`
@@ -95,14 +101,50 @@ func verifyCIDR(input string) bool {
 	return err == nil
 }
 
+func authenticate(hostname, nickname, key string) (string, error) {
+	data := fmt.Sprintf("nickname=%s&key=%s", nickname, key)
+	req, err := http.NewRequest("POST", hostname+"/auth/apilogin", strings.NewReader(data))
+	if err != nil {
+		return "", err
+	}
+	
+	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
+	
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	
+	var authResp AuthResponse
+	err = json.Unmarshal(body, &authResp)
+	if err != nil {
+		return "", err
+	}
+	
+	if !authResp.Success {
+		return "", fmt.Errorf("authentication failed: %s", authResp.Error)
+	}
+	
+	return authResp.Token, nil
+}
+
 // We can add things like scan type and how often to scan etc...
 type Config struct {
-	Version  int
-	Hostname string
-	IPRange  string
-	Timeout  string //in seconds
-	Retries  string
-	Scantype string
+	Version     int
+	Hostname    string
+	IPRange     string
+	Timeout     string //in seconds
+	Retries     string
+	Scantype    string
+	APINickname string
+	APIKey      string
 }
 
 /*
@@ -191,6 +233,14 @@ func main() {
 		fmt.Print("Enter hostname/url of backend server (with http/s://): ")
 		fmt.Scanln(&config.Hostname)
 	}
+	if config.APINickname == "" {
+		fmt.Print("Enter API nickname: ")
+		fmt.Scanln(&config.APINickname)
+	}
+	if config.APIKey == "" {
+		fmt.Print("Enter API key: ")
+		fmt.Scanln(&config.APIKey)
+	}
 	if len(os.Args) > 1 {
 		networkRange = os.Args[1]
 		if verifyCIDR(networkRange) {
@@ -245,6 +295,14 @@ func main() {
 	} else {
 		fmt.Println("Configuration saved to settings.toml")
 	}
+
+	// AUTHENTICATE
+	fmt.Println("Authenticating with server...")
+	token, err := authenticate(config.Hostname, config.APINickname, config.APIKey)
+	if err != nil {
+		log.Fatalf("Authentication failed: %s", err.Error())
+	}
+	fmt.Println("Authentication successful")
 
 	// BEGIN SCAN WITH SIMESTAMP, SOME SCANS CAN BE LONG
 	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, time.Now().Format(time.RFC1123))
@@ -341,6 +399,11 @@ func main() {
 	}
 
 	request.Header.Add("Content-Type", "application/json")
+	request.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+	
 	httpClient := &http.Client{}
 	response, err := httpClient.Do(request)
 	if err != nil {
@@ -348,7 +411,8 @@ func main() {
 	}
 	defer response.Body.Close()
 	if response.StatusCode != 200 {
-		log.Fatalf("Server did not accept scan submition, Status: %s", response.Status)
+		body, _ := io.ReadAll(response.Body)
+		log.Fatalf("Server did not accept scan submition, Status: %s, Body: %s", response.Status, string(body))
 	}
 
 	fmt.Println("Scan submitted")
