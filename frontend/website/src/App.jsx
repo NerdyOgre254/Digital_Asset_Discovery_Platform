@@ -26,13 +26,6 @@ function App() {
 
   return (
     <>
-      <nav>
-        <Link to="/dashboard">Dashboard</Link>
-        <Link to="/scan">Scans</Link>
-        <Link to="/device">Device</Link>
-        <Link to="/network">Network</Link>
-        <Link to="/options">Options</Link>
-      </nav>
       {isLoggedIn ? <Dashboard /> : <Login atLogin={onLogin} />}
       <Routes>
         <Route path="/dashboard" element={<Dashboard />} />

@@ -1,0 +1,17 @@
+.newNotifications {
+  border-style: solid;
+  border-color: black;
+  border-width: 10px;
+  border-radius: 25px;
+  padding: 10px;
+  background: white;
+}
+
+.newScanResults {
+  border-style: solid;
+  border-color: black;
+  border-width: 10px;
+  border-radius: 25px;
+  padding: 10px;
+  background: white;
+}

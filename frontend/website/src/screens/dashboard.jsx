@@ -3,6 +3,8 @@ import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./dashboard.css";
 import Sidebar from "../components/sidebar";
+import NotificationBox from "../components/NotificationBox";
+import Banner from "../components/Banner";
 
 /* 
 TODO LIST
@@ -28,13 +30,17 @@ BLOCK
 function Dashboard() {
   return (
     <>
-      <div className="banner">Digital Asset Discovery Platform</div>
+      <div className="banner">
+        <Banner />
+      </div>
       <div className="container">
         <div className="sidebar">
           <Sidebar />
         </div>
         <div className="mainColumn">Main Column</div>
-        <div className="notificationColumn">Notifications column</div>
+        <div className="notificationColumn">
+          <NotificationBox />
+        </div>
       </div>
     </>
   );
