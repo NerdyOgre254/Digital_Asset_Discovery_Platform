@@ -76,14 +76,69 @@ type AuthResponse struct {
 	Error   string `json:"error,omitempty"`
 }
 
+// CVE Data Structures
+type CVE struct {
+	ID            string   `json:"id"`
+	Description   string   `json:"description"`
+	BaseScore     float64  `json:"base_score"`
+	BaseSeverity  string   `json:"base_severity"`
+	VectorString  string   `json:"vector_string"`
+	CPEMatches    []string `json:"cpe_matches"`
+	PublishedDate string   `json:"published_date"`
+	ModifiedDate  string   `json:"modified_date"`
+}
+
+type CVEAPIResponse struct {
+	CVEItems     []CVEItem `json:"CVE_Items"`
+	TotalResults int       `json:"totalResults"`
+}
+
+type CVEItem struct {
+	CVE struct {
+		CVEDataMeta struct {
+			ID string `json:"ID"`
+		} `json:"CVE_data_meta"`
+		Description struct {
+			DescriptionData []struct {
+				Value string `json:"value"`
+			} `json:"description_data"`
+		} `json:"description"`
+	} `json:"cve"`
+	Impact struct {
+		BaseMetricV3 struct {
+			CVSSV3 struct {
+				BaseScore    float64 `json:"baseScore"`
+				BaseSeverity string  `json:"baseSeverity"`
+				VectorString string  `json:"vectorString"`
+			} `json:"cvssV3"`
+		} `json:"baseMetricV3"`
+		BaseMetricV2 struct {
+			CVSSV2 struct {
+				BaseScore    float64 `json:"baseScore"`
+				VectorString string  `json:"vectorString"`
+			} `json:"cvssV2"`
+		} `json:"baseMetricV2"`
+	} `json:"impact"`
+	Configurations struct {
+		Nodes []struct {
+			CPEMatch []struct {
+				Criteria   string `json:"criteria"`
+				Vulnerable bool   `json:"vulnerable"`
+			} `json:"cpe_match"`
+		} `json:"nodes"`
+	} `json:"configurations"`
+	PublishedDate    string `json:"publishedDate"`
+	LastModifiedDate string `json:"lastModifiedDate"`
+}
+
 // EXPECTED JSON OUTPUT
 type APIHost struct {
-	Hostname string   `json:"hostname"`
-	IPv4     string   `json:"ipv4"`
-	IPv6     string   `json:"ipv6,omitempty"`
-	MAC      string   `json:"mac,omitempty"`
-	OS       string   `json:"os,omitempty"`
-	Details  []string `json:"details,omitempty"` // Ports + CPEs
+	Hostname string `json:"hostname"`
+	IPv4     string `json:"ipv4"`
+	IPv6     string `json:"ipv6,omitempty"`
+	MAC      string `json:"mac,omitempty"`
+	OS       string `json:"os,omitempty"`
+	CVEs     []CVE  `json:"cves,omitempty"` // Associated CVEs
 }
 
 type APIScan struct {
@@ -107,32 +162,202 @@ func authenticate(hostname, nickname, key string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	
+
 	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
-	
+
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", err
 	}
 	defer resp.Body.Close()
-	
+
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return "", err
 	}
-	
+
 	var authResp AuthResponse
 	err = json.Unmarshal(body, &authResp)
 	if err != nil {
 		return "", err
 	}
-	
+
 	if !authResp.Success {
 		return "", fmt.Errorf("authentication failed: %s", authResp.Error)
 	}
-	
+
 	return authResp.Token, nil
+}
+
+// Extract CPE string from nmap output format
+func extractCPE(cpeString string) string {
+	// Remove "CPE: " prefix if present
+	cpe := strings.TrimPrefix(cpeString, "CPE: ")
+	return cpe
+}
+
+// Convert CPE to a searchable format for vulnerability databases
+func normalizeCPE(cpe string) string {
+	// Convert cpe:2.3:a:vendor:product:version:update:edition:language:sw_edition:target_sw:target_hw:other
+	// to a more basic search format: vendor:product:version
+	parts := strings.Split(cpe, ":")
+	if len(parts) >= 4 {
+		// Return vendor:product:version for basic matching
+		vendor := parts[3]
+		product := ""
+		version := ""
+		
+		if len(parts) >= 5 {
+			product = parts[4]
+		}
+		if len(parts) >= 6 {
+			version = parts[5]
+		}
+		
+		if version == "*" || version == "" {
+			if product == "" {
+				return vendor
+			}
+			return fmt.Sprintf("%s:%s", vendor, product)
+		}
+		return fmt.Sprintf("%s:%s:%s", vendor, product, version)
+	}
+	return cpe
+}
+
+// Query CVEs for a given CPE using NIST NVD API (simplified)
+func getCVEsForCPE(cpe string) ([]CVE, error) {
+	// For production, you would want to use a proper CVE database
+	// This is a simplified example using NIST NVD API
+
+	normalizedCPE := normalizeCPE(cpe)
+
+	// Use NIST NVD API 2.0
+	url := fmt.Sprintf("https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=%s&resultsPerPage=50", normalizedCPE)
+
+	client := &http.Client{Timeout: 30 * time.Second}
+	
+	// Retry logic for rate limiting
+	maxRetries := 3
+	for attempt := 0; attempt < maxRetries; attempt++ {
+		resp, err := client.Get(url)
+		if err != nil {
+			return nil, fmt.Errorf("failed to query CVE API: %v", err)
+		}
+		
+		if resp.StatusCode == 429 {
+			resp.Body.Close()
+			if attempt < maxRetries-1 {
+				// Exponential backoff: 5s, 10s, 20s
+				backoff := time.Duration(5*(1<<attempt)) * time.Second
+				log.Printf("Rate limited, retrying in %v (attempt %d/%d)", backoff, attempt+1, maxRetries)
+				time.Sleep(backoff)
+				continue
+			}
+			return nil, fmt.Errorf("CVE API rate limited after %d attempts", maxRetries)
+		}
+		
+		defer resp.Body.Close()
+
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("CVE API returned status %d", resp.StatusCode)
+		}
+
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read CVE API response: %v", err)
+		}
+
+		var cveResponse CVEAPIResponse
+		err = json.Unmarshal(body, &cveResponse)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse CVE API response: %v", err)
+		}
+
+		var cves []CVE
+		for _, item := range cveResponse.CVEItems {
+		cve := CVE{
+			ID:            item.CVE.CVEDataMeta.ID,
+			PublishedDate: item.PublishedDate,
+			ModifiedDate:  item.LastModifiedDate,
+		}
+
+		// Get description
+		if len(item.CVE.Description.DescriptionData) > 0 {
+			cve.Description = item.CVE.Description.DescriptionData[0].Value
+		}
+
+		// Get CVSS scores - prefer V3 over V2
+		if item.Impact.BaseMetricV3.CVSSV3.BaseScore > 0 {
+			cve.BaseScore = item.Impact.BaseMetricV3.CVSSV3.BaseScore
+			cve.BaseSeverity = item.Impact.BaseMetricV3.CVSSV3.BaseSeverity
+			cve.VectorString = item.Impact.BaseMetricV3.CVSSV3.VectorString
+		} else if item.Impact.BaseMetricV2.CVSSV2.BaseScore > 0 {
+			cve.BaseScore = item.Impact.BaseMetricV2.CVSSV2.BaseScore
+			cve.VectorString = item.Impact.BaseMetricV2.CVSSV2.VectorString
+			// Convert CVSS v2 score to severity
+			if cve.BaseScore >= 7.0 {
+				cve.BaseSeverity = "HIGH"
+			} else if cve.BaseScore >= 4.0 {
+				cve.BaseSeverity = "MEDIUM"
+			} else {
+				cve.BaseSeverity = "LOW"
+			}
+		}
+
+		// Extract CPE matches
+		for _, node := range item.Configurations.Nodes {
+			for _, match := range node.CPEMatch {
+				if match.Vulnerable {
+					cve.CPEMatches = append(cve.CPEMatches, match.Criteria)
+				}
+			}
+		}
+
+		cves = append(cves, cve)
+		}
+
+		return cves, nil
+	}
+	
+	// Should never reach here
+	return nil, fmt.Errorf("unexpected error in CVE API retry loop")
+}
+
+// Lookup CVEs for all CPEs found in a host
+func lookupCVEsForHost(host *APIHost, cpes []string) {
+	var allCVEs []CVE
+
+	for _, cpe := range cpes {
+		log.Printf("Looking up CVEs for CPE: %s", cpe)
+
+		cves, err := getCVEsForCPE(cpe)
+		if err != nil {
+			log.Printf("Error looking up CVEs for CPE %s: %v", cpe, err)
+			continue
+		}
+
+		log.Printf("Found %d CVEs for CPE: %s", len(cves), cpe)
+		allCVEs = append(allCVEs, cves...)
+
+		// Rate limit to be respectful to NIST API - increased to 6 seconds
+		time.Sleep(6 * time.Second)
+	}
+
+	// Remove duplicates
+	cveMap := make(map[string]CVE)
+	for _, cve := range allCVEs {
+		cveMap[cve.ID] = cve
+	}
+
+	var uniqueCVEs []CVE
+	for _, cve := range cveMap {
+		uniqueCVEs = append(uniqueCVEs, cve)
+	}
+
+	host.CVEs = uniqueCVEs
+	log.Printf("Host %s has %d unique CVEs", host.IPv4, len(uniqueCVEs))
 }
 
 // We can add things like scan type and how often to scan etc...
@@ -349,6 +574,7 @@ func main() {
 	var apiScan APIScan
 	for _, h := range scan.Hosts {
 		var host APIHost
+		var cpes []string
 
 		// Addresses
 		for _, a := range h.Addresses {
@@ -370,23 +596,20 @@ func main() {
 		// OS DETECTION, CAN BE HIDDEN
 		if len(h.OS.Matches) > 0 {
 			host.OS = h.OS.Matches[0].Name
-			// Add OS-level CPEs to Details
-			for _, cpe := range h.OS.Matches[0].CPE {
-				host.Details = append(host.Details, fmt.Sprintf("CPE: %s", cpe))
-			}
+			// Add OS-level CPEs
+			cpes = append(cpes, h.OS.Matches[0].CPE...)
 		}
 
 		// PORTS
 		for _, p := range h.Ports {
 			if p.State.State == "open" {
-				// service name
-				host.Details = append(host.Details, fmt.Sprintf("Port: %s/%s (%s)", p.PortID, p.Proto, p.Service.Name))
 				// service-level CPEs
-				for _, cpe := range p.Service.CPE {
-					host.Details = append(host.Details, fmt.Sprintf("CPE: %s", cpe))
-				}
+				cpes = append(cpes, p.Service.CPE...)
 			}
 		}
+
+		// Look up CVEs for this host based on CPEs
+		lookupCVEsForHost(&host, cpes)
 
 		apiScan.Hosts = append(apiScan.Hosts, host)
 	}
@@ -403,7 +626,7 @@ func main() {
 		Name:  "auth",
 		Value: token,
 	})
-	
+
 	httpClient := &http.Client{}
 	response, err := httpClient.Do(request)
 	if err != nil {
