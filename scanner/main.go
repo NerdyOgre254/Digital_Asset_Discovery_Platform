@@ -77,8 +77,7 @@ type APIHost struct {
 	IPv6     string   `json:"ipv6,omitempty"`
 	MAC      string   `json:"mac,omitempty"`
 	OS       string   `json:"os,omitempty"`
-	Ports    []string `json:"ports,omitempty"`
-	CPEs     []string `json:"cpes,omitempty"`
+	Details  []string `json:"details,omitempty"` // Ports + CPEs
 }
 
 type APIScan struct {
@@ -313,17 +312,21 @@ func main() {
 		// OS DETECTION, CAN BE HIDDEN
 		if len(h.OS.Matches) > 0 {
 			host.OS = h.OS.Matches[0].Name
-			// Add OS-level CPEs
-			host.CPEs = append(host.CPEs, h.OS.Matches[0].CPE...)
+			// Add OS-level CPEs to Details
+			for _, cpe := range h.OS.Matches[0].CPE {
+				host.Details = append(host.Details, fmt.Sprintf("CPE: %s", cpe))
+			}
 		}
 
 		// PORTS
 		for _, p := range h.Ports {
 			if p.State.State == "open" {
 				// service name
-				host.Ports = append(host.Ports, fmt.Sprintf("%s/%s (%s)", p.PortID, p.Proto, p.Service.Name))
+				host.Details = append(host.Details, fmt.Sprintf("Port: %s/%s (%s)", p.PortID, p.Proto, p.Service.Name))
 				// service-level CPEs
-				host.CPEs = append(host.CPEs, p.Service.CPE...)
+				for _, cpe := range p.Service.CPE {
+					host.Details = append(host.Details, fmt.Sprintf("CPE: %s", cpe))
+				}
 			}
 		}
 
@@ -336,6 +339,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Error making scan result request: %s", err.Error())
 	}
+
 	request.Header.Add("Content-Type", "application/json")
 	httpClient := &http.Client{}
 	response, err := httpClient.Do(request)
