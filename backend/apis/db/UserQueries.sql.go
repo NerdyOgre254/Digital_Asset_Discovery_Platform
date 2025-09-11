@@ -50,6 +50,31 @@ func (q *Queries) AddDevice(ctx context.Context, arg AddDeviceParams) error {
 	return err
 }
 
+const createAPIUser = `-- name: CreateAPIUser :one
+
+INSERT INTO apiusers (nickname, password)
+VALUES ($1, $2)
+RETURNING id, nickname, password, created_at
+`
+
+type CreateAPIUserParams struct {
+	Nickname string `json:"nickname"`
+	Password string `json:"password"`
+}
+
+// =========================== API USERS TABLE QUERIES ===========================
+func (q *Queries) CreateAPIUser(ctx context.Context, arg CreateAPIUserParams) (Apiuser, error) {
+	row := q.db.QueryRow(ctx, createAPIUser, arg.Nickname, arg.Password)
+	var i Apiuser
+	err := row.Scan(
+		&i.ID,
+		&i.Nickname,
+		&i.Password,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const createEvent = `-- name: CreateEvent :one
 
 
@@ -113,6 +138,15 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const deleteAPIUser = `-- name: DeleteAPIUser :exec
+DELETE FROM apiusers WHERE id = $1
+`
+
+func (q *Queries) DeleteAPIUser(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteAPIUser, id)
+	return err
+}
+
 const deleteEventByID = `-- name: DeleteEventByID :exec
 DELETE FROM events WHERE id = $1
 `
@@ -135,6 +169,23 @@ func (q *Queries) DoesTableExist(ctx context.Context, tableName interface{}) (bo
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err
+}
+
+const getAPIUserByNickname = `-- name: GetAPIUserByNickname :one
+SELECT id, nickname, password, created_at FROM apiusers
+WHERE nickname = $1 LIMIT 1
+`
+
+func (q *Queries) GetAPIUserByNickname(ctx context.Context, nickname string) (Apiuser, error) {
+	row := q.db.QueryRow(ctx, getAPIUserByNickname, nickname)
+	var i Apiuser
+	err := row.Scan(
+		&i.ID,
+		&i.Nickname,
+		&i.Password,
+		&i.CreatedAt,
+	)
+	return i, err
 }
 
 const getDevices = `-- name: GetDevices :many
@@ -222,6 +273,37 @@ func (q *Queries) IsSetup(ctx context.Context) (bool, error) {
 	var is_not_empty bool
 	err := row.Scan(&is_not_empty)
 	return is_not_empty, err
+}
+
+const listAPIUsers = `-- name: ListAPIUsers :many
+SELECT id, nickname, created_at FROM apiusers
+ORDER BY created_at DESC
+`
+
+type ListAPIUsersRow struct {
+	ID        int64            `json:"id"`
+	Nickname  string           `json:"nickname"`
+	CreatedAt pgtype.Timestamp `json:"created_at"`
+}
+
+func (q *Queries) ListAPIUsers(ctx context.Context) ([]ListAPIUsersRow, error) {
+	rows, err := q.db.Query(ctx, listAPIUsers)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListAPIUsersRow
+	for rows.Next() {
+		var i ListAPIUsersRow
+		if err := rows.Scan(&i.ID, &i.Nickname, &i.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listEvents = `-- name: ListEvents :many
