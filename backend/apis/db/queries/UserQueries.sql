@@ -67,19 +67,17 @@ DELETE FROM events WHERE id = $1;
 -- =========================== END EVENTS TABLE QUERIES ===========================
 
 -- name: AddDevice :exec
-INSERT INTO devices (hostname, ipfour, ipsix, mac, details)
-VALUES ($1::text, $2::inet, $3::inet, $4::macaddr, $5::jsonb)
+INSERT INTO devices (hostname, ipfour, ipsix, mac)
+VALUES ($1::text, $2::inet, $3::inet, $4::macaddr)
 ON CONFLICT (mac)
 DO UPDATE SET
   hostname   = EXCLUDED.hostname,
   ipfour     = EXCLUDED.ipfour,
   ipsix      = EXCLUDED.ipsix,
-  details    = EXCLUDED.details,
   lastscanned = NOW()
 WHERE devices.hostname IS DISTINCT FROM EXCLUDED.hostname
    OR devices.ipfour   IS DISTINCT FROM EXCLUDED.ipfour
-   OR devices.ipsix    IS DISTINCT FROM EXCLUDED.ipsix
-   OR devices.details  IS DISTINCT FROM EXCLUDED.details;
+   OR devices.ipsix    IS DISTINCT FROM EXCLUDED.ipsix;
   
 
 -- name: GetDevices :many
@@ -104,3 +102,103 @@ ORDER BY created_at DESC;
 DELETE FROM apiusers WHERE id = $1;
 
 -- =========================== END API USERS TABLE QUERIES ===========================
+
+-- =========================== CVE TABLE QUERIES ===========================
+
+-- name: UpsertCVE :one
+INSERT INTO cves (id, description, base_score, base_severity, vector_string, cpe_matches, published_date, modified_date)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+ON CONFLICT (id) 
+DO UPDATE SET 
+    description = EXCLUDED.description,
+    base_score = EXCLUDED.base_score,
+    base_severity = EXCLUDED.base_severity,
+    vector_string = EXCLUDED.vector_string,
+    cpe_matches = EXCLUDED.cpe_matches,
+    published_date = EXCLUDED.published_date,
+    modified_date = EXCLUDED.modified_date,
+    updated_at = NOW()
+RETURNING *;
+
+-- name: GetCVE :one
+SELECT * FROM cves WHERE id = $1;
+
+-- name: GetCVEsBySeverity :many
+SELECT * FROM cves 
+WHERE base_severity = $1
+ORDER BY base_score DESC, published_date DESC
+LIMIT $2 OFFSET $3;
+
+-- name: GetHighSeverityCVEs :many
+SELECT * FROM cves 
+WHERE base_severity IN ('HIGH', 'CRITICAL')
+ORDER BY base_score DESC, published_date DESC
+LIMIT $1 OFFSET $2;
+
+-- name: SearchCVEsByCPE :many
+SELECT * FROM cves 
+WHERE $1 = ANY(cpe_matches)
+ORDER BY base_score DESC, published_date DESC;
+
+-- name: AddDeviceCVE :one
+INSERT INTO device_cves (device_id, cve_id, matched_cpe)
+VALUES ($1, $2, $3)
+ON CONFLICT (device_id, cve_id, matched_cpe) DO NOTHING
+RETURNING *;
+
+-- name: GetDeviceCVEs :many
+SELECT 
+    dc.id,
+    dc.device_id,
+    dc.cve_id,
+    dc.matched_cpe,
+    dc.detected_at,
+    c.description,
+    c.base_score,
+    c.base_severity,
+    c.vector_string,
+    c.published_date
+FROM device_cves dc
+JOIN cves c ON dc.cve_id = c.id
+WHERE dc.device_id = $1
+ORDER BY c.base_score DESC, dc.detected_at DESC;
+
+-- name: GetDevicesWithCVE :many
+SELECT 
+    d.id,
+    d.hostname,
+    d.ipfour,
+    d.mac,
+    dc.matched_cpe,
+    dc.detected_at
+FROM devices d
+JOIN device_cves dc ON d.id = dc.device_id
+WHERE dc.cve_id = $1
+ORDER BY dc.detected_at DESC;
+
+-- name: GetCVEStats :one
+SELECT 
+    COUNT(*) as total_cves,
+    COUNT(CASE WHEN base_severity = 'CRITICAL' THEN 1 END) as critical_count,
+    COUNT(CASE WHEN base_severity = 'HIGH' THEN 1 END) as high_count,
+    COUNT(CASE WHEN base_severity = 'MEDIUM' THEN 1 END) as medium_count,
+    COUNT(CASE WHEN base_severity = 'LOW' THEN 1 END) as low_count
+FROM cves;
+
+-- name: GetDeviceVulnerabilityStats :one
+SELECT 
+    COUNT(DISTINCT dc.device_id) as vulnerable_devices,
+    COUNT(dc.id) as total_vulnerabilities,
+    COUNT(CASE WHEN c.base_severity = 'CRITICAL' THEN 1 END) as critical_vulns,
+    COUNT(CASE WHEN c.base_severity = 'HIGH' THEN 1 END) as high_vulns
+FROM device_cves dc
+JOIN cves c ON dc.cve_id = c.id;
+
+-- name: RemoveDeviceCVE :exec
+DELETE FROM device_cves 
+WHERE device_id = $1 AND cve_id = $2;
+
+-- name: RemoveAllDeviceCVEs :exec
+DELETE FROM device_cves WHERE device_id = $1;
+
+-- =========================== END CVE TABLE QUERIES ===========================
