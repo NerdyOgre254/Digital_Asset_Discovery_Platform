@@ -15,6 +15,41 @@ info:
   title: Authentication API
   version: "0.1"
 paths:
+  /auth/apilogin:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Logs in an API user using nickname and key, returns a JWT token
+        if successful
+      parameters:
+      - description: API User Nickname
+        in: formData
+        name: nickname
+        required: true
+        type: string
+      - description: API User Key
+        in: formData
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/main.LoginResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/main.LoginResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/main.LoginResponse'
+      summary: API User Authentication
+      tags:
+      - auth
   /auth/login:
     post:
       consumes:

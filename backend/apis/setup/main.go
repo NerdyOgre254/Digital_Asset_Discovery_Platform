@@ -76,7 +76,7 @@ func main() {
 
 // CreateDB godoc
 // @Summary Creates the main database
-// @Description Creates the main database and applies and changes made to the schema if the db allready exists
+// @Description Creates the main database and applies any changes made to the schema if the db already exists
 // @Tags setup
 // @Accept application/x-www-form-urlencoded
 // @Produce plain
@@ -115,6 +115,13 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 	return c.SendString("Success")
 }
 
+// DoesExist godoc
+// @Summary Checks if database is already setup
+// @Description Returns whether the database has been initialized and is ready to use
+// @Tags setup
+// @Produce plain
+// @Success 200 {string} string "True or False"
+// @Router /setup/doesexist [get]
 func (s *Server) DoesExist(c fiber.Ctx) error {
 	exists, err := s.queries.IsSetup(c)
 	if err != nil {
@@ -136,7 +143,7 @@ func (s *Server) DoesExist(c fiber.Ctx) error {
 // @Param password formData string true "Password: For the new user"
 // @Success 200 {string} string "Success"
 // @Failure 500 {string} string "Some error"
-// @Router /setup/CreateNewUser [post]
+// @Router /setup/ceateuser [post]
 func (s *Server) CreateNewUser(c fiber.Ctx) error {
 	log.Panicln("hi")
 	userName := c.FormValue("Username")
@@ -156,6 +163,17 @@ func (s *Server) CreateNewUser(c fiber.Ctx) error {
 	return c.SendString("Success")
 }
 
+// createAPIUser godoc
+// @Summary Creates a new API user
+// @Description Creates a new API user with auto-generated secure password for programmatic access
+// @Tags setup
+// @Accept application/x-www-form-urlencoded
+// @Produce json
+// @Param nickname formData string true "Nickname for the API user"
+// @Success 200 {object} map[string]interface{} "API user creation response with generated password"
+// @Failure 400 {object} map[string]interface{} "Bad request error"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
+// @Router /setup/createapiuser [post]
 func (s *Server) createAPIUser(c fiber.Ctx) error {
 	nickname := c.FormValue("nickname")
 

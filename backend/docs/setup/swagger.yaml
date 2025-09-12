@@ -5,7 +5,7 @@ info:
   title: Setup API
   version: "0.1"
 paths:
-  /setup/CreateNewUser:
+  /setup/ceateuser:
     post:
       consumes:
       - application/x-www-form-urlencoded
@@ -33,12 +33,45 @@ paths:
           schema:
             type: string
       summary: Creates a new non admin user
+  /setup/createapiuser:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Creates a new API user with auto-generated secure password for
+        programmatic access
+      parameters:
+      - description: Nickname for the API user
+        in: formData
+        name: nickname
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: API user creation response with generated password
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad request error
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Creates a new API user
+      tags:
+      - setup
   /setup/createdb:
     post:
       consumes:
       - application/x-www-form-urlencoded
-      description: Creates the main database and applies and changes made to the schema
-        if the db allready exists
+      description: Creates the main database and applies any changes made to the schema
+        if the db already exists
       parameters:
       - description: 'Username: For the initial admin acc'
         in: formData
@@ -62,6 +95,20 @@ paths:
           schema:
             type: string
       summary: Creates the main database
+      tags:
+      - setup
+  /setup/doesexist:
+    get:
+      description: Returns whether the database has been initialized and is ready
+        to use
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: True or False
+          schema:
+            type: string
+      summary: Checks if database is already setup
       tags:
       - setup
 swagger: "2.0"

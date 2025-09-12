@@ -44,6 +44,10 @@ type ScanResult struct {
 	Hosts []Host `json:"hosts"`
 }
 
+// @title Scan API
+// @version 0.1
+// @description Service for processing and storing network scan results and vulnerability data
+// @host localhost
 func main() {
 	app := fiber.New()
 	pgctx := context.Background()
@@ -61,6 +65,17 @@ func main() {
 
 	log.Fatal(app.Listen(":8080"))
 }
+// submitScan godoc
+// @Summary Submit network scan results
+// @Description Processes and stores network scan results including device information and associated CVEs
+// @Tags scan
+// @Accept json
+// @Produce plain
+// @Param scanResult body ScanResult true "Scan results containing hosts and their vulnerabilities"
+// @Success 200 {string} string "Successfully added devices and CVEs"
+// @Failure 400 {string} string "Invalid request body"
+// @Failure 500 {string} string "Internal server error"
+// @Router /scan/submitscan [post]
 func (s *Server) submitScan(c fiber.Ctx) error {
 	var scanResult ScanResult
 	err := c.Bind().JSON(&scanResult)

@@ -70,7 +70,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "",
 	Schemes:          []string{},
 	Title:            "Status API",
-	Description:      "Used to deternime weather parts of the app are running",
+	Description:      "Used to determine whether parts of the app are running",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",
