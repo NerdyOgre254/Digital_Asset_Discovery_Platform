@@ -1,5 +1,5 @@
 :80 {
-  handle_path /docs/* {
+  handle_path /docs* {
         root * /docs
         file_server
         }
