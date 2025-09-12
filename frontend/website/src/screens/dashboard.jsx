@@ -26,6 +26,17 @@ BLOCK
     {notif}
 
 */
+function MainColumn() {
+  return (
+    <div className="mainColumnContainer">
+      <h1>Welcome</h1>
+      <p>Scan networks and discover digital assets</p>
+      <p>14 devices found</p>
+      <p>6 vulnerabilities</p>
+      <p>Last Scan: 8 hours ago</p>
+    </div>
+  );
+}
 
 function Dashboard() {
   return (
@@ -37,7 +48,9 @@ function Dashboard() {
         <div className="sidebar">
           <Sidebar />
         </div>
-        <div className="mainColumn">Main Column</div>
+        <div className="mainColumn">
+          <MainColumn />
+        </div>
         <div className="notificationColumn">
           <NotificationBox />
         </div>
