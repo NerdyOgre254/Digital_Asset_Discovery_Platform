@@ -88,6 +88,18 @@ func (s *Server) login(c fiber.Ctx) error {
 	})
 }
 
+// apiLogin godoc
+// @Summary API User Authentication
+// @Description Logs in an API user using nickname and key, returns a JWT token if successful
+// @Tags auth
+// @Accept application/x-www-form-urlencoded
+// @Produce json
+// @Param nickname formData string true "API User Nickname"
+// @Param key formData string true "API User Key"
+// @Success 200 {object} LoginResponse
+// @Failure 401 {object} LoginResponse
+// @Failure 500 {object} LoginResponse
+// @Router /auth/apilogin [post]
 func (s *Server) apiLogin(c fiber.Ctx) error {
 	nickname := c.FormValue("nickname")
 	key := c.FormValue("key")

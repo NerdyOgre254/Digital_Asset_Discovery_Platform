@@ -17,9 +17,9 @@ type Server struct {
 	queries *db.Queries
 }
 
-// @title Accessing the database api
+// @title Access API
 // @version 0.1
-// @description This is the accessing the database service
+// @description Service for accessing device and vulnerability data from the database
 // @host localhost
 func main() {
 	pgctx := context.Background()
@@ -49,11 +49,12 @@ func main() {
 }
 
 // getDevices godoc
-// @Summary Gets a list of all the devices
-// @Description Gets a list of all the devices in json
-// @Tags access
+// @Summary Get all devices
+// @Description Retrieves a list of all discovered network devices with their information
+// @Tags devices
 // @Produce json
-// @Success 200 {object} []db.Device
+// @Success 200 {array} object "List of all devices"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /access/getdevices [get]
 func (s *Server) getDevices(c fiber.Ctx) error {
 	var devices []db.Device
@@ -66,12 +67,14 @@ func (s *Server) getDevices(c fiber.Ctx) error {
 }
 
 // getDeviceCVEs godoc
-// @Summary Gets CVEs for a specific device
-// @Description Gets all CVEs associated with a specific device by device ID
-// @Tags access
+// @Summary Get CVEs for specific device
+// @Description Retrieves all CVE vulnerabilities associated with a specific device
+// @Tags devices
 // @Produce json
 // @Param id path int true "Device ID"
-// @Success 200 {array} object
+// @Success 200 {array} object "List of CVEs for the device"
+// @Failure 400 {object} map[string]interface{} "Invalid device ID"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /access/devices/{id}/cves [get]
 func (s *Server) getDeviceCVEs(c fiber.Ctx) error {
 	deviceID, err := strconv.ParseInt(c.Params("id"), 10, 64)
@@ -88,11 +91,12 @@ func (s *Server) getDeviceCVEs(c fiber.Ctx) error {
 }
 
 // getVulnerableDevices godoc
-// @Summary Gets devices that have any CVEs
-// @Description Gets all devices that have associated vulnerabilities
-// @Tags access
+// @Summary Get vulnerable devices
+// @Description Retrieves all devices that have associated CVE vulnerabilities with statistics
+// @Tags devices
 // @Produce json
-// @Success 200 {array} object
+// @Success 200 {array} object "List of vulnerable devices with vulnerability counts"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /access/devices/vulnerable [get]
 func (s *Server) getVulnerableDevices(c fiber.Ctx) error {
 	stats, err := s.queries.GetDeviceVulnerabilityStats(c)
@@ -104,14 +108,16 @@ func (s *Server) getVulnerableDevices(c fiber.Ctx) error {
 }
 
 // getCVEs godoc
-// @Summary Gets list of CVEs with filtering
-// @Description Gets CVEs with optional severity filtering and pagination
-// @Tags access
+// @Summary Get CVEs with filtering
+// @Description Retrieves CVE vulnerabilities with optional severity filtering and pagination
+// @Tags cves
 // @Produce json
 // @Param severity query string false "Filter by severity (LOW, MEDIUM, HIGH, CRITICAL)"
-// @Param limit query int false "Limit number of results" default(50)
-// @Param offset query int false "Offset for pagination" default(0)
-// @Success 200 {array} db.Cfe
+// @Param limit query int false "Limit number of results (default: 50)" default(50)
+// @Param offset query int false "Offset for pagination (default: 0)" default(0)
+// @Success 200 {array} object "List of CVEs"
+// @Failure 400 {object} map[string]interface{} "Invalid query parameters"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /access/cves [get]
 func (s *Server) getCVEs(c fiber.Ctx) error {
 	severity := c.Query("severity")
@@ -150,12 +156,14 @@ func (s *Server) getCVEs(c fiber.Ctx) error {
 }
 
 // getCVE godoc
-// @Summary Gets a specific CVE by ID
-// @Description Gets detailed information about a specific CVE
-// @Tags access
+// @Summary Get specific CVE
+// @Description Retrieves detailed information about a specific CVE by its ID
+// @Tags cves
 // @Produce json
 // @Param cve_id path string true "CVE ID (e.g., CVE-2023-1234)"
-// @Success 200 {object} db.Cfe
+// @Success 200 {object} object "CVE details"
+// @Failure 400 {object} map[string]interface{} "CVE ID is required"
+// @Failure 404 {object} map[string]interface{} "CVE not found"
 // @Router /access/cves/{cve_id} [get]
 func (s *Server) getCVE(c fiber.Ctx) error {
 	cveID := c.Params("cve_id")
@@ -172,12 +180,14 @@ func (s *Server) getCVE(c fiber.Ctx) error {
 }
 
 // getCVEDevices godoc
-// @Summary Gets devices affected by a specific CVE
-// @Description Gets all devices that are affected by a specific CVE
-// @Tags access
+// @Summary Get devices affected by CVE
+// @Description Retrieves all devices that are affected by a specific CVE vulnerability
+// @Tags cves
 // @Produce json
 // @Param cve_id path string true "CVE ID (e.g., CVE-2023-1234)"
-// @Success 200 {array} object
+// @Success 200 {array} object "List of devices affected by the CVE"
+// @Failure 400 {object} map[string]interface{} "CVE ID is required"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /access/cves/{cve_id}/devices [get]
 func (s *Server) getCVEDevices(c fiber.Ctx) error {
 	cveID := c.Params("cve_id")
@@ -194,11 +204,12 @@ func (s *Server) getCVEDevices(c fiber.Ctx) error {
 }
 
 // getCVEStats godoc
-// @Summary Gets CVE statistics for dashboard
-// @Description Gets overall statistics about CVEs and device vulnerabilities
-// @Tags access
+// @Summary Get CVE and vulnerability statistics
+// @Description Retrieves comprehensive statistics about CVEs and device vulnerabilities for dashboard display
+// @Tags statistics
 // @Produce json
-// @Success 200 {object} object
+// @Success 200 {object} map[string]interface{} "CVE and device vulnerability statistics"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /access/cves/stats [get]
 func (s *Server) getCVEStats(c fiber.Ctx) error {
 	cveStats, err := s.queries.GetCVEStats(c)

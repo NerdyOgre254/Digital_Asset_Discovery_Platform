@@ -1,5 +1,5 @@
 -- migrate:up
-CREATE TABLE cves (
+CREATE TABLE IF NOT EXISTS cves (
     id TEXT PRIMARY KEY, -- CVE identifier like "CVE-2023-1234"
     description TEXT NOT NULL,
     base_score DECIMAL(3,1), -- CVSS base score (0.0-10.0)
@@ -12,7 +12,7 @@ CREATE TABLE cves (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE device_cves (
+CREATE TABLE IF NOT EXISTS device_cves (
     id BIGSERIAL PRIMARY KEY,
     device_id BIGINT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
     cve_id TEXT NOT NULL REFERENCES cves(id) ON DELETE CASCADE,
@@ -21,12 +21,12 @@ CREATE TABLE device_cves (
     UNIQUE(device_id, cve_id, matched_cpe)
 );
 
--- Indexes for performance
-CREATE INDEX idx_cves_base_score ON cves(base_score);
-CREATE INDEX idx_cves_base_severity ON cves(base_severity);
-CREATE INDEX idx_device_cves_device_id ON device_cves(device_id);
-CREATE INDEX idx_device_cves_cve_id ON device_cves(cve_id);
-CREATE INDEX idx_device_cves_detected_at ON device_cves(detected_at);
+-- Indexes for performance (only create if they don't exist)
+CREATE INDEX IF NOT EXISTS idx_cves_base_score ON cves(base_score);
+CREATE INDEX IF NOT EXISTS idx_cves_base_severity ON cves(base_severity);
+CREATE INDEX IF NOT EXISTS idx_device_cves_device_id ON device_cves(device_id);
+CREATE INDEX IF NOT EXISTS idx_device_cves_cve_id ON device_cves(cve_id);
+CREATE INDEX IF NOT EXISTS idx_device_cves_detected_at ON device_cves(detected_at);
 
 -- migrate:down
 DROP TABLE device_cves;

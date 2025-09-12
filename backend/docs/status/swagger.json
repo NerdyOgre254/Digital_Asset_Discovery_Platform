@@ -1,7 +1,7 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "Used to deternime weather parts of the app are running",
+        "description": "Used to determine whether parts of the app are running",
         "title": "Status API",
         "contact": {},
         "version": "0.1"
