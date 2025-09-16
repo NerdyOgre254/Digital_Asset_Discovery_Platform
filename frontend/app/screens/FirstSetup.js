@@ -19,7 +19,8 @@ import BackButton from "../components/BackButton";
 import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
 import * as SecureStore from "expo-secure-store";
-import UserIcon from '../components/UserIcon';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import DatabaseIcon from "../components/DatabaseIcon";
 
 export default function FirstSetupScreen() {
   const navigation = useNavigation();
@@ -87,19 +88,19 @@ export default function FirstSetupScreen() {
 
   const getToken = async ({ username, password }) => {
     const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    console.log("step 1")
+    
     try {
       const body = new URLSearchParams();
       body.append('username', username);
       body.append('password', password);
+
       const res = await fetch(`${BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
       });
-      console.log("step 2")
+
       const data = await res.json();
-      console.log("received token ", data);
 
       if (!data.success || !data.token) {
         throw new Error(data.error || 'Login failed');
@@ -108,9 +109,10 @@ export default function FirstSetupScreen() {
       //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
       await SecureStore.setItemAsync('authToken', data.token);
 
-      Alert.alert('Success', 'Logged in successfully!', [
+      Alert.alert('Success', 'Authentication token retrieved!', [
         { text: 'OK', onPress: () => navigation.replace('Dashboard') },
       ]);
+
     } catch (e) {
       const msg = e?.message || 'Login failed';
       console.error('Login failed:', msg);
@@ -162,7 +164,7 @@ export default function FirstSetupScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <BackButton fallbackRoute="Home" style={styles.back} />
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <UserIcon title="Login" />
+          <DatabaseIcon title="Create Database" />
           <View style={styles.backendForm}>
             <ServerUrl />
             {/* Tiny backend status row */}

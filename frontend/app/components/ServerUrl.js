@@ -56,7 +56,7 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
       />
       <TouchableOpacity
         onPress={save}
-        style={{ padding: 10, backgroundColor: "#222", borderRadius: 8 }}
+        style={{ padding: 10, backgroundColor: '#363b36ff', borderRadius: 8 }}
       >
         <Text style={{ color: "#fff", textAlign: "center" }}>
           Save Base URL
