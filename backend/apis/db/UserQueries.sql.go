@@ -7,43 +7,42 @@ package db
 
 import (
 	"context"
-	"net"
 	"net/netip"
 
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const addDevice = `-- name: AddDevice :exec
+const addDevice = `-- name: AddDevice :one
 
 INSERT INTO devices (hostname, ipfour, ipsix, mac)
-VALUES ($1::text, $2::inet, $3::inet, $4::macaddr)
+VALUES ($1::text, $2::inet, $3::inet, $4::text)
 ON CONFLICT (mac)
 DO UPDATE SET
   hostname   = EXCLUDED.hostname,
   ipfour     = EXCLUDED.ipfour,
   ipsix      = EXCLUDED.ipsix,
   lastscanned = NOW()
-WHERE devices.hostname IS DISTINCT FROM EXCLUDED.hostname
-   OR devices.ipfour   IS DISTINCT FROM EXCLUDED.ipfour
-   OR devices.ipsix    IS DISTINCT FROM EXCLUDED.ipsix
+RETURNING id
 `
 
 type AddDeviceParams struct {
-	Column1 string           `json:"column_1"`
-	Column2 netip.Addr       `json:"column_2"`
-	Column3 netip.Addr       `json:"column_3"`
-	Column4 net.HardwareAddr `json:"column_4"`
+	Column1 string     `json:"column_1"`
+	Column2 netip.Addr `json:"column_2"`
+	Column3 netip.Addr `json:"column_3"`
+	Column4 string     `json:"column_4"`
 }
 
 // =========================== END EVENTS TABLE QUERIES ===========================
-func (q *Queries) AddDevice(ctx context.Context, arg AddDeviceParams) error {
-	_, err := q.db.Exec(ctx, addDevice,
+func (q *Queries) AddDevice(ctx context.Context, arg AddDeviceParams) (int64, error) {
+	row := q.db.QueryRow(ctx, addDevice,
 		arg.Column1,
 		arg.Column2,
 		arg.Column3,
 		arg.Column4,
 	)
-	return err
+	var id int64
+	err := row.Scan(&id)
+	return id, err
 }
 
 const addDeviceCVE = `-- name: AddDeviceCVE :one

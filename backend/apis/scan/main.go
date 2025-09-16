@@ -99,7 +99,8 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 			}
 		}
 
-		mac, err := net.ParseMAC(device.MAC)
+		// Validate MAC format but store as string
+		_, err = net.ParseMAC(device.MAC)
 		if err != nil {
 			log.Printf("Failed to parse MAC %s: %v", device.MAC, err)
 			continue
@@ -110,37 +111,18 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 			Column1: device.Hostname,
 			Column2: ipfour,
 			Column3: ipsix,
-			Column4: mac,
+			Column4: device.MAC,
 		}
 
-		err = s.queries.AddDevice(c, dbdev)
+		deviceID, err := s.queries.AddDevice(c, dbdev)
 		if err != nil {
 			log.Printf("Failed to add device %s: %v", device.MAC, err)
 			continue
 		}
-		log.Printf("Added device with MAC %s", mac)
+		log.Printf("Added device with MAC %s, ID: %d", device.MAC, deviceID)
 
 		// Process CVEs for this device
 		if len(device.CVEs) > 0 {
-			// Get the device ID for CVE associations
-			devices, err := s.queries.GetDevices(c.RequestCtx())
-			if err != nil {
-				log.Printf("Failed to get devices for CVE processing: %v", err)
-				continue
-			}
-
-			var deviceID int64
-			for _, d := range devices {
-				if d.Mac.String == mac.String() {
-					deviceID = d.ID
-					break
-				}
-			}
-
-			if deviceID == 0 {
-				log.Printf("Could not find device ID for MAC %s", mac)
-				continue
-			}
 
 			// Process each CVE
 			for _, cve := range device.CVEs {
@@ -190,13 +172,24 @@ func (s *Server) storeCVE(ctx context.Context, cve CVE) error {
 
 	// Convert base score to pgtype.Numeric
 	baseScore := pgtype.Numeric{}
-	if err := baseScore.Scan(cve.BaseScore); err != nil {
-		log.Printf("Failed to convert base score %f: %v", cve.BaseScore, err)
+	if cve.BaseScore > 0 {
+		if err := baseScore.Scan(cve.BaseScore); err != nil {
+			log.Printf("Failed to convert base score %f: %v", cve.BaseScore, err)
+		}
+	} else {
+		// Set to null for zero values to avoid conversion errors
+		baseScore = pgtype.Numeric{Valid: false}
 	}
 
 	// Convert strings to pgtype.Text
 	baseSeverity := pgtype.Text{String: cve.BaseSeverity, Valid: cve.BaseSeverity != ""}
 	vectorString := pgtype.Text{String: cve.VectorString, Valid: cve.VectorString != ""}
+
+	// Ensure CPE matches is not null - use empty slice if none provided
+	cpeMatches := cve.CPEMatches
+	if cpeMatches == nil {
+		cpeMatches = []string{}
+	}
 
 	_, err := s.queries.UpsertCVE(ctx, db.UpsertCVEParams{
 		ID:            cve.ID,
@@ -204,7 +197,7 @@ func (s *Server) storeCVE(ctx context.Context, cve CVE) error {
 		BaseScore:     baseScore,
 		BaseSeverity:  baseSeverity,
 		VectorString:  vectorString,
-		CpeMatches:    cve.CPEMatches,
+		CpeMatches:    cpeMatches,
 		PublishedDate: publishedDate,
 		ModifiedDate:  modifiedDate,
 	})
