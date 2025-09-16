@@ -641,11 +641,13 @@ func main() {
 		// Look up CVEs for this host based on CPEs
 		lookupCVEsForHost(&host, cpes)
 
+		log.Printf("Adding host to submission: IPv4=%s, MAC=%s, CVE count=%d", host.IPv4, host.MAC, len(host.CVEs))
 		apiScan.Hosts = append(apiScan.Hosts, host)
 	}
 
 	// SAVE TO EXPECTED JSON SCHEMA
 	jsonOut, _ := json.MarshalIndent(apiScan, "", "  ")
+	log.Printf("Submitting scan with %d hosts total", len(apiScan.Hosts))
 	request, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
 	if err != nil {
 		log.Fatalf("Error making scan result request: %s", err.Error())

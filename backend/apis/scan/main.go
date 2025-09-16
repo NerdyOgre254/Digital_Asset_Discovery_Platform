@@ -83,7 +83,9 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 		return c.SendString(err.Error())
 	}
 
-	for _, device := range scanResult.Hosts {
+	log.Printf("Received scan with %d hosts", len(scanResult.Hosts))
+	for i, device := range scanResult.Hosts {
+		log.Printf("Processing host %d: IPv4=%s, MAC=%s", i+1, device.IPv4, device.MAC)
 		// Parse device network information
 		ipfour, err := netip.ParseAddr(device.IPv4)
 		if err != nil {
