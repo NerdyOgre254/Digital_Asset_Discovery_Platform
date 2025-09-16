@@ -65,9 +65,9 @@ export default function FirstSetupScreen() {
     }
   };
 
-  const createUser = async (username, password) => {
+  const createDB = async (username, password) => {
     const BASE_URL = SecureStore.getItem("app.baseUrl");
-    const url = BASE_URL + `/setup/CreateNewUser`;
+    const url = BASE_URL + `/setup/createdb`;
     const headers = {
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "text/plain, application/json",
@@ -85,7 +85,7 @@ export default function FirstSetupScreen() {
     return { ok: res.ok, status: res.status, text };
   };
 
-const getToken = async ({ username, password }) => {
+  const getToken = async ({ username, password }) => {
     const BASE_URL = SecureStore.getItem("app.baseUrl");
     console.log("step 1")
     try {
@@ -139,11 +139,11 @@ const getToken = async ({ username, password }) => {
     }
 
     try {
-      const { ok, status, text } = await createUser(username, password);
+      const { ok, status, text } = await createDB(username, password);
       if (!ok) throw new Error(text || `HTTP ${status}`);
 
       Alert.alert("Success", "User created successfully!", [
-        { text: "OK", onPress: () => getToken({username, password}) },
+        { text: "OK", onPress: () => getToken({ username, password }) },
       ]);
       reset();
     } catch (e) {
@@ -156,125 +156,125 @@ const getToken = async ({ username, password }) => {
   return (
     <Screen style={styles.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <BackButton fallbackRoute="Home" style={styles.back}/>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-      <UserIcon title="Login" />
-      <View style={styles.backendForm}>
-      <ServerUrl />
-        {/* Tiny backend status row */}
-        <View style={styles.healthRow}>
-          <TouchableOpacity onPress={checkBackend} disabled={checking}>
-            <Text style={styles.linkText}>{checking ? "Checking server…" : "Check backend status"}</Text>
-          </TouchableOpacity>
-          <View
-            style={[
-            styles.dot,
-            health === "ok"
-              ? styles.dotOk
-              : health === "fail"
-                ? styles.dotFail
-                : styles.dotUnknown,
-            ]}
-          />
-      </View>
-      </View>
+        <BackButton fallbackRoute="Home" style={styles.back} />
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <UserIcon title="Login" />
+          <View style={styles.backendForm}>
+            <ServerUrl />
+            {/* Tiny backend status row */}
+            <View style={styles.healthRow}>
+              <TouchableOpacity onPress={checkBackend} disabled={checking}>
+                <Text style={styles.linkText}>{checking ? "Checking server…" : "Check backend status"}</Text>
+              </TouchableOpacity>
+              <View
+                style={[
+                  styles.dot,
+                  health === "ok"
+                    ? styles.dotOk
+                    : health === "fail"
+                      ? styles.dotFail
+                      : styles.dotUnknown,
+                ]}
+              />
+            </View>
+          </View>
 
-      <View style={styles.form}>
-        <Text style={styles.text}>Username</Text>
-        <Controller
-          control={control}
-          name="username"
-          rules={{ required: "Username is required" }}
-          render={({ field: { onChange, value } }) => (
-            <TextInput
-              style={styles.input}
-              placeholder="Username"
-              autoCapitalize="none"
-              value={value}
-              onChangeText={onChange}
-              returnKeyType="next"
-              backgroundColor="white"
+          <View style={styles.form}>
+            <Text style={styles.text}>Username</Text>
+            <Controller
+              control={control}
+              name="username"
+              rules={{ required: "Username is required" }}
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Username"
+                  autoCapitalize="none"
+                  value={value}
+                  onChangeText={onChange}
+                  returnKeyType="next"
+                  backgroundColor="white"
+                />
+              )}
             />
-          )}
-        />
-        {errors.username ? (
-          <Text style={styles.errorText}>
-            {String(errors.username.message)}
-          </Text>
-        ) : null}
+            {errors.username ? (
+              <Text style={styles.errorText}>
+                {String(errors.username.message)}
+              </Text>
+            ) : null}
 
-        <Text style={styles.text}>Password</Text>
-        <Controller
-          control={control}
-          name="password"
-          rules={{
-            required: "Password is required",
-            minLength: { value: 6, message: "Min 6 characters" },
-          }}
-          render={({ field: { onChange, value } }) => (
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              secureTextEntry
-              autoCapitalize="none"
-              value={value}
-              onChangeText={onChange}
-              returnKeyType="next"
-              backgroundColor="white"
+            <Text style={styles.text}>Password</Text>
+            <Controller
+              control={control}
+              name="password"
+              rules={{
+                required: "Password is required",
+                minLength: { value: 6, message: "Min 6 characters" },
+              }}
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Password"
+                  secureTextEntry
+                  autoCapitalize="none"
+                  value={value}
+                  onChangeText={onChange}
+                  returnKeyType="next"
+                  backgroundColor="white"
+                />
+              )}
             />
-          )}
-        />
-        {errors.password ? (
-          <Text style={styles.errorText}>
-            {String(errors.password.message)}
-          </Text>
-        ) : null}
+            {errors.password ? (
+              <Text style={styles.errorText}>
+                {String(errors.password.message)}
+              </Text>
+            ) : null}
 
-        <Text style={styles.text}>Confirm Password</Text>
-        <Controller
-          control={control}
-          name="confirmPassword"
-          rules={{
-            required: "Confirm your password",
-            validate: (v) =>
-              v === getValues("password") || "Passwords do not match",
-          }}
-          render={({ field: { onChange, value } }) => (
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm password"
-              secureTextEntry
-              autoCapitalize="none"
-              value={value}
-              onChangeText={onChange}
-              returnKeyType="done"
-              onSubmitEditing={handleSubmit(onSubmit)}
-              backgroundColor="white"
+            <Text style={styles.text}>Confirm Password</Text>
+            <Controller
+              control={control}
+              name="confirmPassword"
+              rules={{
+                required: "Confirm your password",
+                validate: (v) =>
+                  v === getValues("password") || "Passwords do not match",
+              }}
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="Confirm password"
+                  secureTextEntry
+                  autoCapitalize="none"
+                  value={value}
+                  onChangeText={onChange}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSubmit(onSubmit)}
+                  backgroundColor="white"
+                />
+              )}
             />
-          )}
-        />
-        {errors.confirmPassword ? (
-          <Text style={styles.errorText}>
-            {String(errors.confirmPassword.message)}
-          </Text>
-        ) : null}
+            {errors.confirmPassword ? (
+              <Text style={styles.errorText}>
+                {String(errors.confirmPassword.message)}
+              </Text>
+            ) : null}
 
-        {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
 
-        {isSubmitting ? (
-          <ActivityIndicator />
-        ) : (
-          <AppButton title="Create DB" onPress={handleSubmit(onSubmit)} />
-        )}
-      </View>
+            {isSubmitting ? (
+              <ActivityIndicator />
+            ) : (
+              <AppButton title="Create DB" onPress={handleSubmit(onSubmit)} />
+            )}
+          </View>
 
-      <View style={styles.link}>
-        <Button
-          title="Go to Login"
-          onPress={() => navigation.replace("Login")}
-        />
-      </View>
-      </ScrollView>
+          <View style={styles.link}>
+            <Button
+              title="Go to Login"
+              onPress={() => navigation.replace("Login")}
+            />
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -283,8 +283,8 @@ const getToken = async ({ username, password }) => {
 const styles = StyleSheet.create({
   back: {
     alignSelf: "flex-start",
-    marginLeft: 10, 
-    marginTop: 15 
+    marginLeft: 10,
+    marginTop: 15
   },
   backendForm: {
     backgroundColor: '#85b4e9ff',
@@ -300,30 +300,30 @@ const styles = StyleSheet.create({
   },
   container: {
     alignItems: 'center',
-    backgroundColor: '#f0d4d6ff', 
+    backgroundColor: '#f0d4d6ff',
     flex: 1,
-    justifyContent: 'space-between', 
+    justifyContent: 'space-between',
   },
-  dot: { 
-    borderRadius: 5, 
-    height: 10, 
-    marginRight: 6, 
-    marginTop: 10, 
-    width: 10, 
+  dot: {
+    borderRadius: 5,
+    height: 10,
+    marginRight: 6,
+    marginTop: 10,
+    width: 10,
   },
-  dotFail: { 
-    backgroundColor: "#e74c3c" 
+  dotFail: {
+    backgroundColor: "#e74c3c"
   },
-  dotOk: { 
-    backgroundColor: "#2ecc71" 
+  dotOk: {
+    backgroundColor: "#2ecc71"
   },
-  dotUnknown: { 
-    backgroundColor: "#bdc3c7" 
+  dotUnknown: {
+    backgroundColor: "#bdc3c7"
   },
-  errorText: { 
-    color: "red", 
-    fontSize: 12, 
-    marginTop: 4 
+  errorText: {
+    color: "red",
+    fontSize: 12,
+    marginTop: 4
   },
   form: {
     alignItems: 'center',
@@ -353,13 +353,13 @@ const styles = StyleSheet.create({
     padding: 10,
     width: 300,
   },
-  link: { 
-    marginVertical: 20 
+  link: {
+    marginVertical: 20
   },
-  linkText: { 
-    color: "rgba(5, 113, 59, 1)", 
+  linkText: {
+    color: "rgba(5, 113, 59, 1)",
     marginTop: 10,
-    textDecorationLine: "underline", 
+    textDecorationLine: "underline",
   },
   scrollContent: {
     alignItems: "center",
@@ -367,8 +367,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingBottom: 20,
   },
-  text: { 
-    fontSize: 16, 
-    paddingLeft: 10, 
+  text: {
+    fontSize: 16,
+    paddingLeft: 10,
   },
 });
