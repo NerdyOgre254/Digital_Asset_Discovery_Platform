@@ -1,8 +1,14 @@
 import { useState } from "react";
 import React from "react";
+import Sidebar from "../components/sidebar";
 
 function Network() {
-  return <p>This is the network page</p>;
+  return (
+    <>
+      <Sidebar />
+      <p>NETWORK</p>
+    </>
+  );
 }
 
 export default Network;

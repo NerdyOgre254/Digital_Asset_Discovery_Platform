@@ -1,8 +1,14 @@
 import { useState } from "react";
 import React from "react";
+import Sidebar from "../components/sidebar";
 
 function Scan() {
-  return <p>This is the scans page</p>;
+  return (
+    <>
+      <Sidebar />
+      <p>SCAN</p>
+    </>
+  );
 }
 
 export default Scan;

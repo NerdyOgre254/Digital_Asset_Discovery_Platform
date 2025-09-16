@@ -1,8 +1,14 @@
 import { useState } from "react";
 import React from "react";
+import Sidebar from "../components/sidebar";
 
 function Options() {
-  return <p>This is the Options page</p>;
+  return (
+    <>
+      <Sidebar />
+      <p>OPTIONS</p>
+    </>
+  );
 }
 
 export default Options;

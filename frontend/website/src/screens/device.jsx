@@ -1,8 +1,14 @@
 import { useState } from "react";
 import React from "react";
+import Sidebar from "../components/sidebar";
 
 function Device() {
-  return <p>This is the Device page</p>;
+  return (
+    <>
+      <Sidebar />
+      <p>DEVICE</p>
+    </>
+  );
 }
 
 export default Device;
