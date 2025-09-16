@@ -66,7 +66,7 @@ export default function FirstSetupScreen() {
   };
 
   const createDB = async (username, password) => {
-    const BASE_URL = SecureStore.getItem("app.baseUrl");
+    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
     const url = BASE_URL + `/setup/createdb`;
     const headers = {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -86,20 +86,24 @@ export default function FirstSetupScreen() {
   };
 
   const getToken = async ({ username, password }) => {
-    const BASE_URL = SecureStore.getItem("app.baseUrl");
+    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
     console.log("step 1")
     try {
       const body = new URLSearchParams();
-      body.append('username', 'user');
-      body.append('password', 'password');
+      body.append('username', username);
+      body.append('password', password);
       const res = await fetch(`${BASE_URL}/auth/login`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
       });
       console.log("step 2")
       const data = await res.json();
       console.log("received token ", data);
+
+      if (!data.success || !data.token) {
+        throw new Error(data.error || 'Login failed');
+      }
 
       //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
       await SecureStore.setItemAsync('authToken', data.token);
@@ -119,7 +123,7 @@ export default function FirstSetupScreen() {
 
 
   const onSubmit = async ({ username, password, confirmPassword }) => {
-    const BASE_URL = SecureStore.getItem("app.baseUrl");
+    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
     setErrorMsg(null);
 
     if (!BASE_URL) {
