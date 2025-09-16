@@ -85,6 +85,39 @@ export default function FirstSetupScreen() {
     return { ok: res.ok, status: res.status, text };
   };
 
+const getToken = async ({ username, password }) => {
+    const BASE_URL = SecureStore.getItem("app.baseUrl");
+    console.log("step 1")
+    try {
+      const body = new URLSearchParams();
+      body.append('username', 'user');
+      body.append('password', 'password');
+      const res = await fetch(`${BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body.toString(),
+      });
+      console.log("step 2")
+      const data = await res.json();
+      console.log("received token ", data);
+
+      //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
+      await SecureStore.setItemAsync('authToken', data.token);
+
+      Alert.alert('Success', 'Logged in successfully!', [
+        { text: 'OK', onPress: () => navigation.replace('Dashboard') },
+      ]);
+    } catch (e) {
+      const msg = e?.message || 'Login failed';
+      console.error('Login failed:', msg);
+      setErrorMsg(msg);
+      Alert.alert('Login failed', msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+
   const onSubmit = async ({ username, password, confirmPassword }) => {
     const BASE_URL = SecureStore.getItem("app.baseUrl");
     setErrorMsg(null);
@@ -109,10 +142,10 @@ export default function FirstSetupScreen() {
       const { ok, status, text } = await createUser(username, password);
       if (!ok) throw new Error(text || `HTTP ${status}`);
 
-      reset();
       Alert.alert("Success", "User created successfully!", [
-        { text: "OK", onPress: () => navigation.replace("Dashboard") },
+        { text: "OK", onPress: () => getToken({username, password}) },
       ]);
+      reset();
     } catch (e) {
       const msg = e?.message || "Registration failed";
       setErrorMsg(msg);
