@@ -9,6 +9,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"strings"
@@ -89,46 +90,43 @@ type CVE struct {
 }
 
 type CVEAPIResponse struct {
-	CVEItems     []CVEItem `json:"CVE_Items"`
-	TotalResults int       `json:"totalResults"`
+	Vulnerabilities []Vulnerability `json:"vulnerabilities"`
+	TotalResults    int             `json:"totalResults"`
 }
 
-type CVEItem struct {
+type Vulnerability struct {
 	CVE struct {
-		CVEDataMeta struct {
-			ID string `json:"ID"`
-		} `json:"CVE_data_meta"`
-		Description struct {
-			DescriptionData []struct {
-				Value string `json:"value"`
-			} `json:"description_data"`
-		} `json:"description"`
+		ID           string `json:"id"`
+		Descriptions []struct {
+			Lang  string `json:"lang"`
+			Value string `json:"value"`
+		} `json:"descriptions"`
+		Published    string `json:"published"`
+		LastModified string `json:"lastModified"`
 	} `json:"cve"`
-	Impact struct {
-		BaseMetricV3 struct {
-			CVSSV3 struct {
+	Metrics struct {
+		CvssMetricV31 []struct {
+			CvssData struct {
 				BaseScore    float64 `json:"baseScore"`
 				BaseSeverity string  `json:"baseSeverity"`
 				VectorString string  `json:"vectorString"`
-			} `json:"cvssV3"`
-		} `json:"baseMetricV3"`
-		BaseMetricV2 struct {
-			CVSSV2 struct {
+			} `json:"cvssData"`
+		} `json:"cvssMetricV31"`
+		CvssMetricV2 []struct {
+			CvssData struct {
 				BaseScore    float64 `json:"baseScore"`
 				VectorString string  `json:"vectorString"`
-			} `json:"cvssV2"`
-		} `json:"baseMetricV2"`
-	} `json:"impact"`
-	Configurations struct {
+			} `json:"cvssData"`
+		} `json:"cvssMetricV2"`
+	} `json:"metrics"`
+	Configurations []struct {
 		Nodes []struct {
-			CPEMatch []struct {
+			CpeMatch []struct {
 				Criteria   string `json:"criteria"`
 				Vulnerable bool   `json:"vulnerable"`
-			} `json:"cpe_match"`
+			} `json:"cpeMatch"`
 		} `json:"nodes"`
 	} `json:"configurations"`
-	PublishedDate    string `json:"publishedDate"`
-	LastModifiedDate string `json:"lastModifiedDate"`
 }
 
 // EXPECTED JSON OUTPUT
@@ -197,32 +195,38 @@ func extractCPE(cpeString string) string {
 	return cpe
 }
 
-// Convert CPE to a searchable format for vulnerability databases
+// Convert CPE to CPE 2.3 format for NIST NVD API
 func normalizeCPE(cpe string) string {
-	// Convert cpe:2.3:a:vendor:product:version:update:edition:language:sw_edition:target_sw:target_hw:other
-	// to a more basic search format: vendor:product:version
-	parts := strings.Split(cpe, ":")
-	if len(parts) >= 4 {
-		// Return vendor:product:version for basic matching
-		vendor := parts[3]
-		product := ""
-		version := ""
-		
-		if len(parts) >= 5 {
-			product = parts[4]
-		}
-		if len(parts) >= 6 {
-			version = parts[5]
-		}
-		
-		if version == "*" || version == "" {
-			if product == "" {
-				return vendor
+	// Handle CPE 2.2 format (cpe:/part:vendor:product:version) and convert to CPE 2.3
+	if strings.HasPrefix(cpe, "cpe:/") {
+		// Convert CPE 2.2 to CPE 2.3 format
+		// CPE 2.2: cpe:/part:vendor:product:version
+		// CPE 2.3: cpe:2.3:part:vendor:product:version:*:*:*:*:*:*:*
+
+		// Remove cpe:/ prefix and split
+		withoutPrefix := strings.TrimPrefix(cpe, "cpe:/")
+		parts := strings.Split(withoutPrefix, ":")
+
+		if len(parts) >= 3 {
+			part := parts[0]      // a, o, h (application, operating system, hardware)
+			vendor := parts[1]
+			product := parts[2]
+			version := "*"
+			if len(parts) >= 4 && parts[3] != "" {
+				version = parts[3]
 			}
-			return fmt.Sprintf("%s:%s", vendor, product)
+
+			// Convert to CPE 2.3 format: cpe:2.3:part:vendor:product:version:*:*:*:*:*:*:*
+			return fmt.Sprintf("cpe:2.3:%s:%s:%s:%s:*:*:*:*:*:*:*", part, vendor, product, version)
 		}
-		return fmt.Sprintf("%s:%s:%s", vendor, product, version)
 	}
+
+	// If already CPE 2.3 format, return as-is
+	if strings.HasPrefix(cpe, "cpe:2.3:") {
+		return cpe
+	}
+
+	// Fallback: assume it's a partial CPE and try to make it work
 	return cpe
 }
 
@@ -234,14 +238,14 @@ func getCVEsForCPE(cpe string) ([]CVE, error) {
 	normalizedCPE := normalizeCPE(cpe)
 
 	// Use NIST NVD API 2.0
-	url := fmt.Sprintf("https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=%s&resultsPerPage=50", normalizedCPE)
+	apiURL := fmt.Sprintf("https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=%s&resultsPerPage=50", url.QueryEscape(normalizedCPE))
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	
 	// Retry logic for rate limiting
 	maxRetries := 3
 	for attempt := 0; attempt < maxRetries; attempt++ {
-		resp, err := client.Get(url)
+		resp, err := client.Get(apiURL)
 		if err != nil {
 			return nil, fmt.Errorf("failed to query CVE API: %v", err)
 		}
@@ -276,26 +280,34 @@ func getCVEsForCPE(cpe string) ([]CVE, error) {
 		}
 
 		var cves []CVE
-		for _, item := range cveResponse.CVEItems {
+		for _, vuln := range cveResponse.Vulnerabilities {
 		cve := CVE{
-			ID:            item.CVE.CVEDataMeta.ID,
-			PublishedDate: item.PublishedDate,
-			ModifiedDate:  item.LastModifiedDate,
+			ID:            vuln.CVE.ID,
+			PublishedDate: vuln.CVE.Published,
+			ModifiedDate:  vuln.CVE.LastModified,
 		}
 
-		// Get description
-		if len(item.CVE.Description.DescriptionData) > 0 {
-			cve.Description = item.CVE.Description.DescriptionData[0].Value
+		// Get description (prefer English)
+		for _, desc := range vuln.CVE.Descriptions {
+			if desc.Lang == "en" {
+				cve.Description = desc.Value
+				break
+			}
+		}
+		if cve.Description == "" && len(vuln.CVE.Descriptions) > 0 {
+			cve.Description = vuln.CVE.Descriptions[0].Value
 		}
 
-		// Get CVSS scores - prefer V3 over V2
-		if item.Impact.BaseMetricV3.CVSSV3.BaseScore > 0 {
-			cve.BaseScore = item.Impact.BaseMetricV3.CVSSV3.BaseScore
-			cve.BaseSeverity = item.Impact.BaseMetricV3.CVSSV3.BaseSeverity
-			cve.VectorString = item.Impact.BaseMetricV3.CVSSV3.VectorString
-		} else if item.Impact.BaseMetricV2.CVSSV2.BaseScore > 0 {
-			cve.BaseScore = item.Impact.BaseMetricV2.CVSSV2.BaseScore
-			cve.VectorString = item.Impact.BaseMetricV2.CVSSV2.VectorString
+		// Get CVSS scores - prefer V3.1 over V2
+		if len(vuln.Metrics.CvssMetricV31) > 0 {
+			cvss := vuln.Metrics.CvssMetricV31[0].CvssData
+			cve.BaseScore = cvss.BaseScore
+			cve.BaseSeverity = cvss.BaseSeverity
+			cve.VectorString = cvss.VectorString
+		} else if len(vuln.Metrics.CvssMetricV2) > 0 {
+			cvss := vuln.Metrics.CvssMetricV2[0].CvssData
+			cve.BaseScore = cvss.BaseScore
+			cve.VectorString = cvss.VectorString
 			// Convert CVSS v2 score to severity
 			if cve.BaseScore >= 7.0 {
 				cve.BaseSeverity = "HIGH"
@@ -307,10 +319,12 @@ func getCVEsForCPE(cpe string) ([]CVE, error) {
 		}
 
 		// Extract CPE matches
-		for _, node := range item.Configurations.Nodes {
-			for _, match := range node.CPEMatch {
-				if match.Vulnerable {
-					cve.CPEMatches = append(cve.CPEMatches, match.Criteria)
+		for _, config := range vuln.Configurations {
+			for _, node := range config.Nodes {
+				for _, match := range node.CpeMatch {
+					if match.Vulnerable {
+						cve.CPEMatches = append(cve.CPEMatches, match.Criteria)
+					}
 				}
 			}
 		}
@@ -339,6 +353,22 @@ func lookupCVEsForHost(host *APIHost, cpes []string) {
 		}
 
 		log.Printf("Found %d CVEs for CPE: %s", len(cves), cpe)
+
+		// Ensure each CVE includes the CPE that was used to find it
+		for i := range cves {
+			// Add the query CPE to CPEMatches if not already present
+			found := false
+			for _, existingCpe := range cves[i].CPEMatches {
+				if existingCpe == cpe {
+					found = true
+					break
+				}
+			}
+			if !found {
+				cves[i].CPEMatches = append(cves[i].CPEMatches, cpe)
+			}
+		}
+
 		allCVEs = append(allCVEs, cves...)
 
 		// Rate limit to be respectful to NIST API - increased to 6 seconds
@@ -611,11 +641,13 @@ func main() {
 		// Look up CVEs for this host based on CPEs
 		lookupCVEsForHost(&host, cpes)
 
+		log.Printf("Adding host to submission: IPv4=%s, MAC=%s, CVE count=%d", host.IPv4, host.MAC, len(host.CVEs))
 		apiScan.Hosts = append(apiScan.Hosts, host)
 	}
 
 	// SAVE TO EXPECTED JSON SCHEMA
 	jsonOut, _ := json.MarshalIndent(apiScan, "", "  ")
+	log.Printf("Submitting scan with %d hosts total", len(apiScan.Hosts))
 	request, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
 	if err != nil {
 		log.Fatalf("Error making scan result request: %s", err.Error())

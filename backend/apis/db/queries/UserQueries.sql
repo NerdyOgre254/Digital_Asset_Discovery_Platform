@@ -66,18 +66,16 @@ DELETE FROM events WHERE id = $1;
 
 -- =========================== END EVENTS TABLE QUERIES ===========================
 
--- name: AddDevice :exec
+-- name: AddDevice :one
 INSERT INTO devices (hostname, ipfour, ipsix, mac)
-VALUES ($1::text, $2::inet, $3::inet, $4::macaddr)
+VALUES ($1::text, $2::inet, $3::inet, $4::text)
 ON CONFLICT (mac)
 DO UPDATE SET
   hostname   = EXCLUDED.hostname,
   ipfour     = EXCLUDED.ipfour,
   ipsix      = EXCLUDED.ipsix,
   lastscanned = NOW()
-WHERE devices.hostname IS DISTINCT FROM EXCLUDED.hostname
-   OR devices.ipfour   IS DISTINCT FROM EXCLUDED.ipfour
-   OR devices.ipsix    IS DISTINCT FROM EXCLUDED.ipsix;
+RETURNING id;
   
 
 -- name: GetDevices :many
