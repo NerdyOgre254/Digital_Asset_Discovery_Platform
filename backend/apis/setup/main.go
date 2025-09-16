@@ -56,12 +56,11 @@ func main() {
 	app.Use(authenticate.RequireLogin)
 	app.Post("/setup/ceateuser", server.CreateNewUser)
 	app.Post("/setup/createapiuser", server.createAPIUser)
-	// Dev only, apply database patches if its not the first time running
-	setup, err := server.queries.IsSetup(context.Background())
+	// Auto-apply database migrations if tables don't exist yet
+	_, err = server.queries.IsSetup(context.Background())
 	if err != nil {
 		log.Printf("Setup query returned: " + err.Error())
-	}
-	if setup {
+		// If we can't check setup status (likely because tables don't exist), run migrations
 		u, _ := url.Parse(os.Getenv("DATABASE_URL"))
 		newdb := dbmate.New(u)
 		newdb.MigrationsDir = []string{"/api/db/migrations"}
