@@ -1,4 +1,4 @@
-import { View, TouchableOpacity, Platform, Text, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { View, TouchableOpacity, Alert, Text, StyleSheet, Keyboard } from 'react-native';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 import { useNavigation } from '@react-navigation/native';
@@ -8,32 +8,31 @@ import InputField from '../components/InputField';
 import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
 import { useState } from 'react';
+import * as SecureStore from "expo-secure-store";
 
 const nicknameSet = async (nickname) => {
-  console.log("nicknameSet called with:", nickname);
      const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-     console.log("BASE_URL:", BASE_URL);
-
      const token = await SecureStore.getItemAsync('authToken');
-      console.log("1");
+
       try {  
-        const res = await fetch(`${BASE_URL}/setup/createapiuser`, {
+        const body = new URLSearchParams();
+        body.append('nickname', nickname);
+
+        const res = await fetch(`${BASE_URL}/setup/createapiuser?nickname=${nickname}`, {
           method: 'POST',
           headers: { 'Cookie': `auth=${token}` },
-          body: nickname.toString(),
         });
-      console.log("2");
+
         const data = await res.json();
   
-        if (!data.success || !data.password) {
+        if (!data.success) {
           throw new Error(data.error || 'Login failed');
         }
   
-        //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
         await SecureStore.setItemAsync('apiPassword', data.password);
-      console.log("3");
+
         Alert.alert('Nickname Set', 'Your unique password has been stored!', [
-          { text: 'OK', onPress: () => navigation.replace('Dashboard') },
+          { text: 'OK' },
         ]);
   
       } catch (e) {
@@ -77,6 +76,14 @@ function TopBar({ title = 'Dashboard', onBack, onNotifications, onSettings }) {
 export default function DashboardPage() {
   const navigation = useNavigation();
   const [nickname, setNickname] = useState('');
+
+  const handlePress = (nickname) => {
+    const newNickname = nickname;
+    nicknameSet(newNickname);
+    setNickname('');
+    Keyboard.dismiss();
+  };
+
   return (
     <Screen style={styles.container}>
       <TopBar
@@ -96,7 +103,7 @@ export default function DashboardPage() {
         <View style={styles.form}>
           <LighthouseLogo iconColor="red"/>
           <Text style={styles.heading}>ScanHouse</Text>
-          <Text style={styles.text}>Welcome {nickname}</Text>
+          <Text style={styles.text}>Welcome</Text>
         </View>
         <View style={styles.form} marginBottom={60}>
           <Text style={styles.subheading}>Before you scan - set your nickname.</Text>
@@ -105,7 +112,7 @@ export default function DashboardPage() {
             value={nickname}
             onChangeText={setNickname}
           />
-          <TouchableOpacity style={styles.button} onPress={() => nicknameSet(nickname)}>
+          <TouchableOpacity style={styles.button} onPress={() => handlePress(nickname)}>
             <Text>Set</Text>
           </TouchableOpacity>
         </View>
