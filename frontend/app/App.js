@@ -5,8 +5,6 @@ import ForgotPass from "./screens/ForgotPass";
 import FirstSetupScreen from "./screens/FirstSetup";
 import Dashboard from "./screens/Dashboard";
 import Scans from './screens/Scans';
-import { StyleSheet, Text, View } from "react-native";
-import * as React from "react";
 import { createStaticNavigation } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Home from "./screens/Home";

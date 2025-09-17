@@ -1,13 +1,50 @@
-import React from 'react';
-import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Platform, Text, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 import { useNavigation } from '@react-navigation/native';
 import Taskbar from '../components/Taskbar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Logo from '../components/Logo';
+import InputField from '../components/InputField';
 import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
+import { useState } from 'react';
+
+const nicknameSet = async (nickname) => {
+  console.log("nicknameSet called with:", nickname);
+     const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
+     console.log("BASE_URL:", BASE_URL);
+
+     const token = await SecureStore.getItemAsync('authToken');
+      console.log("1");
+      try {  
+        const res = await fetch(`${BASE_URL}/setup/createapiuser`, {
+          method: 'POST',
+          headers: { 'Cookie': `auth=${token}` },
+          body: nickname.toString(),
+        });
+      console.log("2");
+        const data = await res.json();
+  
+        if (!data.success || !data.password) {
+          throw new Error(data.error || 'Login failed');
+        }
+  
+        //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
+        await SecureStore.setItemAsync('apiPassword', data.password);
+      console.log("3");
+        Alert.alert('Nickname Set', 'Your unique password has been stored!', [
+          { text: 'OK', onPress: () => navigation.replace('Dashboard') },
+        ]);
+  
+      } catch (e) {
+        const msg = e?.message || 'Set api user failed';
+        console.error('Set api user failed:', msg);
+        setErrorMsg(msg);
+        Alert.alert('Set api user failed', msg);
+      } finally {
+        setSubmitting(false);
+      }
+    };
 
 function TopBar({ title = 'Dashboard', onBack, onNotifications, onSettings }) {
   return (
@@ -39,7 +76,7 @@ function TopBar({ title = 'Dashboard', onBack, onNotifications, onSettings }) {
 
 export default function DashboardPage() {
   const navigation = useNavigation();
-
+  const [nickname, setNickname] = useState('');
   return (
     <Screen style={styles.container}>
       <TopBar
@@ -59,11 +96,18 @@ export default function DashboardPage() {
         <View style={styles.form}>
           <LighthouseLogo iconColor="red"/>
           <Text style={styles.heading}>ScanHouse</Text>
-          <Text style={styles.text}>What would you like to do?</Text>
+          <Text style={styles.text}>Welcome {nickname}</Text>
         </View>
-        <View style={styles.form}>
-        </View>
-        <View style={styles.form}>
+        <View style={styles.form} marginBottom={60}>
+          <Text style={styles.subheading}>Before you scan - set your nickname.</Text>
+          <InputField
+            placeholder="Nickname"
+            value={nickname}
+            onChangeText={setNickname}
+          />
+          <TouchableOpacity style={styles.button} onPress={() => nicknameSet(nickname)}>
+            <Text>Set</Text>
+          </TouchableOpacity>
         </View>
         <View style={styles.form}>
         <Logout title="Logout"/>
@@ -78,6 +122,23 @@ export default function DashboardPage() {
 const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
+  },
+  button: {
+    backgroundColor: '#eb4d4b',
+    borderWidth: 1,
+    borderRadius: 5,
+    borderColor: '#eb4d4b',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 5,
+    marginVertical: 10, 
+    width: 80,
+    display: 'block'
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: 18, 
+    fontWeight: 'bold'
   },
   container: {
     flex: 1,
@@ -119,6 +180,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+   subheading: { fontSize: 16, fontWeight: 'bold', marginBottom: 10, textAlign: 'center' },
   rightIcons: {
     justifyContent: 'flex-end',
   },

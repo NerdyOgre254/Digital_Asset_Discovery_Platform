@@ -5,9 +5,12 @@ import { useNavigation } from '@react-navigation/native';
 function Logout({title, onPress, style}) {
     const navigation = useNavigation();
     const logout = async () => {
-        // Don't believe this step is fully functional as the login process was not working 100%
+        // Deletes authtoken and resets navigation to prevent the back button from taking a logged out user back into the app
         await SecureStore.deleteItemAsync('authToken');
-        navigation.navigate('Login');
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        });
     };
 
     return (
