@@ -19,7 +19,6 @@ import BackButton from "../components/BackButton";
 import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
 import * as SecureStore from "expo-secure-store";
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import DatabaseIcon from "../components/DatabaseIcon";
 
 export default function FirstSetupScreen() {
@@ -185,7 +184,7 @@ export default function FirstSetupScreen() {
             </View>
           </View>
 
-          <View style={styles.form}>
+          <View style={styles.form} marginRight={17}>
             <Text style={styles.text}>Username</Text>
             <Controller
               control={control}
