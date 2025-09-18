@@ -17,23 +17,23 @@ body {
 
 .banner {
   text-align: center;
-  background-color: red;
+  background-color: rgb(72, 88, 95);
 }
 
 .sidebar {
   order: 1;
-  background-color: green;
+  background-color: rgb(72, 88, 95);
   flex-grow: 1;
 }
 
 .mainColumn {
   order: 2;
-  background-color: blue;
+  background-color: rgb(25, 30, 32);
   flex-grow: 5;
 }
 
 .notificationColumn {
   order: 3;
-  background-color: yellow;
+  background-color: rgb(72, 88, 95);
   flex-grow: 1;
 }

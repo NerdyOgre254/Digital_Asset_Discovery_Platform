@@ -1,11 +1,12 @@
 import { useState } from "react";
 import React from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import "./Sidebar.css";
 
 function Sidebar() {
   return (
     <nav>
-      <ul>
+      <ul className="sidebarList">
         <li>
           <Link to="/dashboard">Dashboard</Link>
         </li>
