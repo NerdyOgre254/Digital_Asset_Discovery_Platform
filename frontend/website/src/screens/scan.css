@@ -17,12 +17,12 @@ body {
 
 .scanSidebar {
   order: 1;
-  background-color: green;
+  background-color: rgb(72 88 95);
   flex-grow: 1;
 }
 
 .scanMainColumn {
   order: 2;
-  background-color: yellow;
+  background-color: rgb(25, 30, 32);
   flex-grow: 6;
 }
