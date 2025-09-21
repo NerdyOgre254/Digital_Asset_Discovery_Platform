@@ -1,39 +1,42 @@
 import { useState } from 'react';
-import Screen from '../components/Screen';
 import {
   StyleSheet,
   Text,
-  KeyboardAvoidingView,
   ScrollView,
   View,
   TextInput,
   Button,
   ActivityIndicator,
-  Platform,
   Alert,
-  Pressable,
+  TouchableOpacity,
 } from 'react-native';
-import Logo from '../components/Logo';
-import LoginIcon from '../components/LoginIcon';
-import { useForm, Controller } from 'react-hook-form';
-import BackButton from '../components/BackButton';
-import { useNavigation } from '@react-navigation/native';
-import AppButton from '../components/AppButton';
 import * as SecureStore from 'expo-secure-store';
+import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-export default function LoginPage() {
-  
-  const navigation = useNavigation();
-  const { control, handleSubmit } = useForm({ defaultValues: { username: '', password: '' } });
+import Screen from '../components/Screen';
+import Logo from '../components/Logo';
+import LoginIcon from '../components/LoginIcon';
+import BackButton from '../components/BackButton';
+import AppButton from '../components/AppButton';
 
+export default function LoginPage() {
+  const navigation = useNavigation();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
 
-  const onSubmit = async ({ username, password }) => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    if (!BASE_URL) {
+  const handleLogin = async () => {
+    const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
+    if (!baseUrl) {
+      Alert.alert('Error', 'Server URL not configured');
+      return;
+    }
+
+    if (!username.trim() || !password) {
+      Alert.alert('Error', 'Please enter both username and password');
       return;
     }
 
@@ -45,112 +48,88 @@ export default function LoginPage() {
       body.append('username', username.trim());
       body.append('password', password);
 
-      const res = await fetch(`${BASE_URL}/auth/login`, {
+      const response = await fetch(`${baseUrl}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString(),
       });
 
-      const data = await res.json();
+      const data = await response.json();
 
-      if (!res.ok || !data.success || !data.token) {
-        throw new Error(data.error || `HTTP ${res.status}`);
+      if (!response.ok || !data.success || !data.token) {
+        throw new Error(data.error || 'Login failed');
       }
 
-      //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
       await SecureStore.setItemAsync('authToken', data.token);
 
       Alert.alert('Success', 'Logged in successfully!', [
         { text: 'OK', onPress: () => navigation.replace('Dashboard') },
       ]);
-    } catch (e) {
-      const msg = e?.message || 'Login failed';
-      console.error('Login failed:', msg);
-      setErrorMsg(msg);
-      Alert.alert('Login failed', msg);
-    } finally {
-      setSubmitting(false);
+    } catch (error) {
+      const message = error.message || 'Login failed';
+      setErrorMsg(message);
+      Alert.alert('Login failed', message);
     }
+
+    setSubmitting(false);
   };
 
   return (
     <Screen style={styles.container}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
+      <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
 
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          <Logo />
-          <LoginIcon title="Login" />
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Logo />
+        <LoginIcon title="Login" />
 
-          <View style={styles.form}>
-            <Text style={styles.text}>Enter your username:</Text>
-            <Controller
-              control={control}
-              name="username"
-              rules={{ required: 'Username is required' }}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  style={styles.input}
-                  placeholder="Username"
-                  autoCorrect={false}
-                  autoCapitalize="none"
-                  returnKeyType="next"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
-              )}
+        <View style={styles.form}>
+          <Text style={styles.text}>Enter your username:</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Username"
+            autoCorrect={false}
+            autoCapitalize="none"
+            value={username}
+            onChangeText={setUsername}
+          />
+
+          <Text style={styles.text}>Enter your password:</Text>
+          <View style={styles.passwordContainer}>
+            <TextInput
+              style={styles.inputPassword}
+              placeholder="Password"
+              secureTextEntry={!showPassword}
+              autoCorrect={false}
+              autoCapitalize="none"
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={handleLogin}
             />
-
-            <Text style={styles.text}>Enter your password:</Text>
-            <Controller
-              control={control}
-              name="password"
-              rules={{ required: 'Password is required' }}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View style={styles.passwordContainer}>
-                  <TextInput
-                    style={styles.inputPassword}
-                    placeholder="Password"
-                    secureTextEntry={!showPassword}
-                    autoCorrect={false}
-                    autoCapitalize="none"
-                    returnKeyType="done"
-                    onBlur={onBlur}
-                    onChangeText={onChange}
-                    value={value}
-                    onSubmitEditing={handleSubmit(onSubmit)}
-                  />
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-                    onPress={() => setShowPassword(!showPassword)}
-                    style={styles.eyeIcon}
-                  >
-                    <MaterialCommunityIcons
-                      name={showPassword ? 'eye-off' : 'eye'}
-                      size={22}
-                      color="gray"
-                    />
-                  </Pressable>
-                </View>
-              )}
-            />
-
-            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
-
-            {submitting ? (
-              <ActivityIndicator />
-            ) : (
-              <AppButton title="Login" onPress={handleSubmit(onSubmit)} />
-            )}
+            <TouchableOpacity
+              onPress={() => setShowPassword(!showPassword)}
+              style={styles.eyeIcon}
+            >
+              <MaterialCommunityIcons
+                name={showPassword ? 'eye-off' : 'eye'}
+                size={22}
+                color="gray"
+              />
+            </TouchableOpacity>
           </View>
 
-          <View style={styles.link}>
-            <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
+
+          {submitting ? (
+            <ActivityIndicator />
+          ) : (
+            <AppButton title="Login" onPress={handleLogin} />
+          )}
+        </View>
+
+        <View style={styles.link}>
+          <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
@@ -165,7 +144,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#f0d4d6ff',
     flex: 1,
-    justifyContent: 'center',
   },
   errorText: {
     color: 'red',
@@ -193,7 +171,6 @@ const styles = StyleSheet.create({
     padding: 10,
     width: 300,
   },
-  
   passwordContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -219,15 +196,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexGrow: 1,
     justifyContent: 'center',
-    paddingBottom: 20,
+    paddingBottom: 40,
+    paddingHorizontal: 20,
+    minHeight: '100%',
   },
   text: {
     fontSize: 16,
     paddingLeft: 10,
-  },
-  warnText: {
-    color: '#9b6b00',
-    fontSize: 12,
-    marginBottom: 8,
   },
 });

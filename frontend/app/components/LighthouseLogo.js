@@ -1,4 +1,3 @@
-import React from 'react';
 import {View, Image, StyleSheet, Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -42,10 +41,6 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-    },
-    logo: {
-        aspectRatio: 1,
-        borderRadius: 12,
     },
     icon: {
         //

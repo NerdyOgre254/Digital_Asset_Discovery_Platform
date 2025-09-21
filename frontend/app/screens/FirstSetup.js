@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import Screen from "../components/Screen";
 import {
   StyleSheet,
@@ -34,7 +34,6 @@ export default function FirstSetupScreen() {
   });
 
   const [errorMsg, setErrorMsg] = useState(null);
-  const [token, setToken] = useState(null);
   const [health, setHealth] = useState("unknown");
   const [checking, setChecking] = useState(false);
 
@@ -45,10 +44,8 @@ export default function FirstSetupScreen() {
     try {
       setChecking(true);
 
-      console.log("[First_Setup] Health check GET: " + url);
       const r = await fetch(url);
-      const t = await r.text();
-      console.log("[First_Setup] Health →", r.status, t);
+      await r.text();
 
       if (r.status < 500) {
         setHealth("ok");
@@ -58,7 +55,6 @@ export default function FirstSetupScreen() {
 
       setHealth("fail");
     } catch (e) {
-      console.log("[First_Setup] Health error", e);
       setHealth("fail");
     } finally {
       setChecking(false);
@@ -72,16 +68,13 @@ export default function FirstSetupScreen() {
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "text/plain, application/json",
     };
-    if (token) headers.Cookie = `auth=${token}`;
 
     const body =
       `username=${encodeURIComponent(username.trim())}` +
       `&password=${encodeURIComponent(password)}`;
 
-    console.log("[First_Setup] POST", url, { hasToken: !!token, headers });
     const res = await fetch(url, { method: "POST", headers, body });
     const text = await res.text();
-    console.log("[First_Setup] →", res.status, text);
     return { ok: res.ok, status: res.status, text };
   };
 
@@ -114,11 +107,8 @@ export default function FirstSetupScreen() {
 
     } catch (e) {
       const msg = e?.message || 'Login failed';
-      console.error('Login failed:', msg);
       setErrorMsg(msg);
       Alert.alert('Login failed', msg);
-    } finally {
-      setSubmitting(false);
     }
   };
 

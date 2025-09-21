@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -89,7 +89,6 @@ export default function Risks() {
 
   const onAdd = () => {
     
-    console.log('Add Risk tapped');
   };
 
   return (

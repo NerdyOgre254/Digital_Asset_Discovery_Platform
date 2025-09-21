@@ -1,5 +1,5 @@
 // ServerUrl.js
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
@@ -16,10 +16,10 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
           if (onBaseUrlChange) onBaseUrlChange(saved);
         }
       } catch (err) {
-        console.warn("Failed to load base URL", err);
+        // Ignore errors loading saved URL
       }
     })();
-  }, []);
+  }, [onBaseUrlChange]);
 
   const save = async () => {
     const val = value.trim().replace(/\/+$/, "");
@@ -34,7 +34,6 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
       setTimeout(() => setMsg(null), 2000);
     } catch (err) {
       setMsg("Error saving URL: " + err);
-      console.warn("Failed to save base URL", err);
     }
   };
 
