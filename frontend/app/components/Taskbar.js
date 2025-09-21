@@ -3,7 +3,7 @@ import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-const BAR_HEIGHT = 64;
+const BAR_HEIGHT = 80;
 const ACTIVE = '#4F9CFF';
 const INACTIVE = '#E6EEF2';
 
@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#444',
     alignItems: 'center',
     justifyContent: 'space-around',
+    padding: 5,
     paddingBottom: Platform.OS === 'ios' ? 8 : 4,
   },
   button: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },

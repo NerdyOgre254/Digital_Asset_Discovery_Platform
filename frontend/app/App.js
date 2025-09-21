@@ -12,6 +12,7 @@ import Assets from './screens/Assets';
 import Risks from './screens/Risks';
 import Map from './screens/Map';
 import ScanDetails from './screens/ScanDetails';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: "Home",
@@ -38,5 +39,9 @@ const RootStack = createNativeStackNavigator({
 const Navigation = createStaticNavigation(RootStack);
 
 export default function App() {
-  return <Navigation />;
+  return (
+    <SafeAreaProvider>
+      <Navigation />
+    </SafeAreaProvider>
+  );
 }

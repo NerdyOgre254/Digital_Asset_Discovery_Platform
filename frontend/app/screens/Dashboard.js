@@ -1,4 +1,4 @@
-import { View, TouchableOpacity, Alert, Text, StyleSheet, Keyboard } from 'react-native';
+import { View, TouchableOpacity, Alert, Text, StyleSheet, Keyboard, Platform, KeyboardAvoidingView, ScrollView} from 'react-native';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 import { useNavigation } from '@react-navigation/native';
@@ -30,8 +30,9 @@ const nicknameSet = async (nickname) => {
         }
   
         await SecureStore.setItemAsync('apiPassword', data.password);
+        const apiPassword = await SecureStore.getItemAsync('apiPassword');
 
-        Alert.alert('Nickname Set', 'Your unique password has been stored!', [
+        Alert.alert('Nickname Set', `Your password is ${apiPassword}`, [
           { text: 'OK' },
         ]);
   
@@ -86,6 +87,7 @@ export default function DashboardPage() {
 
   return (
     <Screen style={styles.container}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <TopBar
         title="Dashboard"
         onBack={() => navigation.goBack()}
@@ -98,29 +100,35 @@ export default function DashboardPage() {
           console.log('Settings tapped');
         }}
       />
-
+    <ScrollView contentContainerStyle={styles.scrollContent}>
       <View style={styles.base}>
-        <View style={styles.form}>
-          <LighthouseLogo iconColor="red"/>
+        <View style={styles.form} paddingTop={-10} >
+          <LighthouseLogo iconColor="red" paddingTop={-10}/>
           <Text style={styles.heading}>ScanHouse</Text>
-          <Text style={styles.text}>Welcome</Text>
+          <Text style={styles.subheading}>Welcome</Text>
         </View>
-        <View style={styles.form} marginBottom={60}>
-          <Text style={styles.subheading}>Before you scan - set your nickname.</Text>
+        <View style={styles.form} marginBottom={10}>
+          <Text style={styles.subheading}>How To Get Scanning:</Text>
+          <Text style={styles.text}>1. Set a nickname for the API user.</Text>
+          <Text style={styles.text}>2. Copy the password, displayed in the alert.</Text>
+          <Text style={styles.text}>3. Enter the password into the APIKey field in the settings.toml file, within the scanner folder.</Text>
+          <Text style={styles.text}>4. Begin scanner in the command window.</Text>
+          <Text style={styles.text}>5. View results in the 'Scans' tab.</Text>
           <InputField
             placeholder="Nickname"
             value={nickname}
             onChangeText={setNickname}
           />
           <TouchableOpacity style={styles.button} onPress={() => handlePress(nickname)}>
-            <Text>Set</Text>
+            <Text style={styles.buttonText}>Set</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.form}>
+        <View>
         <Logout title="Logout"/>
         </View>
       </View>
-
+        </ScrollView>
+      </KeyboardAvoidingView>
       <Taskbar />
     </Screen>
   );
@@ -131,16 +139,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   button: {
-    backgroundColor: '#eb4d4b',
+    backgroundColor: '#48585fff',
     borderWidth: 1,
     borderRadius: 5,
-    borderColor: '#eb4d4b',
+    borderColor: '#48585fff',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 5,
+    padding: 8,
     marginVertical: 10, 
-    width: 80,
-    display: 'block'
+    width: 100,
+    display: 'block',
   },
   buttonText: {
     color: 'white',
@@ -170,11 +178,12 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 15,
+    marginTop: -10,
   },
   text: {
-    fontSize: 18,
-    marginBottom: 15,
+    fontSize: 15,
+    marginBottom: 10,
   },
   topBar: {
     flexDirection: 'row',
@@ -187,7 +196,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-   subheading: { fontSize: 16, fontWeight: 'bold', marginBottom: 10, textAlign: 'center' },
+   subheading: { fontSize: 18, fontWeight: 'bold', marginBottom: 15, textAlign: 'center' },
   rightIcons: {
     justifyContent: 'flex-end',
   },
@@ -199,7 +208,12 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
 
-  
+      scrollContent: { 
+        alignItems: 'center', 
+        flexGrow: 1, 
+        justifyContent: 'center', 
+        paddingBottom: 20 
+    },
   placeholder: {
     flex: 1,
     borderWidth: 1,

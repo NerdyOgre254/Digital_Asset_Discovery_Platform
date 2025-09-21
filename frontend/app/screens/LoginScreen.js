@@ -24,12 +24,17 @@ const styles = StyleSheet.create({
     box: {
         alignItems: 'center',
         backgroundColor: '#85b4e9ff',
-        borderColor: '#3b3636',
+        borderColor: '#85b4e9ff',
         borderWidth: 1,
         flex: 1,
         justifyContent: 'center',
-        marginVertical: 150,
-        paddingVertical: 50,
+        marginVertical: 120,
+        borderRadius: 5,
+        width: '100%',
+        shadowColor: 'black',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.75,
+        shadowRadius: 5,
     },
     logo: {
         alignSelf: 'center',
@@ -40,7 +45,7 @@ const styles = StyleSheet.create({
     },
     screen: {
         backgroundColor:'#f0d4d6ff',
-        flex: 1,
+        width: '100%'
     },
 })
 
