@@ -44,4 +44,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default ShowDevice
+export default ShowDevice;

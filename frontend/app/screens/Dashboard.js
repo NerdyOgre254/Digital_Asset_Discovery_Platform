@@ -1,42 +1,43 @@
+import React, { useState } from 'react';
 import {
   View,
   TouchableOpacity,
   Alert,
   Text,
   StyleSheet,
-  Keyboard,
-  Platform,
-  KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
-import Screen from '../components/Screen';
+import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
+
+import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import InputField from '../components/InputField';
 import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
 import TopBar from '../components/TopBar';
-import { useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
 
 export default function DashboardPage() {
   const navigation = useNavigation();
   const [nickname, setNickname] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const createApiUser = async (nickname) => {
+  const createApiUser = async () => {
     if (!nickname.trim()) {
       Alert.alert('Error', 'Please enter a nickname');
       return;
     }
 
+    setLoading(true);
+
     try {
-      setLoading(true);
       const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
       const token = await SecureStore.getItemAsync('authToken');
 
       if (!baseUrl || !token) {
-        throw new Error('Missing authentication or server configuration');
+        Alert.alert('Error', 'Missing authentication or server configuration');
+        setLoading(false);
+        return;
       }
 
       const response = await fetch(`${baseUrl}/setup/createapiuser?nickname=${encodeURIComponent(nickname)}`, {
@@ -47,76 +48,72 @@ export default function DashboardPage() {
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error || 'Failed to create API user');
+        Alert.alert('Error', data.error || 'Failed to create API user');
+        setLoading(false);
+        return;
       }
 
       await SecureStore.setItemAsync('apiPassword', data.password);
 
       Alert.alert(
         'API User Created',
-        `Your password is: ${data.password}\n\nSave this password - you'll need it to configure the scanner.`,
-        [{ text: 'OK' }]
+        `Your password is: ${data.password}\n\nSave this password - you'll need it to configure the scanner.`
       );
 
       setNickname('');
-      Keyboard.dismiss();
     } catch (error) {
       console.error('Failed to create API user:', error);
-      Alert.alert('Error', error.message);
-    } finally {
-      setLoading(false);
+      Alert.alert('Error', 'Something went wrong. Please try again.');
     }
+
+    setLoading(false);
   };
 
   return (
     <Screen style={styles.container}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <TopBar
-          title="Dashboard"
-          onBack={() => navigation.goBack()}
-          onNotifications={() => console.log('Notifications tapped')}
-          onSettings={() => console.log('Settings tapped')}
-        />
+      <TopBar
+        title="Dashboard"
+        onBack={() => navigation.goBack()}
+        onNotifications={() => console.log('Notifications tapped')}
+        onSettings={() => console.log('Settings tapped')}
+      />
 
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          <View style={styles.content}>
-            {/* Welcome Section */}
-            <View style={styles.card}>
-              <LighthouseLogo iconColor="red" />
-              <Text style={styles.title}>ScanHouse</Text>
-              <Text style={styles.subtitle}>Network Security Dashboard</Text>
-            </View>
-
-            {/* Setup Instructions */}
-            <View style={styles.card}>
-              <Text style={styles.subtitle}>Getting Started:</Text>
-              <Text style={styles.step}>1. Create an API user below</Text>
-              <Text style={styles.step}>2. Save the generated password</Text>
-              <Text style={styles.step}>3. Configure the scanner with this password</Text>
-              <Text style={styles.step}>4. Start scanning and view results in the Scans tab</Text>
-
-              <InputField
-                placeholder="Enter API user nickname"
-                value={nickname}
-                onChangeText={setNickname}
-                editable={!loading}
-              />
-
-              <TouchableOpacity
-                style={[styles.button, loading && styles.buttonDisabled]}
-                onPress={() => createApiUser(nickname)}
-                disabled={loading}
-              >
-                <Text style={styles.buttonText}>
-                  {loading ? 'Creating...' : 'Create API User'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <Logout title="Logout" />
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.content}>
+          <View style={styles.card}>
+            <LighthouseLogo iconColor="red" />
+            <Text style={styles.title}>ScanHouse</Text>
+            <Text style={styles.subtitle}>Network Security Dashboard</Text>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          <View style={styles.card}>
+            <Text style={styles.subtitle}>Getting Started:</Text>
+            <Text style={styles.step}>1. Create an API user below</Text>
+            <Text style={styles.step}>2. Save the generated password</Text>
+            <Text style={styles.step}>3. Configure the scanner with this password</Text>
+            <Text style={styles.step}>4. Start scanning and view results in the Scans tab</Text>
+
+            <InputField
+              placeholder="Enter API user nickname"
+              value={nickname}
+              onChangeText={setNickname}
+              editable={!loading}
+            />
+
+            <TouchableOpacity
+              style={[styles.button, loading && styles.buttonDisabled]}
+              onPress={createApiUser}
+              disabled={loading}
+            >
+              <Text style={styles.buttonText}>
+                {loading ? 'Creating...' : 'Create API User'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Logout title="Logout" />
+        </View>
+      </ScrollView>
 
       <Taskbar />
     </Screen>

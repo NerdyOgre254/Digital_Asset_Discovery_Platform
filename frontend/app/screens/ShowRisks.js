@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -6,11 +6,12 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import Screen from '../components/Screen';
-import { useNavigation } from '@react-navigation/native';
-import Taskbar from '../components/Taskbar';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
+import { useNavigation } from '@react-navigation/native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+
+import Screen from '../components/Screen';
+import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
 
@@ -21,15 +22,17 @@ export default function ShowRisks() {
   const [error, setError] = useState(null);
 
   const loadVulnerabilities = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+    setLoading(true);
+    setError(null);
 
+    try {
       const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
       const token = await SecureStore.getItemAsync('authToken');
 
       if (!baseUrl || !token) {
-        throw new Error('Missing authentication or server configuration');
+        setError('Missing authentication or server configuration');
+        setLoading(false);
+        return;
       }
 
       const response = await fetch(`${baseUrl}/access/devices/vulnerable`, {
@@ -38,17 +41,19 @@ export default function ShowRisks() {
       });
 
       if (!response.ok) {
-        throw new Error(`Failed to load vulnerabilities: ${response.status}`);
+        setError(`Failed to load vulnerabilities: ${response.status}`);
+        setLoading(false);
+        return;
       }
 
       const result = await response.json();
       setData(result);
-    } catch (err) {
-      setError(err.message);
-      console.error('Failed to load vulnerabilities:', err);
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      setError('Something went wrong while loading vulnerabilities');
+      console.error('Failed to load vulnerabilities:', error);
     }
+
+    setLoading(false);
   };
 
   useEffect(() => {

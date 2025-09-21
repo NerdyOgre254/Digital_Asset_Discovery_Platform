@@ -16,13 +16,12 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         padding: 15,
-        marginVertical: 10, 
+        marginVertical: 10,
         width: 180,
-        display: 'block'
     },
     text: {
         color: 'white',
-        fontSize: 18, 
+        fontSize: 18,
         fontWeight: 'bold'
     }
 })
