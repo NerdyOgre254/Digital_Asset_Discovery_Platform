@@ -13,6 +13,7 @@ import Risks from './screens/Risks';
 import Map from './screens/Map';
 import ScanDetails from './screens/ScanDetails';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import ShowScan from "./screens/ShowScan";
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: "Home",
@@ -28,7 +29,7 @@ const RootStack = createNativeStackNavigator({
     FirstSetup: FirstSetupScreen,
     HomePage: Home,
     Dashboard: Dashboard,
-    Scans: Scans,
+    Scans: ShowScan,
     Assets: Assets,
     Risks: Risks,
     Map: Map,
