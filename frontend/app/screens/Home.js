@@ -1,16 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, View, StyleSheet, Text, TextInput } from "react-native";
 import AppButton from "../components/AppButton";
 import Screen from "../components/Screen";
-import { useNavigation } from '@react-navigation/native';
 
 function Home() {
-    const navigation = useNavigation();
     const [ipAddress, setIpAddress] = useState('');
 
     const handleScan = async () => {
         if (!ipAddress.trim()) {
-            console.error("Please enter an IP address");
             return;
         }
 
@@ -25,10 +22,9 @@ function Home() {
                 throw new Error('Network request failed');
             }
 
-            const result = await response.json();
-            console.log("Retrieved from server:", result);
+            await response.json();
         } catch (error) {
-            console.error("Something went wrong:", error);
+            // Handle error silently
         }
     };
     return (

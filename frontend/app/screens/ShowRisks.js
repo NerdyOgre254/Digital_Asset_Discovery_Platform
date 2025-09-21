@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -50,7 +50,6 @@ export default function ShowRisks() {
       setData(result);
     } catch (error) {
       setError('Something went wrong while loading vulnerabilities');
-      console.error('Failed to load vulnerabilities:', error);
     }
 
     setLoading(false);
@@ -65,8 +64,8 @@ export default function ShowRisks() {
       <TopBar
         title="Security Risks"
         onBack={() => navigation.goBack()}
-        onNotifications={() => console.log('Notifications tapped')}
-        onSettings={() => console.log('Settings tapped')}
+        onNotifications={() => {}}
+        onSettings={() => {}}
       />
 
       <View style={styles.content}>

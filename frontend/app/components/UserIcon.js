@@ -1,8 +1,7 @@
-import React from 'react';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { Text, StyleSheet, Platform, View } from 'react-native';
 
-function UserIcon(props) {
+function UserIcon() {
     return (
         <View style={styles.container}>
             <AntDesign name="adduser" size={80} color="#3b3636" />

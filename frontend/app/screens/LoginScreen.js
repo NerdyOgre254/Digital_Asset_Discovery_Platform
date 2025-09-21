@@ -1,4 +1,3 @@
-import React from 'react';
 import Screen from '../components/Screen';
 import { StyleSheet, View } from 'react-native';
 import Logo from '../components/Logo';
@@ -6,7 +5,7 @@ import AppButton from '../components/AppButton';
 import { useNavigation } from '@react-navigation/native';
 import LighthouseLogo from '../components/LighthouseLogo';
 
-function LoginScreen(props) {
+function LoginScreen() {
     const navigation = useNavigation(); 
     return (
         <Screen style={styles.screen}>
@@ -35,13 +34,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.75,
         shadowRadius: 5,
-    },
-    logo: {
-        alignSelf: 'center',
-        height: 150,
-        marginBottom: 20,
-        marginTop: 50, 
-        width: 150, 
     },
     screen: {
         backgroundColor:'#f0d4d6ff',

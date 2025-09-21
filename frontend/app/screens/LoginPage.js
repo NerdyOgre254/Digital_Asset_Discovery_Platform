@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -67,7 +67,6 @@ export default function LoginPage() {
       ]);
     } catch (error) {
       const message = error.message || 'Login failed';
-      console.error('Login failed:', message);
       setErrorMsg(message);
       Alert.alert('Login failed', message);
     }

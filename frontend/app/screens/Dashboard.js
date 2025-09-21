@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -62,7 +62,6 @@ export default function DashboardPage() {
 
       setNickname('');
     } catch (error) {
-      console.error('Failed to create API user:', error);
       Alert.alert('Error', 'Something went wrong. Please try again.');
     }
 
@@ -74,8 +73,8 @@ export default function DashboardPage() {
       <TopBar
         title="Dashboard"
         onBack={() => navigation.goBack()}
-        onNotifications={() => console.log('Notifications tapped')}
-        onSettings={() => console.log('Settings tapped')}
+        onNotifications={() => {}}
+        onSettings={() => {}}
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>

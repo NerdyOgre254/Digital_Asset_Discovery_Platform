@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 
-function Logout({title, onPress, style}) {
+function Logout({title, style}) {
     const navigation = useNavigation();
     const logout = async () => {
         // Deletes authtoken and resets navigation to prevent the back button from taking a logged out user back into the app

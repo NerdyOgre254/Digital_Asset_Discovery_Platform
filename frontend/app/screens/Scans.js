@@ -104,8 +104,8 @@ export default function ScansPage() {
       <TopBar
         title="Scans"
         onBack={() => navigation.goBack()}
-        onNotifications={() => console.log('Notifications tapped')}
-        onSettings={() => console.log('Settings tapped')}
+        onNotifications={() => {}}
+        onSettings={() => {}}
       />
 
       <View style={styles.base}>
@@ -189,7 +189,7 @@ export default function ScansPage() {
                       try {
                         await fetchAPI(API_PATHS.result(item.id));
                       } catch (e) {
-                        console.error('Download failed:', e);
+                        // Handle download error silently
                       }
                     }}
                   />

@@ -1,5 +1,4 @@
-import React from 'react';
-import { Text, StyleSheet, Platform } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 function Logo(props) {
     return (
         <Text style={[styles.heading, props.style]}>Scan House</Text>

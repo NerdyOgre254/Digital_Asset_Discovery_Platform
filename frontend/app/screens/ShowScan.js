@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -51,7 +51,6 @@ export default function ShowScan() {
       setData(Array.isArray(devices) ? devices : []);
     } catch (error) {
       setError('Something went wrong while loading devices');
-      console.error('Failed to load devices:', error);
     }
 
     setLoading(false);
@@ -66,8 +65,8 @@ export default function ShowScan() {
       <TopBar
         title="Scan Results"
         onBack={() => navigation.goBack()}
-        onNotifications={() => console.log('Notifications tapped')}
-        onSettings={() => console.log('Settings tapped')}
+        onNotifications={() => {}}
+        onSettings={() => {}}
       />
 
       <View style={styles.content}>
