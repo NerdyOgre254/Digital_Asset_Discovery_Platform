@@ -129,7 +129,7 @@ export default function ScansPage() {
       />
 
       <View style={styles.base}>
-        
+    
         <View style={styles.form}>
           <Text style={styles.subheading}>Enter your IP address or IP address range</Text>
 

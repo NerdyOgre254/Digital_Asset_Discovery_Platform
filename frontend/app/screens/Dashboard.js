@@ -110,7 +110,7 @@ export default function DashboardPage() {
         <View style={styles.form} marginBottom={10}>
           <Text style={styles.subheading}>How To Get Scanning:</Text>
           <Text style={styles.text}>1. Set a nickname for the API user.</Text>
-          <Text style={styles.text}>2. Copy the password, displayed in the alert.</Text>
+          <Text style={styles.text}>2. Copy the password displayed in the alert.</Text>
           <Text style={styles.text}>3. Enter the password into the APIKey field in the settings.toml file, within the scanner folder.</Text>
           <Text style={styles.text}>4. Begin scanner in the command window.</Text>
           <Text style={styles.text}>5. View results in the 'Scans' tab.</Text>
