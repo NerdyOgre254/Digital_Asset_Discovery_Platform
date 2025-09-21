@@ -75,10 +75,18 @@ export default function LoginPage() {
 
   return (
     <Screen style={styles.container}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
         <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
 
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
           <Logo />
           <LoginIcon title="Login" />
 
@@ -165,7 +173,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#f0d4d6ff',
     flex: 1,
-    justifyContent: 'center',
+  },
+  keyboardView: {
+    flex: 1,
+    width: '100%',
   },
   errorText: {
     color: 'red',
@@ -219,7 +230,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexGrow: 1,
     justifyContent: 'center',
-    paddingBottom: 20,
+    paddingBottom: 40,
+    paddingHorizontal: 20,
+    minHeight: '100%',
   },
   text: {
     fontSize: 16,
