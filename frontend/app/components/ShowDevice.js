@@ -1,35 +1,47 @@
-import { View, StyleSheet, Text } from 'react-native'
+import { View, StyleSheet, Text } from 'react-native';
 
 const ShowDevice = ({ id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned }) => {
+  const formatDate = (dateStr) => {
+    if (!dateStr) return 'N/A';
+    return new Date(dateStr).toLocaleString();
+  };
+
   return (
-    <View style = {styles.container}>
-        <Text><Text style={styles.heading}>Device ID:</Text> {id}</Text>
-        <Text></Text>
-        <Text><Text style={styles.subheading}>Hostname:</Text> {hostname}</Text>
-        <Text><Text style={styles.subheading}>IPv4 address:</Text> {ipfour}</Text>
-        <Text><Text style={styles.subheading}>IPv6 address:</Text> {ipsix}</Text>
-        <Text><Text style={styles.subheading}>MAC address:</Text> {mac}</Text>
-        <Text><Text style={styles.subheading}>First scanned:</Text> {firstscanned}</Text>
-        <Text><Text style={styles.subheading}>Last scanned:</Text> {lastscanned}</Text>
+    <View style={styles.container}>
+      <Text style={styles.heading}>Device #{id}</Text>
+      {hostname && <Text style={styles.row}><Text style={styles.label}>Hostname:</Text> {hostname}</Text>}
+      {ipfour && <Text style={styles.row}><Text style={styles.label}>IPv4:</Text> {ipfour}</Text>}
+      {ipsix && <Text style={styles.row}><Text style={styles.label}>IPv6:</Text> {ipsix}</Text>}
+      {mac && <Text style={styles.row}><Text style={styles.label}>MAC:</Text> {mac}</Text>}
+      <Text style={styles.row}><Text style={styles.label}>First seen:</Text> {formatDate(firstscanned)}</Text>
+      <Text style={styles.row}><Text style={styles.label}>Last seen:</Text> {formatDate(lastscanned)}</Text>
     </View>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
-    container: {
-        backgroundColor: "white",
-        borderColor: '#48585fff',
-        borderRadius: 6,
-        borderWidth: 1,
-        marginBottom: 12,
-        padding: 12,
-    },
-    heading: {
-        fontWeight: '900',
-    }, 
-    subheading: {
-        fontWeight: '700',
-    }
-})
+  container: {
+    backgroundColor: 'white',
+    borderColor: '#48585fff',
+    borderRadius: 6,
+    borderWidth: 1,
+    marginBottom: 12,
+    padding: 12,
+  },
+  heading: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    color: '#333',
+  },
+  row: {
+    marginBottom: 4,
+    fontSize: 14,
+  },
+  label: {
+    fontWeight: '600',
+    color: '#666',
+  },
+});
 
 export default ShowDevice

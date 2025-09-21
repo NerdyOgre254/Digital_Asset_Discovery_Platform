@@ -1,189 +1,157 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View,
   TouchableOpacity,
   Text,
   StyleSheet,
-  FlatList,
   ActivityIndicator,
-  ScrollView,
 } from 'react-native';
 import Screen from '../components/Screen';
-import BackButton from '../components/BackButton';
 import { useNavigation } from '@react-navigation/native';
 import Taskbar from '../components/Taskbar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from 'expo-secure-store';
 import VulnerableDevices from '../components/VulnerableDevices';
-
-function TopBar({ title = 'Scans', onBack, onNotifications, onSettings }) {
-  return (
-    <View style={styles.topBar}>
-      <BackButton label="< Back" fallbackRoute="Home" onPress={onBack} />
-      <Text style={styles.topTitle}>{title}</Text>
-      <View style={[styles.side, styles.rightIcons]}>
-        <TouchableOpacity onPress={onNotifications} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <MaterialCommunityIcons name="bell-outline" size={28} color="#fff" />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={onSettings} style={{ marginLeft: 20 }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <MaterialCommunityIcons name="cog-outline" size={28} color="#fff" />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
+import TopBar from '../components/TopBar';
 
 export default function ShowRisks() {
-    const navigation = useNavigation();
-    const [data, setData] = useState([]);
-    const [loading, setLoading] = useState(false);
+  const navigation = useNavigation();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-    // Function that gets the latest CVE result
-    const getCVES = async () => {
-        const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-        const SCAN_GET_CVES = '/access/devices/vulnerable';
-        const token = await SecureStore.getItemAsync('authToken');
+  const loadVulnerabilities = async () => {
+    try {
+      setLoading(true);
+      setError(null);
 
-        const res = await fetch(`${BASE_URL}${SCAN_GET_CVES}`, {
-            method: 'GET',
-            headers: { 'Cookie': `auth=${token}` },
-            });
-        console.log("In getScan function");
-        return res.json();
-    };
+      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+      const token = await SecureStore.getItemAsync('authToken');
 
-    // Refresh function to update results to latest scan
-    const refresh = async () => {
-        try {
-            setLoading(true);
-            const json = await getCVES();
-            console.log(json);
-            setData(json);
-            console.log("Here is the data", data);
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
+      if (!baseUrl || !token) {
+        throw new Error('Missing authentication or server configuration');
+      }
 
-    return (
-        <Screen style={styles.container}>
-            <TopBar
-                title="Risks"
-                onBack={() => navigation.goBack()}
-                onNotifications={() => console.log('Notifications tapped')}
-                onSettings={() => console.log('Settings tapped')}
-            />
-            <View style={styles.base}>
-                <View style={styles.form}>
-                    <View style={styles.headerRow}>
-                        <Text style={styles.heading}>View Vulnerable Devices</Text>
-                        <TouchableOpacity 
-                            title={loading ? 'Loading...' : "Load Scan"} 
-                            onPress={refresh} disabled={loading} 
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }
-                        }>
-                            <MaterialCommunityIcons name="refresh" size={22} />
-                        </TouchableOpacity>
-                    </View>
-                        <VulnerableDevices {...data} />
-                </View>
-                <View style={styles.form}>
-                    <View style={styles.headerRow}>
-                        <Text style={styles.heading}>View CVEs for specific devices</Text>
-                        <TouchableOpacity 
-                            title={loading ? 'Loading...' : "Load Scan"} 
-                            onPress={refresh} disabled={loading} 
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }
-                        }>
-                            <MaterialCommunityIcons name="refresh" size={22} />
-                        </TouchableOpacity>
-                    </View>
-                </View>
-                <View style={styles.form}>
-                    <View style={styles.headerRow}>
-                        <Text style={styles.heading}>Filter CVEs by severity</Text>
-                        <TouchableOpacity 
-                            title={loading ? 'Loading...' : "Load Scan"} 
-                            onPress={refresh} disabled={loading} 
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }
-                        }>
-                            <MaterialCommunityIcons name="refresh" size={22} />
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </View>
-            <Taskbar />
-        </Screen>
+      const response = await fetch(`${baseUrl}/access/devices/vulnerable`, {
+        method: 'GET',
+        headers: { Cookie: `auth=${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to load vulnerabilities: ${response.status}`);
+      }
+
+      const result = await response.json();
+      setData(result);
+    } catch (err) {
+      setError(err.message);
+      console.error('Failed to load vulnerabilities:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadVulnerabilities();
+  }, []);
+
+  return (
+    <Screen style={styles.container}>
+      <TopBar
+        title="Security Risks"
+        onBack={() => navigation.goBack()}
+        onNotifications={() => console.log('Notifications tapped')}
+        onSettings={() => console.log('Settings tapped')}
+      />
+
+      <View style={styles.content}>
+        <View style={styles.card}>
+          <View style={styles.header}>
+            <Text style={styles.title}>Vulnerability Overview</Text>
+            <TouchableOpacity
+              onPress={loadVulnerabilities}
+              disabled={loading}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <MaterialCommunityIcons
+                name={loading ? 'loading' : 'refresh'}
+                size={22}
+                color="#333"
+              />
+            </TouchableOpacity>
+          </View>
+
+          {loading && (
+            <ActivityIndicator size="large" color="#48585fff" style={styles.spinner} />
+          )}
+
+          {error && (
+            <Text style={styles.error}>Error: {error}</Text>
+          )}
+
+          {data && !loading && (
+            <VulnerableDevices {...data} />
+          )}
+
+          {!data && !loading && !error && (
+            <Text style={styles.placeholder}>No vulnerability data available</Text>
+          )}
+        </View>
+      </View>
+
+      <Taskbar />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-    base: { 
-        alignItems: 'center', 
-        flex: 1,
-    },
-    container: { 
-        backgroundColor: '#48585fff', 
-        flex: 1,
-        paddingHorizontal: 16, 
-        paddingTop: 12 
-    },
-    display: {
-        paddingbottom: 40,
-    },
-    form: {
-        alignItems: 'center',
-        backgroundColor: '#85b4e9ff',
-        borderRadius: 10,
-        gap: 10,
-        justifyContent: 'center',
-        marginBottom: 20,
-        padding: 20,
-        shadowColor: 'black',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.75,
-        shadowRadius: 5,
-        width: 370,
-    },
-    heading: { 
-        fontSize: 20, 
-        fontWeight: 'bold', 
-        marginBottom: 10 
-    },
-    headerRow: {
-        alignItems: 'center',
-        alignSelf: 'stretch',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-    },
-    list: {
-        flex: 1,
-    },
-    rightIcons: { 
-        justifyContent: 'flex-end' 
-    },
-    side: { 
-        alignItems: 'center', 
-        flexDirection: 'row', 
-        width: 100 
-    },
-    spinner: {
-        marginTop: 20, 
-        alignSelf: 'center',
-    },
-    topBar: { 
-        alignItems: 'center', 
-        flexDirection: 'row', 
-        marginBottom: 16, 
-        minHeight: 48 
-    },
-    topTitle: { 
-        color: '#fff', 
-        flex: 1, 
-        fontSize: 26, 
-        fontWeight: 'bold', 
-        textAlign: 'center' 
-    },
+  container: {
+    backgroundColor: '#48585fff',
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  content: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  card: {
+    backgroundColor: '#85b4e9ff',
+    borderRadius: 10,
+    padding: 20,
+    marginBottom: 20,
+    shadowColor: 'black',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.75,
+    shadowRadius: 5,
+    width: '100%',
+    maxWidth: 370,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  spinner: {
+    marginVertical: 20,
+  },
+  error: {
+    color: '#d32f2f',
+    fontSize: 16,
+    textAlign: 'center',
+    marginVertical: 20,
+  },
+  placeholder: {
+    color: '#666',
+    fontSize: 16,
+    textAlign: 'center',
+    fontStyle: 'italic',
+    marginVertical: 20,
+  },
 });
