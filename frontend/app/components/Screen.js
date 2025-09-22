@@ -1,23 +1,29 @@
-import React from 'react';
-import Constants from 'expo-constants';
-import { SafeAreaView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 function Screen({ children, style }) {
+    const insets = useSafeAreaInsets();
+
     return (
-        <SafeAreaView style={[styles.screen, style]}>
-            <View style={[styles.view, style]}>{children}</View>
-        </SafeAreaView>
+        <View style={[
+            styles.view,
+            style,
+            {
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom,
+                paddingLeft: insets.left,
+                paddingRight: insets.right,
+                padding: 16,
+            }
+        ]}>
+            {children}
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: {
-        paddingTop: Constants.statusBarHeight,
-        flex: 1
-        
-    },
     view: {
-        flex: 1
+        flex: 1,
     }
 })
 

@@ -1,62 +1,47 @@
-import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-const BAR_HEIGHT = 64;
-const ACTIVE = '#4F9CFF';
-const INACTIVE = '#E6EEF2';
-
-const TABS = [
-  { key: 'Dashboard', label: 'Dashboard', icon: 'home' },
-  { key: 'Assets',    label: 'Assets',    icon: 'cube-scan' },
-  { key: 'Risks',     label: 'Risks',     icon: 'alert-outline' },
-  { key: 'Scans',     label: 'Scans',     icon: 'radar' },
-  { key: 'Map',       label: 'Map',       icon: 'map' },  
+const tabs = [
+  { name: 'Dashboard', label: 'Dashboard', icon: 'home' },
+  { name: 'Assets', label: 'Assets', icon: 'cube-scan' },
+  { name: 'Risks', label: 'Risks', icon: 'alert-outline' },
+  { name: 'Scans', label: 'Scans', icon: 'radar' },
+  { name: 'Map', label: 'Map', icon: 'map' },
 ];
-
-
-const ROUTE_BY_KEY = {
-  Dashboard: 'Dashboard',
-  Assets: 'Assets',
-  Risks: 'Risks',
-  Scans: 'Scans',
-  Map: 'Map', 
-};
 
 export default function TaskBar({ active }) {
   const navigation = useNavigation();
   const route = useRoute();
 
- 
-  const currentRouteName = route?.name;
-  const currentKey = active || currentRouteName;
+  const currentTab = active || route?.name;
 
-  const go = (tabKey) => {
-    const target = ROUTE_BY_KEY[tabKey] || tabKey;
-    if (!target || target === currentRouteName) return; 
-    navigation.navigate(target);
+  const navigateToTab = (tabName) => {
+    if (tabName !== currentTab) {
+      navigation.navigate(tabName);
+    }
   };
 
   return (
     <View style={styles.container}>
-      {TABS.map(t => {
-        const isActive = currentKey === t.key; 
+      {tabs.map(tab => {
+        const isActive = currentTab === tab.name;
+        const color = isActive ? '#4F9CFF' : '#E6EEF2';
+
         return (
           <TouchableOpacity
-            key={t.key}
+            key={tab.name}
             style={styles.button}
-            onPress={() => go(t.key)}
-            activeOpacity={0.85}
+            onPress={() => navigateToTab(tab.name)}
           >
             <Icon
-              name={t.icon}
+              name={tab.icon}
               size={24}
-              color={isActive ? ACTIVE : INACTIVE}
-              style={isActive ? styles.glow : styles.icon}
+              color={color}
+              style={isActive ? styles.activeIcon : styles.icon}
             />
-            <Text style={[styles.buttonText, { color: isActive ? ACTIVE : INACTIVE }]}>
-              {t.label}
+            <Text style={[styles.buttonText, { color }]}>
+              {tab.label}
             </Text>
           </TouchableOpacity>
         );
@@ -66,25 +51,39 @@ export default function TaskBar({ active }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    left: 0, right: 0, bottom: 0,
-    height: BAR_HEIGHT,
-    flexDirection: 'row',
-    backgroundColor: '#222',
-    borderTopWidth: 1,
-    borderTopColor: '#444',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingBottom: Platform.OS === 'ios' ? 8 : 4,
-  },
-  button: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  icon: { marginBottom: 2 },
-  buttonText: { fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
-  glow: {
+  activeIcon: {
     marginBottom: 2,
     textShadowColor: 'rgba(79,156,255,0.8)',
-    textShadowRadius: 8,
     textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+  },
+  button: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 2,
+    justifyContent: 'center',
+  },
+  buttonText: {
+    letterSpacing: 0.3,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  container: {
+    alignItems: 'center',
+    backgroundColor: '#222',
+    bottom: 0,
+    borderTopColor: '#444',
+    borderTopWidth: 1,
+    flexDirection: 'row',
+    height: 80,
+    justifyContent: 'space-around',
+    left: 0,
+    padding: 5,
+    paddingBottom: Platform.OS === 'ios' ? 8 : 4,
+    position: 'absolute',
+    right: 0,
+  },
+  icon: {
+    marginBottom: 2,
   },
 });

@@ -1,12 +1,15 @@
 package main
 
 import (
-	"api/db"
-	authenticate "api/middleware"
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"log"
 	"net/url"
 	"os"
+
+	"api/db"
+	authenticate "api/middleware"
 
 	"github.com/amacneil/dbmate/v2/pkg/dbmate"
 	_ "github.com/amacneil/dbmate/v2/pkg/driver/postgres"
@@ -20,6 +23,16 @@ type Server struct {
 	queries *db.Queries
 }
 
+// generateSecurePassword generates a cryptographically secure random password
+func generateSecurePassword(length int) (string, error) {
+	bytes := make([]byte, length)
+	_, err := rand.Read(bytes)
+	if err != nil {
+		return "", err
+	}
+	return base64.URLEncoding.EncodeToString(bytes)[:length], nil
+}
+
 // @title Setup API
 // @version 0.1
 // @description Only used to setup the app, so far just the database
@@ -27,7 +40,7 @@ type Server struct {
 func main() {
 	app := fiber.New()
 
-	//Postgresql connection pool setup
+	// Postgresql connection pool setup
 	pgctx := context.Background()
 	conn, err := pgxpool.New(pgctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
@@ -35,19 +48,19 @@ func main() {
 	}
 	defer conn.Close()
 
-	//Store the connection pool in a globally acessable object, its thread safe.
+	// Store the connection pool in a globally acessable object, its thread safe.
 	server := &Server{db.New(conn)}
 
 	app.Post("/setup/createdb", server.CreateDB)
 	app.Get("/setup/doesexist", server.DoesExist)
 	app.Use(authenticate.RequireLogin)
 	app.Post("/setup/ceateuser", server.CreateNewUser)
-	//Dev only, apply database patches if its not the first time running
-	setup, err := server.queries.IsSetup(context.Background())
+	app.Post("/setup/createapiuser", server.createAPIUser)
+	// Auto-apply database migrations if tables don't exist yet
+	_, err = server.queries.IsSetup(context.Background())
 	if err != nil {
 		log.Printf("Setup query returned: " + err.Error())
-	}
-	if setup {
+		// If we can't check setup status (likely because tables don't exist), run migrations
 		u, _ := url.Parse(os.Getenv("DATABASE_URL"))
 		newdb := dbmate.New(u)
 		newdb.MigrationsDir = []string{"/api/db/migrations"}
@@ -62,7 +75,7 @@ func main() {
 
 // CreateDB godoc
 // @Summary Creates the main database
-// @Description Creates the main database and applies and changes made to the schema if the db allready exists
+// @Description Creates the main database and applies any changes made to the schema if the db already exists
 // @Tags setup
 // @Accept application/x-www-form-urlencoded
 // @Produce plain
@@ -80,8 +93,8 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 		return c.SendString(err.Error())
 	}
 
-	//Setup default admin user
-	password := c.FormValue("password") //TODO validate its good.
+	// Setup default admin user
+	password := c.FormValue("password") // TODO validate its good.
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -100,6 +113,14 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 
 	return c.SendString("Success")
 }
+
+// DoesExist godoc
+// @Summary Checks if database is already setup
+// @Description Returns whether the database has been initialized and is ready to use
+// @Tags setup
+// @Produce plain
+// @Success 200 {string} string "True or False"
+// @Router /setup/doesexist [get]
 func (s *Server) DoesExist(c fiber.Ctx) error {
 	exists, err := s.queries.IsSetup(c)
 	if err != nil {
@@ -121,7 +142,7 @@ func (s *Server) DoesExist(c fiber.Ctx) error {
 // @Param password formData string true "Password: For the new user"
 // @Success 200 {string} string "Success"
 // @Failure 500 {string} string "Some error"
-// @Router /setup/CreateNewUser [post]
+// @Router /setup/ceateuser [post]
 func (s *Server) CreateNewUser(c fiber.Ctx) error {
 	log.Panicln("hi")
 	userName := c.FormValue("Username")
@@ -139,4 +160,66 @@ func (s *Server) CreateNewUser(c fiber.Ctx) error {
 		return c.SendString("Error creating user, db rejected")
 	}
 	return c.SendString("Success")
+}
+
+// createAPIUser godoc
+// @Summary Creates a new API user
+// @Description Creates a new API user with auto-generated secure password for programmatic access
+// @Tags setup
+// @Accept application/x-www-form-urlencoded
+// @Produce json
+// @Param nickname formData string true "Nickname for the API user"
+// @Success 200 {object} map[string]interface{} "API user creation response with generated password"
+// @Failure 400 {object} map[string]interface{} "Bad request error"
+// @Failure 500 {object} map[string]interface{} "Internal server error"
+// @Router /setup/createapiuser [post]
+func (s *Server) createAPIUser(c fiber.Ctx) error {
+	nickname := c.FormValue("nickname")
+
+	if nickname == "" {
+		c.Status(fiber.StatusBadRequest)
+		return c.JSON(map[string]interface{}{
+			"Success": false,
+			"Error":   "Failed to create API user - need a nickname",
+		})
+	}
+
+	// Generate a secure random password
+	password, err := generateSecurePassword(32)
+	if err != nil {
+		c.Status(fiber.StatusInternalServerError)
+		return c.JSON(map[string]interface{}{
+			"Success": false,
+			"Error":   "Failed to generate secure password",
+		})
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		c.Status(fiber.StatusInternalServerError)
+		return c.JSON(map[string]interface{}{
+			"Success": false,
+			"Error":   "Failed to hash password",
+		})
+	}
+
+	apiUser, err := s.queries.CreateAPIUser(c.RequestCtx(), db.CreateAPIUserParams{
+		Nickname: nickname,
+		Password: string(hashedPassword),
+	})
+	if err != nil {
+		c.Status(fiber.StatusBadRequest)
+		return c.JSON(map[string]interface{}{
+			"Success": false,
+			"Error":   "Failed to create API user - nickname may already exist",
+		})
+	}
+
+	return c.JSON(map[string]interface{}{
+		"success":  true,
+		"message":  "API user created successfully",
+		"id":       apiUser.ID,
+		"nickname": apiUser.Nickname,
+		"password": password,
+	})
 }

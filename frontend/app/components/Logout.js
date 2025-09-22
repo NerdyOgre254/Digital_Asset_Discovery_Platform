@@ -2,12 +2,15 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 
-function Logout({title, onPress, style}) {
+function Logout({title, style}) {
     const navigation = useNavigation();
     const logout = async () => {
-        // Don't believe this step is fully functional as the login process was not working 100%
+        // Deletes authtoken and resets navigation to prevent the back button from taking a logged out user back into the app
         await SecureStore.deleteItemAsync('authToken');
-        navigation.navigate('Login');
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+        });
     };
 
     return (
@@ -18,16 +21,16 @@ function Logout({title, onPress, style}) {
 }
 const styles = StyleSheet.create({
     button: {
-        backgroundColor: '#eb4d4b',
-        borderWidth: 1,
-        borderRadius: 5,
-        borderColor: '#eb4d4b',
-        justifyContent: 'center',
         alignItems: 'center',
-        padding: 15,
+        backgroundColor: '#eb4d4b',
+        borderColor: '#eb4d4b',
+        borderRadius: 5,
+        borderWidth: 1,
+        display: 'block',
+        justifyContent: 'center',
         marginVertical: 10, 
+        padding: 15,
         width: 180,
-        display: 'block'
     },
     text: {
         color: 'white',

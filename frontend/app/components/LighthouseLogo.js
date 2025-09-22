@@ -1,4 +1,3 @@
-import React from 'react';
 import {View, Image, StyleSheet, Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -23,7 +22,6 @@ export default function LighthouseLogo({
             name="lighthouse-on"
             size={iconPx}
             color={iconColor}
-            style={styles.icon}
             />
             </View>       
     );
@@ -34,22 +32,13 @@ export default function LighthouseLogo({
 }
 
 const styles = StyleSheet.create({
+    row: {
+        alignItems: 'center',
+        flexDirection: 'row',
+    },
     wrap: {
         alignSelf: 'center',
-        marginTop: 30,
         marginBottom: 30,
+        marginTop: 30,
     },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    logo: {
-        aspectRatio: 1,
-        borderRadius: 12,
-    },
-    icon: {
-        //
-    },
-
-
 });

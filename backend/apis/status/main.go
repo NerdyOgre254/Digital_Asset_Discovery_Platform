@@ -13,7 +13,7 @@ import (
 // @title Status API
 // @version 0.1
 // @Tags status
-// @description Used to deternime weather parts of the app are running
+// @description Used to determine whether parts of the app are running
 // @host localhost
 func main() {
 	http.HandleFunc("/status", statusHandler)

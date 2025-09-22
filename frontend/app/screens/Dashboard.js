@@ -1,144 +1,183 @@
-import React from 'react';
-import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
-import Screen from '../components/Screen';
-import BackButton from '../components/BackButton';
+import { useState } from 'react';
+import {
+  View,
+  TouchableOpacity,
+  Alert,
+  Text,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
+import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Logo from '../components/Logo';
+import InputField from '../components/InputField';
 import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
-
-function TopBar({ title = 'Dashboard', onBack, onNotifications, onSettings }) {
-  return (
-    <View style={styles.topBar}>
-     
-      <View style={styles.side}>
-        <BackButton label="< Back" fallbackRoute="Home" onPress={onBack} />
-      </View>
-
-      
-      <Text style={styles.topTitle}>{title}</Text>
-
-      
-      <View style={[styles.side, styles.rightIcons]}>
-        <TouchableOpacity onPress={onNotifications} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <MaterialCommunityIcons name="bell-outline" size={28} color="#fff" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={onSettings}
-          style={{ marginLeft: 20 }}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <MaterialCommunityIcons name="cog-outline" size={28} color="#fff" />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-}
+import TopBar from '../components/TopBar';
 
 export default function DashboardPage() {
   const navigation = useNavigation();
+  const [nickname, setNickname] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const createApiUser = async () => {
+    if (!nickname.trim()) {
+      Alert.alert('Error', 'Please enter a nickname');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+      const token = await SecureStore.getItemAsync('authToken');
+
+      if (!baseUrl || !token) {
+        Alert.alert('Error', 'Missing authentication or server configuration');
+        setLoading(false);
+        return;
+      }
+
+      const response = await fetch(`${baseUrl}/setup/createapiuser?nickname=${encodeURIComponent(nickname)}`, {
+        method: 'POST',
+        headers: { Cookie: `auth=${token}` },
+      });
+
+      const data = await response.json();
+
+      if (!data.success) {
+        Alert.alert('Error', data.error || 'Failed to create API user');
+        setLoading(false);
+        return;
+      }
+
+      await SecureStore.setItemAsync('apiPassword', data.password);
+
+      Alert.alert(
+        'API User Created',
+        `Your password is: ${data.password}\n\nSave this password - you'll need it to configure the scanner.`
+      );
+
+      setNickname('');
+    } catch (error) {
+      Alert.alert('Error', 'Something went wrong. Please try again.');
+    }
+
+    setLoading(false);
+  };
 
   return (
     <Screen style={styles.container}>
       <TopBar
         title="Dashboard"
         onBack={() => navigation.goBack()}
-        onNotifications={() => {
-          
-          console.log('Notifications tapped');
-        }}
-        onSettings={() => {
-          
-          console.log('Settings tapped');
-        }}
+        onNotifications={() => {}}
+        onSettings={() => {}}
       />
 
-      <View style={styles.base}>
-        <View style={styles.form}>
-          <LighthouseLogo iconColor="red"/>
-          <Text style={styles.heading}>ScanHouse</Text>
-          <Text style={styles.text}>What would you like to do?</Text>
-        </View>
-        <View style={styles.form}>
-        </View>
-        <View style={styles.form}>
-        </View>
-        <View style={styles.form}>
-        <Logout title="Logout"/>
-        </View>
-      </View>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.content}>
+          <View style={styles.card}>
+            <LighthouseLogo iconColor="red" />
+            <Text style={styles.title}>ScanHouse</Text>
+            <Text style={styles.subtitle}>Network Security Dashboard</Text>
+          </View>
 
+          <View style={styles.card}>
+            <Text style={styles.subtitle}>Getting Started:</Text>
+            <Text style={styles.step}>1. Create an API user below</Text>
+            <Text style={styles.step}>2. Save the generated password</Text>
+            <Text style={styles.step}>3. Configure the scanner with this password</Text>
+            <Text style={styles.step}>4. Start scanning and view results in the Scans tab</Text>
+
+            <InputField
+              placeholder="Enter API user nickname"
+              value={nickname}
+              onChangeText={setNickname}
+              editable={!loading}
+            />
+
+            <TouchableOpacity
+              style={[styles.button, loading && styles.buttonDisabled]}
+              onPress={createApiUser}
+              disabled={loading}
+            >
+              <Text style={styles.buttonText}>
+                {loading ? 'Creating...' : 'Create API User'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <Logout title="Logout" />
+        </View>
+      </ScrollView>
       <Taskbar />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
+  button: {
     alignItems: 'center',
+    backgroundColor: '#48585fff',
+    borderRadius: 8,
+    justifyContent: 'center',
+    marginTop: 10,
+    minWidth: 150,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
   },
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 0,
-    backgroundColor: '#48585fff', 
+  buttonDisabled: {
+    backgroundColor: '#999',
   },
-  form: {
+  buttonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  card: {
     alignItems: 'center',
     backgroundColor: '#85b4e9ff',
     borderRadius: 10,
-    justifyContent: 'center',
     padding: 20,
     marginBottom: 20,
+    maxWidth: 370,
     shadowColor: 'black',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.75,
     shadowRadius: 5,
-    width: 370,
+    width: '100%',
   },
-  heading: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 20,
+  container: {
+    backgroundColor: '#48585fff',
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
-  text: {
+  content: {
+    alignItems: 'center',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 20,
+  },
+  step: {
+    alignSelf: 'stretch',
+    color: '#333',
+    fontSize: 15,
+    marginBottom: 8,
+  },
+  subtitle: {
+    color: '#333',
     fontSize: 18,
-    marginBottom: 15,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    minHeight: 48,
-  },
-  side: {
-    width: 100, 
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  rightIcons: {
-    justifyContent: 'flex-end',
-  },
-  topTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 26,
     fontWeight: 'bold',
-    color: '#fff',
+    marginBottom: 16,
+    textAlign: 'center',
   },
-
-  
-  placeholder: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: '#7a8a92',
-    borderStyle: 'dashed',
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
+  title: {
+    color: '#333',
+    fontSize: 24,
+    fontWeight: 'bold',
     marginBottom: 8,
   },
 });

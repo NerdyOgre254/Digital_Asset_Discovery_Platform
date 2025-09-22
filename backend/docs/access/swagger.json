@@ -1,0 +1,294 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Service for accessing device and vulnerability data from the database",
+        "title": "Access API",
+        "contact": {},
+        "version": "0.1"
+    },
+    "host": "localhost",
+    "paths": {
+        "/access/cves": {
+            "get": {
+                "description": "Retrieves CVE vulnerabilities with optional severity filtering and pagination",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cves"
+                ],
+                "summary": "Get CVEs with filtering",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by severity (LOW, MEDIUM, HIGH, CRITICAL)",
+                        "name": "severity",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 50,
+                        "description": "Limit number of results (default: 50)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 0,
+                        "description": "Offset for pagination (default: 0)",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of CVEs",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query parameters",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/access/cves/stats": {
+            "get": {
+                "description": "Retrieves comprehensive statistics about CVEs and device vulnerabilities for dashboard display",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "statistics"
+                ],
+                "summary": "Get CVE and vulnerability statistics",
+                "responses": {
+                    "200": {
+                        "description": "CVE and device vulnerability statistics",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/access/cves/{cve_id}": {
+            "get": {
+                "description": "Retrieves detailed information about a specific CVE by its ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cves"
+                ],
+                "summary": "Get specific CVE",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "CVE ID (e.g., CVE-2023-1234)",
+                        "name": "cve_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CVE details",
+                        "schema": {
+                            "type": "object"
+                        }
+                    },
+                    "400": {
+                        "description": "CVE ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "CVE not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/access/cves/{cve_id}/devices": {
+            "get": {
+                "description": "Retrieves all devices that are affected by a specific CVE vulnerability",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "cves"
+                ],
+                "summary": "Get devices affected by CVE",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "CVE ID (e.g., CVE-2023-1234)",
+                        "name": "cve_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of devices affected by the CVE",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "CVE ID is required",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/access/devices/vulnerable": {
+            "get": {
+                "description": "Retrieves all devices that have associated CVE vulnerabilities with statistics",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "devices"
+                ],
+                "summary": "Get vulnerable devices",
+                "responses": {
+                    "200": {
+                        "description": "List of vulnerable devices with vulnerability counts",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/access/devices/{id}/cves": {
+            "get": {
+                "description": "Retrieves all CVE vulnerabilities associated with a specific device",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "devices"
+                ],
+                "summary": "Get CVEs for specific device",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Device ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of CVEs for the device",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid device ID",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/access/getdevices": {
+            "get": {
+                "description": "Retrieves a list of all discovered network devices with their information and CVE counts",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "devices"
+                ],
+                "summary": "Get all devices",
+                "responses": {
+                    "200": {
+                        "description": "List of all devices with CVE counts",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

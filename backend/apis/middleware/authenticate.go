@@ -1,3 +1,4 @@
+// Package authenticate Provides require login middleware
 package authenticate
 
 import (
@@ -12,7 +13,6 @@ func RequireLogin(c fiber.Ctx) error {
 	token, err := jwt.Parse(c.Cookies("auth"), func(token *jwt.Token) (any, error) {
 		return []byte(os.Getenv("JWT_SECRET")), nil
 	})
-
 	if err != nil {
 		return c.SendString(err.Error())
 	}

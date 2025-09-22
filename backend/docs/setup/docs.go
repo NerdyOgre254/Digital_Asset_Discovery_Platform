@@ -15,7 +15,7 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/setup/CreateNewUser": {
+        "/setup/ceateuser": {
             "post": {
                 "description": "Creates a new user with no permissions",
                 "consumes": [
@@ -57,9 +57,56 @@ const docTemplate = `{
                 }
             }
         },
+        "/setup/createapiuser": {
+            "post": {
+                "description": "Creates a new API user with auto-generated secure password for programmatic access",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "setup"
+                ],
+                "summary": "Creates a new API user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Nickname for the API user",
+                        "name": "nickname",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "API user creation response with generated password",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/setup/createdb": {
             "post": {
-                "description": "Creates the main database and applies and changes made to the schema if the db allready exists",
+                "description": "Creates the main database and applies any changes made to the schema if the db already exists",
                 "consumes": [
                     "application/x-www-form-urlencoded"
                 ],
@@ -95,6 +142,26 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Some error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/setup/doesexist": {
+            "get": {
+                "description": "Returns whether the database has been initialized and is ready to use",
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "setup"
+                ],
+                "summary": "Checks if database is already setup",
+                "responses": {
+                    "200": {
+                        "description": "True or False",
                         "schema": {
                             "type": "string"
                         }

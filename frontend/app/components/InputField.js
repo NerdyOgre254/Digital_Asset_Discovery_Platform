@@ -1,33 +1,34 @@
-import React from 'react';
-import { Text, View, StyleSheet, TextInput } from 'react-native';
+import { View, StyleSheet, TextInput } from 'react-native';
 
-function InputField({children}) {
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>{children}</Text>
-            <TextInput placeholder={children} style={styles.input}></TextInput>
-        </View>
-    );
+function InputField({ value, onChangeText, placeholder }) {
+  return (
+    <View style={styles.container}>
+      <TextInput
+        style={styles.input}
+        placeholder={placeholder}
+        value={value}                      
+        onChangeText={onChangeText}     
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 10,
-    },
-    input: {
-        borderColor: '#3b3636',
-        borderWidth: 1,
-        borderRadius: 5,
-        backgroundColor: 'white',
-        padding: 10,
-        width: 300,
-
-    },
-    title: {
-        marginBottom: 10,
-    }
-})
+  container: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+  },
+  input: {
+    backgroundColor: 'white',
+    borderColor: '#3b3636',
+    borderRadius: 5,
+    borderWidth: 1,
+    padding: 10,
+    width: 300,
+  },
+});
 
 export default InputField;
