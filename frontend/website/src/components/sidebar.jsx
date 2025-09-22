@@ -1,6 +1,5 @@
-import { useState } from "react";
 import React from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "./Sidebar.css";
 
 //TODO: get icons from material UI and put them in front of the links
