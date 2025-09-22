@@ -6,10 +6,10 @@ import {
   ActivityIndicator,
   FlatList,
 } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 
-const BASE = process.env.EXPO_PUBLIC_SCANNER_API;
 const SCAN_RESULT_PATH = (id) => `/scan/result/${id}`;
 
 export default function ScanDetailsPage({ route }) {
@@ -22,7 +22,14 @@ export default function ScanDetailsPage({ route }) {
     const load = async () => {
       try {
         setError(null);
-        const res = await fetch(`${BASE}${SCAN_RESULT_PATH(id)}`);
+        const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
+        const token = await SecureStore.getItemAsync('authToken');
+
+        if (!baseUrl || !token) throw new Error('Server URL or authentication not configured');
+
+        const res = await fetch(`${baseUrl}${SCAN_RESULT_PATH(id)}`, {
+          headers: { Cookie: `auth=${token}` },
+        });
         const text = await res.text().catch(() => '');
         if (!res.ok) throw new Error(`${res.status} ${text}`);
         setScan(JSON.parse(text));
