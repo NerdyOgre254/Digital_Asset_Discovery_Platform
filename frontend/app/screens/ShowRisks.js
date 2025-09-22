@@ -9,13 +9,11 @@ import {
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
-import CVEDetail from './CVEDetail';
 
 const SEVERITY_COLORS = {
   LOW: '#4caf50',
@@ -63,7 +61,7 @@ function CVERow({ item, onPress }) {
   );
 }
 
-function RisksScreen() {
+export default function ShowRisks() {
   const navigation = useNavigation();
   const [data, setData] = useState(null);
   const [cves, setCves] = useState([]);
@@ -184,7 +182,7 @@ function RisksScreen() {
         onSettings={() => {}}
       />
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
           <View style={styles.header}>
             <Text style={styles.title}>Vulnerability Overview</Text>
@@ -268,9 +266,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
   },
+  scrollView: {
+    flex: 1,
+  },
   content: {
     alignItems: 'center',
-    flex: 1,
   },
   error: {
     color: '#d32f2f',
@@ -344,15 +344,3 @@ const styles = StyleSheet.create({
   },
 });
 
-const RisksStack = createNativeStackNavigator({
-  initialRouteName: "RisksList",
-  screenOptions: { headerShown: false },
-  screens: {
-    RisksList: RisksScreen,
-    CVEDetail: CVEDetail,
-  },
-});
-
-export default function ShowRisks() {
-  return <RisksStack.Navigator />;
-}

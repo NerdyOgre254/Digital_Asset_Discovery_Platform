@@ -13,6 +13,9 @@ import Assets from './screens/Assets';
 import ShowRisks from './screens/ShowRisks';
 import Map from './screens/Map';
 import Scans from "./screens/Scans";
+import CVEDetail from './screens/CVEDetail';
+import ScanResults from './screens/ScanResults';
+import DeviceDetails from './screens/DeviceDetails';
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: "Home",
@@ -25,8 +28,11 @@ const RootStack = createNativeStackNavigator({
     HomePage: Home,
     Dashboard: Dashboard,
     Scans: Scans,
+    ScanResults: ScanResults,
     Assets: Assets,
+    DeviceDetails: DeviceDetails,
     Risks: ShowRisks,
+    CVEDetail: CVEDetail,
     Map: Map,
   },
 });
