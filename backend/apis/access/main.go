@@ -50,15 +50,14 @@ func main() {
 
 // getDevices godoc
 // @Summary Get all devices
-// @Description Retrieves a list of all discovered network devices with their information
+// @Description Retrieves a list of all discovered network devices with their information and CVE counts
 // @Tags devices
 // @Produce json
-// @Success 200 {array} object "List of all devices"
+// @Success 200 {array} object "List of all devices with CVE counts"
 // @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /access/getdevices [get]
 func (s *Server) getDevices(c fiber.Ctx) error {
-	var devices []db.Device
-	devices, err := s.queries.GetDevices(c)
+	devices, err := s.queries.GetDevicesWithCVECounts(c)
 	if err != nil {
 		return err
 	}

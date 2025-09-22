@@ -269,7 +269,7 @@ const docTemplate = `{
         },
         "/access/getdevices": {
             "get": {
-                "description": "Retrieves a list of all discovered network devices with their information",
+                "description": "Retrieves a list of all discovered network devices with their information and CVE counts",
                 "produces": [
                     "application/json"
                 ],
@@ -279,7 +279,7 @@ const docTemplate = `{
                 "summary": "Get all devices",
                 "responses": {
                     "200": {
-                        "description": "List of all devices",
+                        "description": "List of all devices with CVE counts",
                         "schema": {
                             "type": "array",
                             "items": {
