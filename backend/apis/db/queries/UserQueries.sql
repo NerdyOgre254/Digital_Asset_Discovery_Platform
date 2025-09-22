@@ -136,8 +136,13 @@ WHERE base_severity = $1
 ORDER BY base_score DESC, published_date DESC
 LIMIT $2 OFFSET $3;
 
+-- name: GetAllCVEs :many
+SELECT * FROM cves
+ORDER BY base_score DESC, published_date DESC
+LIMIT $1 OFFSET $2;
+
 -- name: GetHighSeverityCVEs :many
-SELECT * FROM cves 
+SELECT * FROM cves
 WHERE base_severity IN ('HIGH', 'CRITICAL')
 ORDER BY base_score DESC, published_date DESC
 LIMIT $1 OFFSET $2;

@@ -141,7 +141,7 @@ func (s *Server) getCVEs(c fiber.Ctx) error {
 			Offset:       int32(offset),
 		})
 	} else {
-		cves, err = s.queries.GetHighSeverityCVEs(c, db.GetHighSeverityCVEsParams{
+		cves, err = s.queries.GetAllCVEs(c, db.GetAllCVEsParams{
 			Limit:  int32(limit),
 			Offset: int32(offset),
 		})

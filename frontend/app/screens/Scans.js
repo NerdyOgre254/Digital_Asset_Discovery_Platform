@@ -33,7 +33,7 @@ const fetchAPI = async (path) => {
   return response.json();
 };
 
-export default function ScansPage() {
+export default function Scans() {
   const navigation = useNavigation();
   const [firstIP, setFirstIP] = useState('');
   const [lastIP, setLastIP] = useState('');
@@ -183,8 +183,8 @@ export default function ScansPage() {
                   <PreviousScan
                     title={`Scan #${item.id}`}
                     subtitle={subtitle}
-                    onPress={() => navigation.navigate('ScanDetails', { id: item.id })}
-                    onExpand={() => navigation.navigate('ScanDetails', { id: item.id })}
+                    onPress={() => navigation.navigate('ScanResults', { id: item.id })}
+                    onExpand={() => navigation.navigate('ScanResults', { id: item.id })}
                     onDownload={async () => {
                       try {
                         await fetchAPI(API_PATHS.result(item.id));
@@ -292,3 +292,4 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 });
+
