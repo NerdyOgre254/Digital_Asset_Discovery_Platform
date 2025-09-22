@@ -10,12 +10,14 @@ import {
 } from 'react-native';
 import Screen from '../components/Screen';
 import { useNavigation } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Taskbar from '../components/Taskbar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import InputField from '../components/InputField';
 import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 import TopBar from '../components/TopBar';
+import ScanDetails from './ScanDetails';
 
 const BASE = process.env.EXPO_PUBLIC_SCANNER_API;
 const API_PATHS = {
@@ -33,7 +35,7 @@ const fetchAPI = async (path) => {
   return response.json();
 };
 
-export default function ScansPage() {
+function ScansPage() {
   const navigation = useNavigation();
   const [firstIP, setFirstIP] = useState('');
   const [lastIP, setLastIP] = useState('');
@@ -292,3 +294,16 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
 });
+
+const ScansStack = createNativeStackNavigator({
+  initialRouteName: "ScansList",
+  screenOptions: { headerShown: false },
+  screens: {
+    ScansList: ScansPage,
+    ScanDetails: ScanDetails,
+  },
+});
+
+export default function Scans() {
+  return <ScansStack.Navigator />;
+}
