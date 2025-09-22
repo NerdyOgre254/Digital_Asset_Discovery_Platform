@@ -81,6 +81,15 @@ RETURNING id;
 -- name: GetDevices :many
 SELECT * FROM devices;
 
+-- name: GetDevicesWithCVECounts :many
+SELECT
+    d.*,
+    COALESCE(COUNT(dc.device_id), 0) as cve_count
+FROM devices d
+LEFT JOIN device_cves dc ON d.id = dc.device_id
+GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned
+ORDER BY cve_count DESC, d.id ASC;
+
 -- =========================== API USERS TABLE QUERIES ===========================
 
 -- name: CreateAPIUser :one

@@ -479,6 +479,56 @@ func (q *Queries) GetDevicesWithCVE(ctx context.Context, cveID string) ([]GetDev
 	return items, nil
 }
 
+const getDevicesWithCVECounts = `-- name: GetDevicesWithCVECounts :many
+SELECT
+    d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned,
+    COALESCE(COUNT(dc.device_id), 0) as cve_count
+FROM devices d
+LEFT JOIN device_cves dc ON d.id = dc.device_id
+GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned
+ORDER BY cve_count DESC, d.id ASC
+`
+
+type GetDevicesWithCVECountsRow struct {
+	ID           int64            `json:"id"`
+	Hostname     pgtype.Text      `json:"hostname"`
+	Ipfour       *netip.Addr      `json:"ipfour"`
+	Ipsix        *netip.Addr      `json:"ipsix"`
+	Mac          pgtype.Text      `json:"mac"`
+	Firstscanned pgtype.Timestamp `json:"firstscanned"`
+	Lastscanned  pgtype.Timestamp `json:"lastscanned"`
+	CveCount     interface{}      `json:"cve_count"`
+}
+
+func (q *Queries) GetDevicesWithCVECounts(ctx context.Context) ([]GetDevicesWithCVECountsRow, error) {
+	rows, err := q.db.Query(ctx, getDevicesWithCVECounts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetDevicesWithCVECountsRow
+	for rows.Next() {
+		var i GetDevicesWithCVECountsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Hostname,
+			&i.Ipfour,
+			&i.Ipsix,
+			&i.Mac,
+			&i.Firstscanned,
+			&i.Lastscanned,
+			&i.CveCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getEvent = `-- name: GetEvent :one
 SELECT id, type, source, device_id, vuln_code, payload, created_at
 FROM events
