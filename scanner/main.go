@@ -140,7 +140,10 @@ type APIHost struct {
 }
 
 type APIScan struct {
-	Hosts []APIHost `json:"hosts"`
+	Hosts      []APIHost              `json:"hosts"`
+	ScanName   string                 `json:"scan_name,omitempty"`
+	Source     string                 `json:"source,omitempty"`
+	Metadata   map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // Potential fix for windows ip mapping issues
@@ -563,8 +566,9 @@ func main() {
 	}
 	fmt.Println("Authentication successful")
 
-	// BEGIN SCAN WITH SIMESTAMP, SOME SCANS CAN BE LONG
-	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, time.Now().Format(time.RFC1123))
+	// BEGIN SCAN WITH TIMESTAMP, SOME SCANS CAN BE LONG
+	scanStartTime := time.Now()
+	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, scanStartTime.Format(time.RFC1123))
 	cmd := exec.Command(
 		"nmap",
 		config.Scantype, // default -A
@@ -604,8 +608,18 @@ func main() {
 		return
 	}
 
-	// EXPECTED FORMAT
+	// EXPECTED FORMAT WITH DATE-BASED SCAN NAME
 	var apiScan APIScan
+	apiScan.ScanName = fmt.Sprintf("Network Scan %s", scanStartTime.Format("2006-01-02 15:04:05"))
+	apiScan.Source = fmt.Sprintf("Scanner %s", config.APINickname)
+	apiScan.Metadata = map[string]interface{}{
+		"scan_start_time": scanStartTime.Format(time.RFC3339),
+		"ip_range":        config.IPRange,
+		"scan_type":       config.Scantype,
+		"timeout":         config.Timeout,
+		"retries":         config.Retries,
+	}
+
 	for _, h := range scan.Hosts {
 		var host APIHost
 		var cpes []string
