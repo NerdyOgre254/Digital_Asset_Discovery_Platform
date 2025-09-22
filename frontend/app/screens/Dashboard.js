@@ -6,6 +6,8 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
@@ -75,7 +77,7 @@ export default function DashboardPage() {
         onNotifications={() => {}}
         onSettings={() => {}}
       />
-
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
           <View style={styles.card}>
@@ -83,7 +85,7 @@ export default function DashboardPage() {
             <Text style={styles.title}>ScanHouse</Text>
             <Text style={styles.subtitle}>Network Security Dashboard</Text>
           </View>
-
+    
           <View style={styles.card}>
             <Text style={styles.subtitle}>Getting Started:</Text>
             <Text style={styles.step}>1. Create an API user below</Text>
@@ -111,6 +113,7 @@ export default function DashboardPage() {
           <Logout title="Logout" />
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
       <Taskbar />
     </Screen>
   );

@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flexDirection: 'row',
     gap: 6,
+    marginBottom: 5,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
@@ -123,6 +124,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#85b4e9ff',
     borderRadius: 10,
+    flex: 1,
     marginLeft: 20,
     marginRight: 20,
     padding: 16,
@@ -159,6 +161,7 @@ const styles = StyleSheet.create({
   },
   list: {
     flexGrow: 1,
+    paddingBottom: 40,
   },
   placeholder: {
     color: '#666',
