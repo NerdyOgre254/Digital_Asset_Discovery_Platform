@@ -1,0 +1,15 @@
+.bannerContainer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.bannerName {
+  font-size: 25pt;
+  color: white;
+  margin: 0 auto;
+}
+
+.bannerSearch {
+  margin-right: 5%;
+}

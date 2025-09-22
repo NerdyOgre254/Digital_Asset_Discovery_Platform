@@ -1,3 +1,7 @@
+html {
+  background-color: rgb(25, 30, 32);
+}
+
 .Login {
   display: flex;
   justify-content: center;
@@ -7,4 +11,15 @@
 }
 .LoginForm {
   text-align: center;
+  border: 5px solid rgb(133, 180, 233);
+  border-radius: 5px;
+  background-color: rgb(133, 180, 233);
+  padding: 25px;
+  margin: 25px;
+}
+
+img {
+  display: block;
+  margin: auto;
+  width: 25%;
 }

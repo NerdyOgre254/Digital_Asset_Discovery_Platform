@@ -1,0 +1,21 @@
+.newNotifications {
+  border-style: solid;
+  border-color: rgb(133 180 233);
+  border-width: 10px;
+  border-radius: 10px;
+  padding: 0px;
+  margin: 10px;
+  background: rgb(133 180 233);
+  color: white;
+}
+
+.newScanResults {
+  border-style: solid;
+  border-color: rgb(133 180 233);
+  border-width: 10px;
+  border-radius: 10px;
+  padding: 0px;
+  margin: 10px;
+  background: rgb(133 180 233);
+  color: white;
+}

@@ -1,0 +1,1 @@
+.Login{display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0 auto}.LoginForm{text-align:center}.container{display:flex;height:100vh;flex-direction:column;justify-content:space-between}.banner{order:0}.sidebar{order:1}.mainColumn{order:2}.notificationColumn{order:3}

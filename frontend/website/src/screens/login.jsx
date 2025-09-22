@@ -41,8 +41,8 @@ const Login = ({ atLogin }) => {
   //return UI
   return (
     <>
+      <img className="Logo" src={logo} alt="Logo" />;
       <div className="LoginForm">
-        <img src={logo} alt="Logo" />;
         <form onSubmit={handleLogin}>
           <label>Username:</label>
           <input
@@ -60,7 +60,7 @@ const Login = ({ atLogin }) => {
             onChange={(e) => setPassword(e.target.value)}
           />
           <br />
-          <input type="submit" onClick={handleLogin} />
+          <input type="submit" value="Log In" onClick={handleLogin} />
         </form>
       </div>
     </>
