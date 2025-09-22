@@ -1,3 +1,4 @@
+host: localhost
 info:
   contact: {}
   description: Used to determine whether parts of the app are running

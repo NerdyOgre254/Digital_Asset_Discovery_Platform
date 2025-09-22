@@ -214,3 +214,53 @@ WHERE device_id = $1 AND cve_id = $2;
 DELETE FROM device_cves WHERE device_id = $1;
 
 -- =========================== END CVE TABLE QUERIES ===========================
+
+-- =========================== SCAN HISTORY TABLE QUERIES ===========================
+
+-- name: CreateScanHistory :one
+INSERT INTO scan_history (scan_name, scanner_source, scan_metadata)
+VALUES ($1, $2, $3)
+RETURNING id, scan_name, scanner_source, total_hosts, new_devices, updated_devices, total_cves, status, scan_metadata, started_at, completed_at;
+
+-- name: GetScanHistory :one
+SELECT * FROM scan_history WHERE id = $1;
+
+-- name: ListScanHistory :many
+SELECT * FROM scan_history
+ORDER BY started_at DESC
+LIMIT $1 OFFSET $2;
+
+-- name: UpdateScanHistoryProgress :exec
+UPDATE scan_history
+SET
+    total_hosts = $2,
+    new_devices = $3,
+    updated_devices = $4,
+    total_cves = $5,
+    status = $6,
+    completed_at = CASE WHEN $6 = 'completed' THEN NOW() ELSE completed_at END
+WHERE id = $1;
+
+-- name: GetRecentScans :many
+SELECT * FROM scan_history
+ORDER BY started_at DESC
+LIMIT $1;
+
+-- name: GetScanStats :one
+SELECT
+    COUNT(*) as total_scans,
+    COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed_scans,
+    COUNT(CASE WHEN status = 'in_progress' THEN 1 END) as in_progress_scans,
+    COUNT(CASE WHEN status = 'failed' THEN 1 END) as failed_scans,
+    SUM(total_hosts) as total_hosts_scanned,
+    SUM(new_devices) as total_new_devices,
+    SUM(total_cves) as total_cves_found
+FROM scan_history;
+
+-- name: GetScansBySource :many
+SELECT * FROM scan_history
+WHERE scanner_source = $1
+ORDER BY started_at DESC
+LIMIT $2 OFFSET $3;
+
+-- =========================== END SCAN HISTORY TABLE QUERIES ===========================

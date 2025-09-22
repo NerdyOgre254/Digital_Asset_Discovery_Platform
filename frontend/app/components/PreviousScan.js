@@ -1,73 +1,80 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
+import { colors, spacing, borderRadius, shadows } from '../theme';
 
 export default function PreviousScan({
   title,
   subtitle,
-  onPress,        
-  onExpand,       
-  onDownload,     
+  status,
   style,
 }) {
+  const getStatusColor = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'completed': return colors.success;
+      case 'in_progress': return colors.warning;
+      case 'failed': return colors.danger;
+      default: return colors.textSecondary;
+    }
+  };
+
   return (
-    <TouchableOpacity
-      style={[styles.container, style]}
-      activeOpacity={0.85}
-      onPress={onPress}
-    >
-      <View style={styles.texts}>
-        <Text style={styles.title}>{title}</Text>
-        {!!subtitle && <Text style={styles.sub}>{subtitle}</Text>}
+    <View style={[styles.container, style]}>
+      <View style={styles.content}>
+        <View style={styles.header}>
+          <Text style={styles.title}>{title}</Text>
+          {status && (
+            <View style={[styles.statusBadge, { backgroundColor: getStatusColor(status) }]}>
+              <Text style={styles.statusText}>{status.toUpperCase()}</Text>
+            </View>
+          )}
+        </View>
+        {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
-
-      <View style={styles.icons}>
-        <TouchableOpacity
-          onPress={onDownload}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <MaterialCommunityIcons name="download" size={22} color="black" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={onExpand}
-          style={{ marginLeft: 16 }}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <MaterialCommunityIcons name="arrow-expand" size={22} color="black" />
-        </TouchableOpacity>
-      </View>
-    </TouchableOpacity>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
-    backgroundColor: '#b6b0b0ff',
-    borderColor: 'black',
-    borderRadius: 6,
-    borderWidth: 1,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
     flexDirection: 'row',
-    marginBottom: 5,
-    marginTop: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    width: '100%',
-  },
-  icons: { 
     alignItems: 'center',
-    flexDirection: 'row', 
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    marginBottom: spacing.sm,
+    ...shadows.default,
+    shadowOpacity: 0.1,
+    elevation: 3,
   },
-  sub: { 
-    color: '#222', 
-    marginTop: 4 
+  content: {
+    flex: 1,
   },
-  texts: { 
-    flex: 1 
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
   },
-  title: { 
-    color: 'black', 
-    fontSize: 18, 
-    fontWeight: 'bold' 
+  title: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textDark,
+    flex: 1,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    lineHeight: 18,
+  },
+  statusBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.lg,
+    marginLeft: spacing.sm,
+  },
+  statusText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: colors.white,
   },
 });

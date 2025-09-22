@@ -56,42 +56,36 @@ func main() {
 	app.Use(authenticate.RequireLogin)
 	app.Post("/setup/ceateuser", server.CreateNewUser)
 	app.Post("/setup/createapiuser", server.createAPIUser)
-	// Auto-apply database migrations if tables don't exist yet
-	_, err = server.queries.IsSetup(context.Background())
+
+	// Always apply pending database migrations on startup
+	log.Println("Checking for pending database migrations...")
+	u, _ := url.Parse(os.Getenv("DATABASE_URL"))
+	newdb := dbmate.New(u)
+	newdb.MigrationsDir = []string{"/api/db/migrations"}
+	err = newdb.CreateAndMigrate()
 	if err != nil {
-		log.Printf("Setup query returned: " + err.Error())
-		// If we can't check setup status (likely because tables don't exist), run migrations
-		u, _ := url.Parse(os.Getenv("DATABASE_URL"))
-		newdb := dbmate.New(u)
-		newdb.MigrationsDir = []string{"/api/db/migrations"}
-		err := newdb.CreateAndMigrate()
-		if err != nil {
-			log.Fatal("Error applying database patches")
-		}
+		log.Printf("Error applying database migrations: %v", err)
+		log.Fatal("Failed to apply database migrations")
 	}
+	log.Println("Database migrations check complete")
 
 	log.Fatal(app.Listen(":8080"))
 }
 
 // CreateDB godoc
-// @Summary Creates the main database
-// @Description Creates the main database and applies any changes made to the schema if the db already exists
+// @Summary Creates the first admin user
+// @Description Creates the initial admin user account. Database migrations are now handled automatically on startup.
 // @Tags setup
 // @Accept application/x-www-form-urlencoded
 // @Produce plain
-// @Param username formData string true "Username: For the initial admin acc"
-// @Param password formData string true "Password: For the initial admin acc"
+// @Param username formData string true "Username: For the initial admin account"
+// @Param password formData string true "Password: For the initial admin account"
 // @Success 200 {string} string "Success"
 // @Failure 500 {string} string "Some error"
 // @Router /setup/createdb [post]
 func (s *Server) CreateDB(c fiber.Ctx) error {
-	u, _ := url.Parse(os.Getenv("DATABASE_URL"))
-	newdb := dbmate.New(u)
-	newdb.MigrationsDir = []string{"/api/db/migrations"}
-	err := newdb.CreateAndMigrate()
-	if err != nil {
-		return c.SendString(err.Error())
-	}
+	// Note: Database migrations are now handled automatically on startup
+	// This endpoint now focuses solely on creating the first admin user
 
 	// Setup default admin user
 	password := c.FormValue("password") // TODO validate its good.

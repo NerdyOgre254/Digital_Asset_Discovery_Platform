@@ -140,7 +140,10 @@ type APIHost struct {
 }
 
 type APIScan struct {
-	Hosts []APIHost `json:"hosts"`
+	Hosts      []APIHost              `json:"hosts"`
+	ScanName   string                 `json:"scan_name,omitempty"`
+	Source     string                 `json:"source,omitempty"`
+	Metadata   map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // Potential fix for windows ip mapping issues
@@ -241,25 +244,28 @@ func getCVEsForCPE(cpe string) ([]CVE, error) {
 	apiURL := fmt.Sprintf("https://services.nvd.nist.gov/rest/json/cves/2.0?cpeName=%s&resultsPerPage=50", url.QueryEscape(normalizedCPE))
 
 	client := &http.Client{Timeout: 30 * time.Second}
-	
+
+	// Base delay before making request to respect rate limits
+	time.Sleep(2 * time.Second)
+
 	// Retry logic for rate limiting
-	maxRetries := 3
+	maxRetries := 5
 	for attempt := 0; attempt < maxRetries; attempt++ {
 		resp, err := client.Get(apiURL)
 		if err != nil {
 			return nil, fmt.Errorf("failed to query CVE API: %v", err)
 		}
-		
-		if resp.StatusCode == 429 {
+
+		if resp.StatusCode == 429 || resp.StatusCode == 503 {
 			resp.Body.Close()
 			if attempt < maxRetries-1 {
-				// Exponential backoff: 5s, 10s, 20s
-				backoff := time.Duration(5*(1<<attempt)) * time.Second
-				log.Printf("Rate limited, retrying in %v (attempt %d/%d)", backoff, attempt+1, maxRetries)
+				// Exponential backoff: 10s, 20s, 40s, 80s
+				backoff := time.Duration(10*(1<<attempt)) * time.Second
+				log.Printf("Rate limited (HTTP %d), retrying in %v (attempt %d/%d)", resp.StatusCode, backoff, attempt+1, maxRetries)
 				time.Sleep(backoff)
 				continue
 			}
-			return nil, fmt.Errorf("CVE API rate limited after %d attempts", maxRetries)
+			return nil, fmt.Errorf("CVE API rate limited (HTTP %d) after %d attempts", resp.StatusCode, maxRetries)
 		}
 		
 		defer resp.Body.Close()
@@ -371,8 +377,9 @@ func lookupCVEsForHost(host *APIHost, cpes []string) {
 
 		allCVEs = append(allCVEs, cves...)
 
-		// Rate limit to be respectful to NIST API - increased to 6 seconds
-		time.Sleep(6 * time.Second)
+		// Rate limit to be respectful to NIST API - increased to 8 seconds between requests
+		// NIST recommends no more than 5 requests per 30 seconds, so 6+ seconds between requests
+		time.Sleep(8 * time.Second)
 	}
 
 	// Remove duplicates
@@ -559,8 +566,9 @@ func main() {
 	}
 	fmt.Println("Authentication successful")
 
-	// BEGIN SCAN WITH SIMESTAMP, SOME SCANS CAN BE LONG
-	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, time.Now().Format(time.RFC1123))
+	// BEGIN SCAN WITH TIMESTAMP, SOME SCANS CAN BE LONG
+	scanStartTime := time.Now()
+	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, scanStartTime.Format(time.RFC1123))
 	cmd := exec.Command(
 		"nmap",
 		config.Scantype, // default -A
@@ -600,8 +608,18 @@ func main() {
 		return
 	}
 
-	// EXPECTED FORMAT
+	// EXPECTED FORMAT WITH DATE-BASED SCAN NAME
 	var apiScan APIScan
+	apiScan.ScanName = fmt.Sprintf("Network Scan %s", scanStartTime.Format("2006-01-02 15:04:05"))
+	apiScan.Source = fmt.Sprintf("Scanner %s", config.APINickname)
+	apiScan.Metadata = map[string]interface{}{
+		"scan_start_time": scanStartTime.Format(time.RFC3339),
+		"ip_range":        config.IPRange,
+		"scan_type":       config.Scantype,
+		"timeout":         config.Timeout,
+		"retries":         config.Retries,
+	}
+
 	for _, h := range scan.Hosts {
 		var host APIHost
 		var cpes []string
@@ -639,7 +657,19 @@ func main() {
 		}
 
 		// Look up CVEs for this host based on CPEs
-		lookupCVEsForHost(&host, cpes)
+		if len(cpes) > 0 {
+			log.Printf("Processing host %s with %d CPEs", host.IPv4, len(cpes))
+			lookupCVEsForHost(&host, cpes)
+
+			// Add delay between processing hosts to prevent API rate limiting
+			// Only add delay if this is not the last host and we found CVEs
+			if len(host.CVEs) > 0 {
+				log.Printf("Host %s processed, waiting 3 seconds before next host", host.IPv4)
+				time.Sleep(3 * time.Second)
+			}
+		} else {
+			log.Printf("Host %s has no CPEs to check for CVEs", host.IPv4)
+		}
 
 		log.Printf("Adding host to submission: IPv4=%s, MAC=%s, CVE count=%d", host.IPv4, host.MAC, len(host.CVEs))
 		apiScan.Hosts = append(apiScan.Hosts, host)

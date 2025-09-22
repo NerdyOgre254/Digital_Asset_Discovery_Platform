@@ -136,6 +136,41 @@ func (q *Queries) CreateEvent(ctx context.Context, arg CreateEventParams) (Event
 	return i, err
 }
 
+const createScanHistory = `-- name: CreateScanHistory :one
+
+
+INSERT INTO scan_history (scan_name, scanner_source, scan_metadata)
+VALUES ($1, $2, $3)
+RETURNING id, scan_name, scanner_source, total_hosts, new_devices, updated_devices, total_cves, status, scan_metadata, started_at, completed_at
+`
+
+type CreateScanHistoryParams struct {
+	ScanName      pgtype.Text `json:"scan_name"`
+	ScannerSource string      `json:"scanner_source"`
+	ScanMetadata  []byte      `json:"scan_metadata"`
+}
+
+// =========================== END CVE TABLE QUERIES ===========================
+// =========================== SCAN HISTORY TABLE QUERIES ===========================
+func (q *Queries) CreateScanHistory(ctx context.Context, arg CreateScanHistoryParams) (ScanHistory, error) {
+	row := q.db.QueryRow(ctx, createScanHistory, arg.ScanName, arg.ScannerSource, arg.ScanMetadata)
+	var i ScanHistory
+	err := row.Scan(
+		&i.ID,
+		&i.ScanName,
+		&i.ScannerSource,
+		&i.TotalHosts,
+		&i.NewDevices,
+		&i.UpdatedDevices,
+		&i.TotalCves,
+		&i.Status,
+		&i.ScanMetadata,
+		&i.StartedAt,
+		&i.CompletedAt,
+	)
+	return i, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (username, password)
 VALUES ($1, $2)
@@ -635,6 +670,149 @@ func (q *Queries) GetHighSeverityCVEs(ctx context.Context, arg GetHighSeverityCV
 	return items, nil
 }
 
+const getRecentScans = `-- name: GetRecentScans :many
+SELECT id, scan_name, scanner_source, total_hosts, new_devices, updated_devices, total_cves, status, scan_metadata, started_at, completed_at FROM scan_history
+ORDER BY started_at DESC
+LIMIT $1
+`
+
+func (q *Queries) GetRecentScans(ctx context.Context, limit int32) ([]ScanHistory, error) {
+	rows, err := q.db.Query(ctx, getRecentScans, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanHistory
+	for rows.Next() {
+		var i ScanHistory
+		if err := rows.Scan(
+			&i.ID,
+			&i.ScanName,
+			&i.ScannerSource,
+			&i.TotalHosts,
+			&i.NewDevices,
+			&i.UpdatedDevices,
+			&i.TotalCves,
+			&i.Status,
+			&i.ScanMetadata,
+			&i.StartedAt,
+			&i.CompletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getScanHistory = `-- name: GetScanHistory :one
+SELECT id, scan_name, scanner_source, total_hosts, new_devices, updated_devices, total_cves, status, scan_metadata, started_at, completed_at FROM scan_history WHERE id = $1
+`
+
+func (q *Queries) GetScanHistory(ctx context.Context, id int64) (ScanHistory, error) {
+	row := q.db.QueryRow(ctx, getScanHistory, id)
+	var i ScanHistory
+	err := row.Scan(
+		&i.ID,
+		&i.ScanName,
+		&i.ScannerSource,
+		&i.TotalHosts,
+		&i.NewDevices,
+		&i.UpdatedDevices,
+		&i.TotalCves,
+		&i.Status,
+		&i.ScanMetadata,
+		&i.StartedAt,
+		&i.CompletedAt,
+	)
+	return i, err
+}
+
+const getScanStats = `-- name: GetScanStats :one
+SELECT
+    COUNT(*) as total_scans,
+    COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed_scans,
+    COUNT(CASE WHEN status = 'in_progress' THEN 1 END) as in_progress_scans,
+    COUNT(CASE WHEN status = 'failed' THEN 1 END) as failed_scans,
+    SUM(total_hosts) as total_hosts_scanned,
+    SUM(new_devices) as total_new_devices,
+    SUM(total_cves) as total_cves_found
+FROM scan_history
+`
+
+type GetScanStatsRow struct {
+	TotalScans        int64 `json:"total_scans"`
+	CompletedScans    int64 `json:"completed_scans"`
+	InProgressScans   int64 `json:"in_progress_scans"`
+	FailedScans       int64 `json:"failed_scans"`
+	TotalHostsScanned int64 `json:"total_hosts_scanned"`
+	TotalNewDevices   int64 `json:"total_new_devices"`
+	TotalCvesFound    int64 `json:"total_cves_found"`
+}
+
+func (q *Queries) GetScanStats(ctx context.Context) (GetScanStatsRow, error) {
+	row := q.db.QueryRow(ctx, getScanStats)
+	var i GetScanStatsRow
+	err := row.Scan(
+		&i.TotalScans,
+		&i.CompletedScans,
+		&i.InProgressScans,
+		&i.FailedScans,
+		&i.TotalHostsScanned,
+		&i.TotalNewDevices,
+		&i.TotalCvesFound,
+	)
+	return i, err
+}
+
+const getScansBySource = `-- name: GetScansBySource :many
+SELECT id, scan_name, scanner_source, total_hosts, new_devices, updated_devices, total_cves, status, scan_metadata, started_at, completed_at FROM scan_history
+WHERE scanner_source = $1
+ORDER BY started_at DESC
+LIMIT $2 OFFSET $3
+`
+
+type GetScansBySourceParams struct {
+	ScannerSource string `json:"scanner_source"`
+	Limit         int32  `json:"limit"`
+	Offset        int32  `json:"offset"`
+}
+
+func (q *Queries) GetScansBySource(ctx context.Context, arg GetScansBySourceParams) ([]ScanHistory, error) {
+	rows, err := q.db.Query(ctx, getScansBySource, arg.ScannerSource, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanHistory
+	for rows.Next() {
+		var i ScanHistory
+		if err := rows.Scan(
+			&i.ID,
+			&i.ScanName,
+			&i.ScannerSource,
+			&i.TotalHosts,
+			&i.NewDevices,
+			&i.UpdatedDevices,
+			&i.TotalCves,
+			&i.Status,
+			&i.ScanMetadata,
+			&i.StartedAt,
+			&i.CompletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getUserByUsername = `-- name: GetUserByUsername :one
 SELECT id, username, password, created_at FROM users
 WHERE username = $1 LIMIT 1
@@ -781,6 +959,49 @@ func (q *Queries) ListEventsByType(ctx context.Context, arg ListEventsByTypePara
 	return items, nil
 }
 
+const listScanHistory = `-- name: ListScanHistory :many
+SELECT id, scan_name, scanner_source, total_hosts, new_devices, updated_devices, total_cves, status, scan_metadata, started_at, completed_at FROM scan_history
+ORDER BY started_at DESC
+LIMIT $1 OFFSET $2
+`
+
+type ListScanHistoryParams struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+func (q *Queries) ListScanHistory(ctx context.Context, arg ListScanHistoryParams) ([]ScanHistory, error) {
+	rows, err := q.db.Query(ctx, listScanHistory, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanHistory
+	for rows.Next() {
+		var i ScanHistory
+		if err := rows.Scan(
+			&i.ID,
+			&i.ScanName,
+			&i.ScannerSource,
+			&i.TotalHosts,
+			&i.NewDevices,
+			&i.UpdatedDevices,
+			&i.TotalCves,
+			&i.Status,
+			&i.ScanMetadata,
+			&i.StartedAt,
+			&i.CompletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const makeAdmin = `-- name: MakeAdmin :one
 INSERT INTO admins (user_id, assigned_by)
 VALUES ($1, $2)
@@ -891,6 +1112,39 @@ func (q *Queries) UpdateEventPayload(ctx context.Context, arg UpdateEventPayload
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const updateScanHistoryProgress = `-- name: UpdateScanHistoryProgress :exec
+UPDATE scan_history
+SET
+    total_hosts = $2,
+    new_devices = $3,
+    updated_devices = $4,
+    total_cves = $5,
+    status = $6,
+    completed_at = CASE WHEN $6 = 'completed' THEN NOW() ELSE completed_at END
+WHERE id = $1
+`
+
+type UpdateScanHistoryProgressParams struct {
+	ID             int64  `json:"id"`
+	TotalHosts     int32  `json:"total_hosts"`
+	NewDevices     int32  `json:"new_devices"`
+	UpdatedDevices int32  `json:"updated_devices"`
+	TotalCves      int32  `json:"total_cves"`
+	Status         string `json:"status"`
+}
+
+func (q *Queries) UpdateScanHistoryProgress(ctx context.Context, arg UpdateScanHistoryProgressParams) error {
+	_, err := q.db.Exec(ctx, updateScanHistoryProgress,
+		arg.ID,
+		arg.TotalHosts,
+		arg.NewDevices,
+		arg.UpdatedDevices,
+		arg.TotalCves,
+		arg.Status,
+	)
+	return err
 }
 
 const upsertCVE = `-- name: UpsertCVE :one

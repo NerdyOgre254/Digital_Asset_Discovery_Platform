@@ -8,6 +8,7 @@ import {
   FlatList,
   RefreshControl,
 } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import Screen from '../components/Screen';
 import { useNavigation } from '@react-navigation/native';
 import Taskbar from '../components/Taskbar';
@@ -16,16 +17,22 @@ import InputField from '../components/InputField';
 import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 import TopBar from '../components/TopBar';
-
-const BASE = process.env.EXPO_PUBLIC_SCANNER_API;
 const API_PATHS = {
   start: '/scan/start',
   history: '/scan/history',
-  result: (id) => `/scan/result/${id}`,
 };
 
 const fetchAPI = async (path) => {
-  const response = await fetch(`${BASE}${path}`);
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
+  const token = await SecureStore.getItemAsync('authToken');
+
+  if (!baseUrl || !token) {
+    throw new Error('Server URL or authentication not configured');
+  }
+
+  const response = await fetch(`${baseUrl}${path}`, {
+    headers: { Cookie: `auth=${token}` },
+  });
   if (!response.ok) {
     const text = await response.text().catch(() => '');
     throw new Error(`${path} failed: ${response.status} ${text}`);
@@ -66,38 +73,6 @@ export default function Scans() {
     loadHistory();
   };
 
-  const startScan = async () => {
-    try {
-      setError(null);
-      setLoading(true);
-
-      if (!BASE) throw new Error('Scanner API not configured');
-      if (!firstIP.trim()) throw new Error('Please enter an IP address');
-
-      const payload = {
-        first_ip: firstIP.trim(),
-        last_ip: lastIP.trim() || undefined,
-        mode: scanMode,
-      };
-
-      const response = await fetch(`${BASE}${API_PATHS.start}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const text = await response.text().catch(() => '');
-        throw new Error(`Scan failed: ${response.status} ${text}`);
-      }
-
-      await loadHistory();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Screen style={styles.container}>
@@ -109,7 +84,7 @@ export default function Scans() {
       />
 
       <View style={styles.base}>
-    
+
         <View style={styles.form}>
           <Text style={styles.subheading}>Enter your IP address or IP address range</Text>
 
@@ -124,7 +99,7 @@ export default function Scans() {
             onChangeText={setLastIP}
           />
 
-          
+
           <View style={styles.modeRow}>
             <Text style={styles.modeLabel}>Scan Mode:</Text>
             <View style={styles.segment}>
@@ -143,11 +118,11 @@ export default function Scans() {
           </View>
           <Text style={styles.modeHint}>Quick = basic scan • Full = comprehensive scan</Text>
 
-          <ScanButton title="Scan" onPress={startScan} disabled={loading} />
+          <ScanButton title="Scan" onPress={() => {}} disabled={true} />
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
 
-      
+
         <View style={styles.form}>
           <View style={styles.headerRow}>
             <Text style={styles.heading}>Previous Scans</Text>
@@ -165,33 +140,30 @@ export default function Scans() {
               keyExtractor={(item) => String(item.id)}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
               renderItem={({ item }) => {
-                const started = new Date(item.started);
-                const finished = new Date(item.finished);
-                const duration = !isNaN(finished) && !isNaN(started)
+                const started = new Date(item.started_at);
+                const finished = item.completed_at ? new Date(item.completed_at) : null;
+                const duration = finished && !isNaN(finished) && !isNaN(started)
                   ? Math.max(1, Math.round((finished - started) / 1000))
                   : null;
 
+                // Extract metadata for display
+                const metadata = item.scan_metadata || {};
+                const target = metadata.target || metadata.ip_range || 'Unknown';
+
                 const subtitle = [
-                  item.target && `Target: ${item.target}`,
-                  item.mode && `Mode: ${item.mode}`,
-                  !isNaN(started) && `Started: ${started.toLocaleString()}`,
-                  duration && `Duration: ${duration}s`,
-                  `Hosts: ${item.count}`,
+                  `${item.scanner_source}`,
+                  `${target}`,
+                  !isNaN(started) && `${started.toLocaleDateString()} ${started.toLocaleTimeString()}`,
+                  duration && `${duration}s`,
+                  `${item.total_hosts} hosts`,
+                  item.total_cves > 0 && `${item.total_cves} CVEs`,
                 ].filter(Boolean).join(' • ');
 
                 return (
                   <PreviousScan
-                    title={`Scan #${item.id}`}
+                    title={item.scan_name || `Scan #${item.id}`}
                     subtitle={subtitle}
-                    onPress={() => navigation.navigate('ScanResults', { id: item.id })}
-                    onExpand={() => navigation.navigate('ScanResults', { id: item.id })}
-                    onDownload={async () => {
-                      try {
-                        await fetchAPI(API_PATHS.result(item.id));
-                      } catch (e) {
-                        // Handle download error silently
-                      }
-                    }}
+                    status={item.status}
                   />
                 );
               }}

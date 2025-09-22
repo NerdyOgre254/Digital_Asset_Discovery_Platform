@@ -3,10 +3,12 @@ package main
 import (
 	"api/db"
 	"context"
+	"encoding/json"
 	"log"
 	"net"
 	"net/netip"
 	"os"
+	"strconv"
 	"time"
 
 	authenticate "api/middleware"
@@ -41,7 +43,10 @@ type Server struct {
 }
 
 type ScanResult struct {
-	Hosts []Host `json:"hosts"`
+	Hosts      []Host                 `json:"hosts"`
+	ScanName   string                 `json:"scan_name,omitempty"`
+	Source     string                 `json:"source,omitempty"`
+	Metadata   map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // @title Scan API
@@ -62,6 +67,9 @@ func main() {
 
 	app.Use(authenticate.RequireLogin)
 	app.Post("/scan/submitscan", server.submitScan)
+	app.Get("/scan/history", server.getScanHistory)
+	app.Get("/scan/history/:id", server.getScanById)
+	app.Get("/scan/stats", server.getScanStats)
 
 	log.Fatal(app.Listen(":8080"))
 }
@@ -84,6 +92,31 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 	}
 
 	log.Printf("Received scan with %d hosts", len(scanResult.Hosts))
+
+	// Create scan history record
+	scanName := scanResult.ScanName
+	if scanName == "" {
+		scanName = "Unnamed Scan"
+	}
+	source := scanResult.Source
+	if source == "" {
+		source = "Unknown"
+	}
+
+	metadataJSON, _ := json.Marshal(scanResult.Metadata)
+	scanHistory, err := s.queries.CreateScanHistory(c.RequestCtx(), db.CreateScanHistoryParams{
+		ScanName:      pgtype.Text{String: scanName, Valid: true},
+		ScannerSource: source,
+		ScanMetadata:  metadataJSON,
+	})
+	if err != nil {
+		log.Printf("Failed to create scan history: %v", err)
+		return c.Status(500).SendString("Failed to create scan history")
+	}
+
+	log.Printf("Created scan history record with ID: %d", scanHistory.ID)
+
+	var newDevices, updatedDevices, totalCVEs int64
 	for i, device := range scanResult.Hosts {
 		log.Printf("Processing host %d: IPv4=%s, MAC=%s", i+1, device.IPv4, device.MAC)
 		// Parse device network information
@@ -123,6 +156,10 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 		}
 		log.Printf("Added device with MAC %s, ID: %d", device.MAC, deviceID)
 
+		// Check if this was a new device or updated device
+		// For simplicity, we'll count all as updated since AddDevice uses UPSERT
+		updatedDevices++
+
 		// Process CVEs for this device
 		if len(device.CVEs) > 0 {
 
@@ -149,9 +186,24 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 			}
 
 			log.Printf("Processed %d CVEs for device %s", len(device.CVEs), device.MAC)
+			totalCVEs += int64(len(device.CVEs))
 		}
 	}
 
+	// Update scan history with final statistics
+	err = s.queries.UpdateScanHistoryProgress(c.RequestCtx(), db.UpdateScanHistoryProgressParams{
+		ID:             scanHistory.ID,
+		TotalHosts:     int32(len(scanResult.Hosts)),
+		NewDevices:     int32(newDevices),
+		UpdatedDevices: int32(updatedDevices),
+		TotalCves:      int32(totalCVEs),
+		Status:         "completed",
+	})
+	if err != nil {
+		log.Printf("Failed to update scan history: %v", err)
+	}
+
+	log.Printf("Scan completed. Hosts: %d, Devices: %d, CVEs: %d", len(scanResult.Hosts), updatedDevices, totalCVEs)
 	return c.SendString("Successfully added devices and CVEs")
 }
 
@@ -205,4 +257,78 @@ func (s *Server) storeCVE(ctx context.Context, cve CVE) error {
 	})
 
 	return err
+}
+
+// getScanHistory godoc
+// @Summary Get scan history
+// @Description Retrieves paginated list of scan history records
+// @Tags scan
+// @Accept json
+// @Produce json
+// @Param limit query int false "Number of records to return" default(50)
+// @Param offset query int false "Number of records to skip" default(0)
+// @Success 200 {array} db.ScanHistory "List of scan history records"
+// @Failure 500 {string} string "Internal server error"
+// @Router /scan/history [get]
+func (s *Server) getScanHistory(c fiber.Ctx) error {
+	limit, _ := strconv.Atoi(c.Query("limit", "50"))
+	offset, _ := strconv.Atoi(c.Query("offset", "0"))
+
+	scans, err := s.queries.ListScanHistory(c.RequestCtx(), db.ListScanHistoryParams{
+		Limit:  int32(limit),
+		Offset: int32(offset),
+	})
+	if err != nil {
+		log.Printf("Failed to get scan history: %v", err)
+		return c.Status(500).SendString("Failed to get scan history")
+	}
+
+	return c.JSON(scans)
+}
+
+// getScanById godoc
+// @Summary Get scan by ID
+// @Description Retrieves a specific scan history record by ID
+// @Tags scan
+// @Accept json
+// @Produce json
+// @Param id path int true "Scan ID"
+// @Success 200 {object} db.ScanHistory "Scan history record"
+// @Failure 400 {string} string "Invalid scan ID"
+// @Failure 404 {string} string "Scan not found"
+// @Failure 500 {string} string "Internal server error"
+// @Router /scan/history/{id} [get]
+func (s *Server) getScanById(c fiber.Ctx) error {
+	idStr := c.Params("id")
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		return c.Status(400).SendString("Invalid scan ID")
+	}
+
+	scan, err := s.queries.GetScanHistory(c.RequestCtx(), id)
+	if err != nil {
+		log.Printf("Failed to get scan by ID %d: %v", id, err)
+		return c.Status(404).SendString("Scan not found")
+	}
+
+	return c.JSON(scan)
+}
+
+// getScanStats godoc
+// @Summary Get scan statistics
+// @Description Retrieves overall statistics about all scans
+// @Tags scan
+// @Accept json
+// @Produce json
+// @Success 200 {object} db.GetScanStatsRow "Scan statistics"
+// @Failure 500 {string} string "Internal server error"
+// @Router /scan/stats [get]
+func (s *Server) getScanStats(c fiber.Ctx) error {
+	stats, err := s.queries.GetScanStats(c.RequestCtx())
+	if err != nil {
+		log.Printf("Failed to get scan stats: %v", err)
+		return c.Status(500).SendString("Failed to get scan stats")
+	}
+
+	return c.JSON(stats)
 }

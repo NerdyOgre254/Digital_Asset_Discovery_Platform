@@ -106,7 +106,7 @@ const docTemplate = `{
         },
         "/setup/createdb": {
             "post": {
-                "description": "Creates the main database and applies any changes made to the schema if the db already exists",
+                "description": "Creates the initial admin user account. Database migrations are now handled automatically on startup.",
                 "consumes": [
                     "application/x-www-form-urlencoded"
                 ],
@@ -116,18 +116,18 @@ const docTemplate = `{
                 "tags": [
                     "setup"
                 ],
-                "summary": "Creates the main database",
+                "summary": "Creates the first admin user",
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Username: For the initial admin acc",
+                        "description": "Username: For the initial admin account",
                         "name": "username",
                         "in": "formData",
                         "required": true
                     },
                     {
                         "type": "string",
-                        "description": "Password: For the initial admin acc",
+                        "description": "Password: For the initial admin account",
                         "name": "password",
                         "in": "formData",
                         "required": true
