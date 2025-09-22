@@ -64,6 +64,20 @@ type Event struct {
 	CreatedAt pgtype.Timestamp `json:"created_at"`
 }
 
+type ScanHistory struct {
+	ID             int64            `json:"id"`
+	ScanName       pgtype.Text      `json:"scan_name"`
+	ScannerSource  string           `json:"scanner_source"`
+	TotalHosts     int32            `json:"total_hosts"`
+	NewDevices     int32            `json:"new_devices"`
+	UpdatedDevices int32            `json:"updated_devices"`
+	TotalCves      int32            `json:"total_cves"`
+	Status         string           `json:"status"`
+	ScanMetadata   []byte           `json:"scan_metadata"`
+	StartedAt      pgtype.Timestamp `json:"started_at"`
+	CompletedAt    pgtype.Timestamp `json:"completed_at"`
+}
+
 type User struct {
 	ID        int64            `json:"id"`
 	Username  string           `json:"username"`

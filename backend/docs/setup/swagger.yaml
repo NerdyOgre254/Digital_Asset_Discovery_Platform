@@ -70,15 +70,15 @@ paths:
     post:
       consumes:
       - application/x-www-form-urlencoded
-      description: Creates the main database and applies any changes made to the schema
-        if the db already exists
+      description: Creates the initial admin user account. Database migrations are
+        now handled automatically on startup.
       parameters:
-      - description: 'Username: For the initial admin acc'
+      - description: 'Username: For the initial admin account'
         in: formData
         name: username
         required: true
         type: string
-      - description: 'Password: For the initial admin acc'
+      - description: 'Password: For the initial admin account'
         in: formData
         name: password
         required: true
@@ -94,7 +94,7 @@ paths:
           description: Some error
           schema:
             type: string
-      summary: Creates the main database
+      summary: Creates the first admin user
       tags:
       - setup
   /setup/doesexist:
