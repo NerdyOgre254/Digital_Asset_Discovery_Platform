@@ -1,4 +1,3 @@
-import { useState } from "react";
 import React from "react";
 import "./NotificationBox.css";
 //as per slide 26 of the Application Showcase, each box

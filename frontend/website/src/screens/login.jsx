@@ -1,13 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import "./login.css";
 import logo from "../assets/logo-new.png";
 
 const Login = ({ atLogin }) => {
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -35,7 +33,7 @@ const Login = ({ atLogin }) => {
         console.log("error");
       }
     } catch (e) {
-      setError(e.message);
+      console.error("Login error:", e.message);
     }
   };
   //return UI
