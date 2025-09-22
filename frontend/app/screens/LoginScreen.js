@@ -14,7 +14,6 @@ function LoginScreen() {
             <View style={styles.box}>
                 <AppButton title="Login" onPress={() => navigation.navigate('Login')}/>
                 <AppButton title="First Setup" onPress={() => navigation.navigate('FirstSetup')} />
-                    <AppButton title="(skip)" onPress={() => navigation.navigate('Dashboard')} />
             </View>
         </Screen>
     );

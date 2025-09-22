@@ -96,6 +96,9 @@ export default function Assets() {
             )
           }
           contentContainerStyle={styles.list}
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          windowSize={10}
         />
       </View>
       <Taskbar />

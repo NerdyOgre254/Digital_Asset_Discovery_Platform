@@ -12,8 +12,8 @@ const styles = StyleSheet.create({
         borderRadius: 5,
         borderWidth: 1,
         color: '#363b36ff',
-        fontFamily: 'PlayfairDisplay_900Black',
         fontSize: 40,
+        fontWeight: 'bold',
         marginHorizontal: 20,
         padding: 10,
     }
