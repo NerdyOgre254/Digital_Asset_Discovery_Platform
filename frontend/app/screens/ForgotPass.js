@@ -51,7 +51,7 @@ export default function ForgotPass() {
 const styles = StyleSheet.create({
     back: {
         alignSelf: 'flex-start',
-        marginLeft: -10,
+        marginLeft: 20,
         marginTop: 15
     },
     container: {

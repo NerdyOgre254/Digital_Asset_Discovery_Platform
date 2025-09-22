@@ -12,14 +12,14 @@ function UserIcon() {
 
 const styles = StyleSheet.create({
     container: {
-        justifyContent: 'center',
         alignItems: 'center',
+        justifyContent: 'center',
         marginVertical: 10,
     },
     title: {
-        fontSize: 40,
-        fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
         color: '#363b36ff',
+        fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
+        fontSize: 40,
         fontWeight: 'bold',
     }
 })

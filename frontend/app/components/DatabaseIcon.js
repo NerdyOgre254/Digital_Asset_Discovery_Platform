@@ -1,8 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Text, StyleSheet, Platform, View } from 'react-native';
 
-
-
 export default function DatabaseIcon({ title }) {
     return (
         <View style={styles.container}>
@@ -14,14 +12,14 @@ export default function DatabaseIcon({ title }) {
 
 const styles = StyleSheet.create({
     container: {
-        justifyContent: 'center',
         alignItems: 'center',
+        justifyContent: 'center',
         marginVertical: 30,
     },
     title: {
-        fontSize: 40,
-        fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
         color: '#363b36ff',
+        fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
+        fontSize: 40,
         fontWeight: 'bold',
     }
 })

@@ -14,14 +14,14 @@ export default function LoginIcon({ title }) {
 
 const styles = StyleSheet.create({
     container: {
-        justifyContent: 'center',
         alignItems: 'center',
+        justifyContent: 'center',
         marginVertical: 30,
     },
     title: {
-        fontSize: 50,
-        fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
         color: '#363b36ff',
+        fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
+        fontSize: 50,
         fontWeight: 'bold',
     }
 })

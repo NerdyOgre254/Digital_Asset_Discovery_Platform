@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
-
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import InputField from '../components/InputField';
@@ -109,71 +108,24 @@ export default function DashboardPage() {
               </Text>
             </TouchableOpacity>
           </View>
-
           <Logout title="Logout" />
         </View>
       </ScrollView>
-
       <Taskbar />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    backgroundColor: '#48585fff',
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: 20,
-  },
-  content: {
-    alignItems: 'center',
-  },
-  card: {
-    alignItems: 'center',
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-    width: '100%',
-    maxWidth: 370,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#333',
-  },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 16,
-    textAlign: 'center',
-    color: '#333',
-  },
-  step: {
-    fontSize: 15,
-    marginBottom: 8,
-    color: '#333',
-    alignSelf: 'stretch',
-  },
   button: {
+    alignItems: 'center',
     backgroundColor: '#48585fff',
     borderRadius: 8,
     justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
     marginTop: 10,
     minWidth: 150,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
   },
   buttonDisabled: {
     backgroundColor: '#999',
@@ -182,5 +134,50 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  card: {
+    alignItems: 'center',
+    backgroundColor: '#85b4e9ff',
+    borderRadius: 10,
+    padding: 20,
+    marginBottom: 20,
+    maxWidth: 370,
+    shadowColor: 'black',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.75,
+    shadowRadius: 5,
+    width: '100%',
+  },
+  container: {
+    backgroundColor: '#48585fff',
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  content: {
+    alignItems: 'center',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 20,
+  },
+  step: {
+    alignSelf: 'stretch',
+    color: '#333',
+    fontSize: 15,
+    marginBottom: 8,
+  },
+  subtitle: {
+    color: '#333',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  title: {
+    color: '#333',
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 8,
   },
 });

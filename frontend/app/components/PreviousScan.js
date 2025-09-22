@@ -42,20 +42,32 @@ export default function PreviousScan({
 
 const styles = StyleSheet.create({
   container: {
+    alignItems: 'center',
     backgroundColor: '#b6b0b0ff',
     borderColor: 'black',
     borderRadius: 6,
     borderWidth: 1,
     flexDirection: 'row',
-    alignItems: 'center',
+    marginBottom: 5,
+    marginTop: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     width: '100%',
-    marginTop: 10,
-    marginBottom: 5,
   },
-  texts: { flex: 1 },
-  title: { color: 'black', fontSize: 18, fontWeight: 'bold' },
-  sub: { color: '#222', marginTop: 4 },
-  icons: { flexDirection: 'row', alignItems: 'center' },
+  icons: { 
+    alignItems: 'center',
+    flexDirection: 'row', 
+  },
+  sub: { 
+    color: '#222', 
+    marginTop: 4 
+  },
+  texts: { 
+    flex: 1 
+  },
+  title: { 
+    color: 'black', 
+    fontSize: 18, 
+    fontWeight: 'bold' 
+  },
 });

@@ -20,11 +20,11 @@ export default function TopBar({ title = 'Screen', onBack, onNotifications, onSe
 }
 
 const styles = StyleSheet.create({
-  topBar: {
+  icons: {
     alignItems: 'center',
     flexDirection: 'row',
-    marginBottom: 16,
-    minHeight: 48,
+    justifyContent: 'flex-end',
+    width: 100,
   },
   title: {
     color: '#fff',
@@ -33,10 +33,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
-  icons: {
+  topBar: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    width: 100,
+    marginBottom: 16,
+    minHeight: 48,
+    marginLeft: 20,
+    marginRight: 10,
   },
 });

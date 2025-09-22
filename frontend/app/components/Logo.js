@@ -6,16 +6,16 @@ function Logo(props) {
 }
 const styles = StyleSheet.create({
     heading: {
-        fontFamily: 'PlayfairDisplay_900Black',
-        fontSize: 40,
-        color: '#363b36ff',
+        alignSelf: 'center',
         backgroundColor: 'white',
-        borderWidth: 1,
         borderColor: '#da5e5eff',
         borderRadius: 5,
-        padding: 10,
+        borderWidth: 1,
+        color: '#363b36ff',
+        fontFamily: 'PlayfairDisplay_900Black',
+        fontSize: 40,
         marginHorizontal: 20,
-        alignSelf: 'center',
+        padding: 10,
     }
 })
 export default Logo;

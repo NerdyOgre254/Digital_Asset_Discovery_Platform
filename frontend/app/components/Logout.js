@@ -21,16 +21,16 @@ function Logout({title, style}) {
 }
 const styles = StyleSheet.create({
     button: {
-        backgroundColor: '#eb4d4b',
-        borderWidth: 1,
-        borderRadius: 5,
-        borderColor: '#eb4d4b',
-        justifyContent: 'center',
         alignItems: 'center',
-        padding: 15,
+        backgroundColor: '#eb4d4b',
+        borderColor: '#eb4d4b',
+        borderRadius: 5,
+        borderWidth: 1,
+        display: 'block',
+        justifyContent: 'center',
         marginVertical: 10, 
+        padding: 15,
         width: 180,
-        display: 'block'
     },
     text: {
         color: 'white',

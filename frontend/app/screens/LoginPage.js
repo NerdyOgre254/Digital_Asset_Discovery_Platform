@@ -9,6 +9,8 @@ import {
   ActivityIndicator,
   Alert,
   TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
@@ -77,7 +79,7 @@ export default function LoginPage() {
   return (
     <Screen style={styles.container}>
       <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
-
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Logo />
         <LoginIcon title="Login" />
@@ -130,6 +132,7 @@ export default function LoginPage() {
           <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
@@ -137,7 +140,7 @@ export default function LoginPage() {
 const styles = StyleSheet.create({
   backButton: {
     alignSelf: 'flex-start',
-    marginLeft: -10,
+    marginLeft: 20,
     marginTop: 15,
   },
   container: {
@@ -149,6 +152,9 @@ const styles = StyleSheet.create({
     color: 'red',
     fontSize: 12,
     marginTop: 8,
+  },
+  eyeIcon: {
+    paddingHorizontal: 10,
   },
   form: {
     alignItems: 'center',
@@ -171,26 +177,23 @@ const styles = StyleSheet.create({
     padding: 10,
     width: 300,
   },
-  passwordContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 5,
-    borderWidth: 1,
-    height: 40,
-    margin: 12,
-    width: 300,
-  },
   inputPassword: {
     flex: 1,
     height: '100%',
     paddingHorizontal: 10,
   },
-  eyeIcon: {
-    paddingHorizontal: 10,
-  },
   link: {
     marginVertical: 20,
+  },
+  passwordContainer: {
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderRadius: 5,
+    borderWidth: 1,
+    flexDirection: 'row',
+    height: 40,
+    margin: 12,
+    width: 300,
   },
   scrollContent: {
     alignItems: 'center',

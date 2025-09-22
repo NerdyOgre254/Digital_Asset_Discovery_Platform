@@ -40,12 +40,12 @@ export default function BackButton({
 
 const styles = StyleSheet.create({
   button: {
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 5,
-    backgroundColor: '#eb4d4b',
-    flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#eb4d4b',
+    borderRadius: 5,
+    flexDirection: 'row',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
   text: {
     color: 'white',

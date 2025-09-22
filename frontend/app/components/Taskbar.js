@@ -51,39 +51,39 @@ export default function TaskBar({ active }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 80,
-    flexDirection: 'row',
-    backgroundColor: '#222',
-    borderTopWidth: 1,
-    borderTopColor: '#444',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    padding: 5,
-    paddingBottom: Platform.OS === 'ios' ? 8 : 4,
-  },
-  button: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-  },
-  icon: {
-    marginBottom: 2,
-  },
   activeIcon: {
     marginBottom: 2,
     textShadowColor: 'rgba(79,156,255,0.8)',
-    textShadowRadius: 8,
     textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+  },
+  button: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 2,
+    justifyContent: 'center',
   },
   buttonText: {
+    letterSpacing: 0.3,
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 0.3,
+  },
+  container: {
+    alignItems: 'center',
+    backgroundColor: '#222',
+    bottom: 0,
+    borderTopColor: '#444',
+    borderTopWidth: 1,
+    flexDirection: 'row',
+    height: 80,
+    justifyContent: 'space-around',
+    left: 0,
+    padding: 5,
+    paddingBottom: Platform.OS === 'ios' ? 8 : 4,
+    position: 'absolute',
+    right: 0,
+  },
+  icon: {
+    marginBottom: 2,
   },
 });

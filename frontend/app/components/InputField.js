@@ -17,15 +17,15 @@ function InputField({ value, onChangeText, placeholder }) {
 
 const styles = StyleSheet.create({
   container: {
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
     padding: 10,
   },
   input: {
-    borderColor: '#3b3636',
-    borderWidth: 1,
-    borderRadius: 5,
     backgroundColor: 'white',
+    borderColor: '#3b3636',
+    borderRadius: 5,
+    borderWidth: 1,
     padding: 10,
     width: 300,
   },

@@ -9,7 +9,6 @@ import {
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
@@ -102,13 +101,24 @@ export default function ShowRisks() {
           )}
         </View>
       </View>
-
       <Taskbar />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  card: {
+    backgroundColor: '#85b4e9ff',
+    borderRadius: 10,
+    padding: 20,
+    marginBottom: 20,
+    maxWidth: 370,
+    shadowColor: 'black',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.75,
+    shadowRadius: 5,
+    width: '100%',
+  },
   container: {
     backgroundColor: '#48585fff',
     flex: 1,
@@ -116,46 +126,34 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   content: {
+    alignItems: 'center',
     flex: 1,
-    alignItems: 'center',
-  },
-  card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-    width: '100%',
-    maxWidth: 370,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  spinner: {
-    marginVertical: 20,
   },
   error: {
     color: '#d32f2f',
     fontSize: 16,
-    textAlign: 'center',
     marginVertical: 20,
+    textAlign: 'center',
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
   },
   placeholder: {
     color: '#666',
     fontSize: 16,
-    textAlign: 'center',
     fontStyle: 'italic',
     marginVertical: 20,
+    textAlign: 'center',
+  },
+  spinner: {
+    marginVertical: 20,
+  },
+  title: {
+    color: '#333',
+    fontSize: 20,
+    fontWeight: 'bold',
   },
 });

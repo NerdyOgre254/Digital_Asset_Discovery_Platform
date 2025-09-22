@@ -29,18 +29,18 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   heading: {
+    color: '#333',
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 8,
-    color: '#333',
-  },
-  row: {
-    marginBottom: 4,
-    fontSize: 14,
   },
   label: {
-    fontWeight: '600',
     color: '#666',
+    fontWeight: '600',
+  },
+  row: {
+    fontSize: 14,
+    marginBottom: 4,
   },
 });
 
