@@ -209,6 +209,48 @@ func (q *Queries) GetAPIUserByNickname(ctx context.Context, nickname string) (Ap
 	return i, err
 }
 
+const getAllCVEs = `-- name: GetAllCVEs :many
+SELECT id, description, base_score, base_severity, vector_string, cpe_matches, published_date, modified_date, created_at, updated_at FROM cves
+ORDER BY base_score DESC, published_date DESC
+LIMIT $1 OFFSET $2
+`
+
+type GetAllCVEsParams struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+func (q *Queries) GetAllCVEs(ctx context.Context, arg GetAllCVEsParams) ([]Cfe, error) {
+	rows, err := q.db.Query(ctx, getAllCVEs, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Cfe
+	for rows.Next() {
+		var i Cfe
+		if err := rows.Scan(
+			&i.ID,
+			&i.Description,
+			&i.BaseScore,
+			&i.BaseSeverity,
+			&i.VectorString,
+			&i.CpeMatches,
+			&i.PublishedDate,
+			&i.ModifiedDate,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getCVE = `-- name: GetCVE :one
 SELECT id, description, base_score, base_severity, vector_string, cpe_matches, published_date, modified_date, created_at, updated_at FROM cves WHERE id = $1
 `
@@ -551,7 +593,7 @@ func (q *Queries) GetEvent(ctx context.Context, id int64) (Event, error) {
 }
 
 const getHighSeverityCVEs = `-- name: GetHighSeverityCVEs :many
-SELECT id, description, base_score, base_severity, vector_string, cpe_matches, published_date, modified_date, created_at, updated_at FROM cves 
+SELECT id, description, base_score, base_severity, vector_string, cpe_matches, published_date, modified_date, created_at, updated_at FROM cves
 WHERE base_severity IN ('HIGH', 'CRITICAL')
 ORDER BY base_score DESC, published_date DESC
 LIMIT $1 OFFSET $2

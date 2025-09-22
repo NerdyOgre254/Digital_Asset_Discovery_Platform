@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as SecureStore from 'expo-secure-store';
 
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
@@ -30,6 +31,10 @@ const SEVERITY_COLORS = {
   Low:   '#4caf50',
   Medium:'#ff9800',
   High:  '#f44336',
+  LOW: '#4caf50',
+  MEDIUM: '#ff9800',
+  HIGH: '#f44336',
+  CRITICAL: '#b71c1c',
 };
 
 function SeverityBadge({ level }) {
@@ -59,15 +64,47 @@ function RiskRow({ item }) {
   );
 }
 
+function CVERow({ item, onPress }) {
+  const hasScore = item.base_score != null && item.base_score !== '';
+  const hasDate = item.published_date;
+  const hasSeverity = item.base_severity && item.base_severity !== '';
+
+  let subText = '';
+  if (hasScore) {
+    subText += `Score: ${item.base_score}`;
+  }
+  if (hasDate) {
+    if (subText) subText += ' · ';
+    subText += `Published: ${new Date(item.published_date).toLocaleDateString()}`;
+  }
+
+  return (
+    <TouchableOpacity style={styles.cveRow} onPress={() => onPress(item)}>
+      <View style={styles.cveIcon}>
+        <MaterialCommunityIcons name="alert" size={16} color="#fff" />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.cveTitle}>{item.id}</Text>
+        {subText ? <Text style={styles.cveSub}>{subText}</Text> : null}
+      </View>
+      {hasSeverity && <SeverityBadge level={item.base_severity} />}
+      <MaterialCommunityIcons name="chevron-right" size={20} color="#2b3338" />
+    </TouchableOpacity>
+  );
+}
+
 export default function Risks() {
   const navigation = useNavigation();
 
-  
+
   const [loading, setLoading] = useState(false);
-  const [filter, setFilter] = useState('All'); 
+  const [filter, setFilter] = useState('All');
   const [risks, setRisks] = useState([
-   
+
   ]);
+  const [cves, setCves] = useState([]);
+  const [cveLoading, setCveLoading] = useState(false);
+  const [cveError, setCveError] = useState(null);
 
   const filtered = useMemo(() => {
     if (filter === 'All') return risks;
@@ -76,20 +113,100 @@ export default function Risks() {
 
   const empty = useMemo(() => !loading && filtered.length === 0, [loading, filtered]);
 
+  const loadActiveCVEs = async () => {
+    setCveLoading(true);
+    setCveError(null);
+
+    try {
+      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+      const token = await SecureStore.getItemAsync('authToken');
+
+      if (!baseUrl || !token) {
+        setCveError('Missing authentication or server configuration');
+        setCveLoading(false);
+        return;
+      }
+
+      const response = await fetch(`${baseUrl}/access/cves?limit=20`, {
+        method: 'GET',
+        headers: { Cookie: `auth=${token}` },
+      });
+
+      if (!response.ok) {
+        setCveError(`Failed to load CVEs: ${response.status}`);
+        setCveLoading(false);
+        return;
+      }
+
+      const result = await response.json();
+
+      // Sort CVEs: known scores first (by urgency), then unknown scores
+      const sorted = (result || []).sort((a, b) => {
+        const severityOrder = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+
+        // Check if CVEs have known scores/severity
+        const aHasScore = a.base_score != null && a.base_score !== '';
+        const bHasScore = b.base_score != null && b.base_score !== '';
+        const aHasSeverity = a.base_severity && a.base_severity !== '';
+        const bHasSeverity = b.base_severity && b.base_severity !== '';
+
+        const aHasKnownData = aHasScore || aHasSeverity;
+        const bHasKnownData = bHasScore || bHasSeverity;
+
+        // Primary sort: CVEs with known data first
+        if (aHasKnownData && !bHasKnownData) return -1;
+        if (!aHasKnownData && bHasKnownData) return 1;
+
+        // For CVEs with known data, sort by urgency (severity first, then score)
+        if (aHasKnownData && bHasKnownData) {
+          // Sort by severity level
+          const aSev = severityOrder[a.base_severity] || 0;
+          const bSev = severityOrder[b.base_severity] || 0;
+          if (aSev !== bSev) return bSev - aSev;
+
+          // Sort by CVSS score
+          const aScore = parseFloat(a.base_score) || 0;
+          const bScore = parseFloat(b.base_score) || 0;
+          if (aScore !== bScore) return bScore - aScore;
+        }
+
+        // For CVEs without known data or as final tiebreaker, sort by published date (newer first)
+        const aDate = new Date(a.published_date);
+        const bDate = new Date(b.published_date);
+        return bDate - aDate;
+      });
+
+      setCves(sorted);
+    } catch (error) {
+      setCveError('Something went wrong while loading CVEs');
+    }
+
+    setCveLoading(false);
+  };
+
   const onRefresh = async () => {
     try {
       setLoading(true);
-     
+
       await new Promise(r => setTimeout(r, 700));
-      setRisks(prev => prev); 
+      setRisks(prev => prev);
+      loadActiveCVEs();
     } finally {
       setLoading(false);
     }
   };
 
   const onAdd = () => {
-    
+
   };
+
+  const onCVEPress = (cve) => {
+    navigation.navigate('CVEDetail', { cve });
+  };
+
+  useEffect(() => {
+    loadActiveCVEs();
+  }, []);
 
   return (
     <Screen style={styles.container}>
@@ -151,6 +268,49 @@ export default function Risks() {
             ItemSeparatorComponent={() => <View style={styles.sep} />}
             contentContainerStyle={{ paddingVertical: 6 }}
           />
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.cardHead}>
+          <Text style={styles.heading}>Active CVEs</Text>
+          <TouchableOpacity style={styles.actionBtn} onPress={loadActiveCVEs}>
+            <MaterialCommunityIcons name="refresh" size={20} color="#fff" />
+            <Text style={styles.actionText}>Refresh</Text>
+          </TouchableOpacity>
+        </View>
+
+        {cveLoading && (
+          <View style={styles.loadingWrap}>
+            <ActivityIndicator />
+            <Text style={styles.loadingText}>Loading CVEs…</Text>
+          </View>
+        )}
+
+        {cveError && (
+          <View style={styles.emptyWrap}>
+            <MaterialCommunityIcons name="alert-circle-outline" size={28} color="#2b3338" />
+            <Text style={styles.emptyTitle}>Error loading CVEs</Text>
+            <Text style={styles.emptySub}>{cveError}</Text>
+          </View>
+        )}
+
+        {cves.length > 0 && !cveLoading && (
+          <FlatList
+            data={cves.slice(0, 10)}
+            keyExtractor={(item, index) => item.id || index.toString()}
+            renderItem={({ item }) => <CVERow item={item} onPress={onCVEPress} />}
+            ItemSeparatorComponent={() => <View style={styles.sep} />}
+            contentContainerStyle={{ paddingVertical: 6 }}
+          />
+        )}
+
+        {cves.length === 0 && !cveLoading && !cveError && (
+          <View style={styles.emptyWrap}>
+            <MaterialCommunityIcons name="alert-circle-outline" size={28} color="#2b3338" />
+            <Text style={styles.emptyTitle}>No active CVEs found</Text>
+            <Text style={styles.emptySub}>Scan for vulnerabilities to populate findings.</Text>
+          </View>
         )}
       </View>
 
@@ -238,4 +398,33 @@ const styles = StyleSheet.create({
   emptySub: { fontSize: 12, color: '#283a45' },
   loadingWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
   loadingText: { color: '#1d2a33' },
+
+  cveRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    backgroundColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 6,
+    marginVertical: 1,
+  },
+  cveIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: '#2b3338',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+  cveTitle: {
+    fontWeight: '600',
+    fontSize: 14,
+    color: '#1d2a33',
+  },
+  cveSub: {
+    fontSize: 11,
+    color: '#283a45',
+    marginTop: 1,
+  },
 });
