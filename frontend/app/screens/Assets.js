@@ -1,4 +1,3 @@
-import { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,60 +6,22 @@ import {
   ActivityIndicator,
   Platform,
 } from 'react-native';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as SecureStore from 'expo-secure-store';
 import TopBar from '../components/TopBar';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import ShowDevice from '../components/ShowDevice';
+import { useDevices } from '../hooks/useApi';
 
 
 export default function Assets() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const [loading, setLoading] = useState(false);
-  const [devices, setDevices] = useState([]);
-  const [error, setError] = useState(null);
+  const { data: devices, error, isLoading: loading, mutate: refreshDevices } = useDevices();
 
-  const loadDevices = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-      const token = await SecureStore.getItemAsync('authToken');
-
-      if (!baseUrl || !token) {
-        setError('Missing authentication or server configuration');
-        return;
-      }
-
-      const response = await fetch(`${baseUrl}/access/getdevices`, {
-        method: 'GET',
-        headers: { Cookie: `auth=${token}` },
-      });
-
-      if (!response.ok) {
-        setError(`Failed to load devices: ${response.status}`);
-        return;
-      }
-
-      const devicesData = await response.json();
-      setDevices(Array.isArray(devicesData) ? devicesData : []);
-    } catch {
-      setError('Failed to load devices');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadDevices();
-    }, [loadDevices])
-  );
+  const devicesArray = Array.isArray(devices) ? devices : [];
 
   return (
     <Screen className="bg-background flex-1">
@@ -73,7 +34,7 @@ export default function Assets() {
       <View className="bg-surface rounded-lg mx-lg flex-1 p-lg">
         <View className="flex-row justify-between items-center">
           <Text className="text-text text-title font-semibold text-xl">Discovered Devices</Text>
-          <TouchableOpacity className="bg-text-dark rounded-md px-md py-sm flex-row items-center gap-xs mb-xs" onPress={loadDevices}>
+          <TouchableOpacity className="bg-text-dark rounded-md px-md py-sm flex-row items-center gap-xs mb-xs" onPress={refreshDevices}>
             <MaterialCommunityIcons name="refresh" size={20} color="white" />
             <Text className="text-white text-button font-bold">Refresh</Text>
           </TouchableOpacity>
@@ -82,12 +43,12 @@ export default function Assets() {
         {error && (
           <View className="items-center gap-xs py-lg">
             <MaterialCommunityIcons name="alert-circle" size={28} color="#ef4444" />
-            <Text className="text-status-error text-sm text-center">{error}</Text>
+            <Text className="text-status-error text-sm text-center">{error.message || error}</Text>
           </View>
         )}
 
         <FlatList
-          data={devices}
+          data={devicesArray}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => <ShowDevice {...item} />}
           ListEmptyComponent={

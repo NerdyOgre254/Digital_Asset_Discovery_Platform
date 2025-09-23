@@ -20,6 +20,7 @@ import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
 import TopBar from '../components/TopBar';
 import AppButton from '../components/AppButton';
+import { createApiUser } from '../hooks/useApi';
 
 export default function DashboardPage() {
   const navigation = useNavigation();
@@ -29,7 +30,7 @@ export default function DashboardPage() {
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [generatedPassword, setGeneratedPassword] = useState('');
 
-  const createApiUser = async () => {
+  const handleCreateApiUser = async () => {
     if (!nickname.trim()) {
       Alert.alert('Error', 'Please enter a nickname');
       return;
@@ -38,21 +39,7 @@ export default function DashboardPage() {
     setLoading(true);
 
     try {
-      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-      const token = await SecureStore.getItemAsync('authToken');
-
-      if (!baseUrl || !token) {
-        Alert.alert('Error', 'Missing authentication or server configuration');
-        setLoading(false);
-        return;
-      }
-
-      const response = await fetch(`${baseUrl}/setup/createapiuser?nickname=${encodeURIComponent(nickname)}`, {
-        method: 'POST',
-        headers: { Cookie: `auth=${token}` },
-      });
-
-      const data = await response.json();
+      const data = await createApiUser(nickname);
 
       if (!data.success) {
         Alert.alert('Error', data.error || 'Failed to create API user');
@@ -65,8 +52,8 @@ export default function DashboardPage() {
       setGeneratedPassword(data.password);
       setShowPasswordModal(true);
       setNickname('');
-    } catch {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+    } catch (error) {
+      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
     }
 
     setLoading(false);
@@ -115,7 +102,7 @@ export default function DashboardPage() {
 
             <AppButton
               title={loading ? 'Creating...' : 'Create API User'}
-              onPress={createApiUser}
+              onPress={handleCreateApiUser}
               disabled={loading}
               variant="secondary"
               className="mt-sm min-w-37.5"
