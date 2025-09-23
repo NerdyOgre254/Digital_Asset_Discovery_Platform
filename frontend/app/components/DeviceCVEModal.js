@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Modal, View, StyleSheet } from 'react-native';
+import { Modal, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import DeviceCVEs from './DeviceCVEs';
 
@@ -41,7 +41,7 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
 
       const deviceCves = await response.json();
       setCves(Array.isArray(deviceCves) ? deviceCves : []);
-    } catch (error) {
+    } catch {
       setError('Something went wrong while loading CVEs');
     }
 
@@ -73,8 +73,8 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
       animationType="slide"
       onRequestClose={handleClose}
     >
-      <View style={styles.overlay}>
-        <View style={styles.container}>
+      <View className="flex-1 justify-center items-center bg-modal-overlay">
+        <View className="bg-background-light rounded-lg p-lg m-lg max-w-full max-h-full">
           <DeviceCVEs
             deviceName={getDeviceName()}
             cves={cves}
@@ -89,25 +89,5 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  container: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 10,
-  },
-});
 
 export default DeviceCVEModal;

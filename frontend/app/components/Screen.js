@@ -1,30 +1,22 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-function Screen({ children, style }) {
+function Screen({ children, className = '' }) {
     const insets = useSafeAreaInsets();
 
     return (
-        <View style={[
-            styles.view,
-            style,
-            {
+        <View
+            className={`flex-1 p-md ${className}`}
+            style={{
                 paddingTop: insets.top,
                 paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
                 paddingRight: insets.right,
-                padding: 16,
-            }
-        ]}>
+            }}
+        >
             {children}
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    view: {
-        flex: 1,
-    }
-})
 
 export default Screen;

@@ -1,5 +1,6 @@
-import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
+import { View, TouchableOpacity, Text, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const tabs = [
@@ -13,6 +14,7 @@ const tabs = [
 export default function TaskBar({ active }) {
   const navigation = useNavigation();
   const route = useRoute();
+  const insets = useSafeAreaInsets();
 
   const currentTab = active || route?.name;
 
@@ -23,7 +25,14 @@ export default function TaskBar({ active }) {
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      className="absolute bottom-0 left-0 right-0 items-center bg-taskbar-background border-t border-taskbar-border flex-row justify-around px-xs"
+      style={{
+        paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
+        paddingTop: 12,
+        minHeight: 80
+      }}
+    >
       {tabs.map(tab => {
         const isActive = currentTab === tab.name;
         const color = isActive ? '#4F9CFF' : '#E6EEF2';
@@ -31,16 +40,16 @@ export default function TaskBar({ active }) {
         return (
           <TouchableOpacity
             key={tab.name}
-            style={styles.button}
+            className="items-center flex-1 gap-0.5 justify-center"
             onPress={() => navigateToTab(tab.name)}
           >
             <Icon
               name={tab.icon}
               size={24}
               color={color}
-              style={isActive ? styles.activeIcon : styles.icon}
+              className={`mb-0.5 ${isActive ? 'shadow-text-glow' : ''}`}
             />
-            <Text style={[styles.buttonText, { color }]}>
+            <Text className="text-caption" style={{ color }}>
               {tab.label}
             </Text>
           </TouchableOpacity>
@@ -50,40 +59,3 @@ export default function TaskBar({ active }) {
   );
 }
 
-const styles = StyleSheet.create({
-  activeIcon: {
-    marginBottom: 2,
-    textShadowColor: 'rgba(79,156,255,0.8)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
-  },
-  button: {
-    alignItems: 'center',
-    flex: 1,
-    gap: 2,
-    justifyContent: 'center',
-  },
-  buttonText: {
-    letterSpacing: 0.3,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  container: {
-    alignItems: 'center',
-    backgroundColor: '#222',
-    bottom: 0,
-    borderTopColor: '#444',
-    borderTopWidth: 1,
-    flexDirection: 'row',
-    height: 80,
-    justifyContent: 'space-around',
-    left: 0,
-    padding: 5,
-    paddingBottom: Platform.OS === 'ios' ? 8 : 4,
-    position: 'absolute',
-    right: 0,
-  },
-  icon: {
-    marginBottom: 2,
-  },
-});

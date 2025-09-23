@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
@@ -15,29 +14,29 @@ import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 
 const SEVERITY_COLORS = {
-  LOW:      '#4caf50',
-  MEDIUM:   '#ff9800',
-  HIGH:     '#f44336',
-  CRITICAL: '#b71c1c',
+  LOW:      '#22c55e',
+  MEDIUM:   '#f59e0b',
+  HIGH:     '#ef4444',
+  CRITICAL: '#dc2626',
 };
 
 function SeverityBadge({ level }) {
-  const bg = SEVERITY_COLORS[level] ?? '#607d8b';
+  const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
-      <Text style={styles.badgeText}>{level}</Text>
+    <View className="px-sm py-xs rounded-xs ml-sm" style={{ backgroundColor: bg }}>
+      <Text className="text-white text-caption font-medium">{level}</Text>
     </View>
   );
 }
 
 function TopBar({ title, onBack }) {
   return (
-    <View style={styles.topBar}>
-      <View style={styles.side}>
+    <View className="flex-row items-center min-h-12 mb-4">
+      <View className="w-25 flex-row items-center">
         <BackButton label="< Back" onPress={onBack} />
       </View>
-      <Text style={styles.topTitle}>{title}</Text>
-      <View style={[styles.side, styles.right]} />
+      <Text className="text-title-large flex-1 text-center font-bold">{title}</Text>
+      <View className="w-25 flex-row items-center justify-end" />
     </View>
   );
 }
@@ -76,7 +75,7 @@ export default function CVEDetail() {
 
       const devices = await response.json();
       setAffectedDevices(devices || []);
-    } catch (err) {
+    } catch {
       setError('Failed to load affected devices');
     } finally {
       setLoading(false);
@@ -88,81 +87,81 @@ export default function CVEDetail() {
   }, [loadAffectedDevices]);
 
   return (
-    <Screen style={styles.container}>
+    <Screen className="bg-background flex-1">
       <TopBar title="CVE Details" onBack={() => navigation.goBack()} />
 
-      <ScrollView style={styles.scrollContainer}>
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.cveId}>{cve.id}</Text>
+      <ScrollView className="flex-1">
+        <View className="bg-surface rounded-lg m-lg p-lg">
+          <View className="flex-row justify-between items-center mb-lg">
+            <Text className="text-text-dark text-title font-bold flex-1">{cve.id}</Text>
             <SeverityBadge level={cve.base_severity} />
           </View>
 
-          <View style={styles.scoreSection}>
-            <Text style={styles.sectionTitle}>CVSS Score</Text>
-            <Text style={styles.score}>{cve.base_score}/10</Text>
+          <View className="items-center mb-lg py-md bg-overlay rounded-md">
+            <Text className="text-text-dark text-body font-bold mb-sm uppercase">CVSS Score</Text>
+            <Text className="text-text-dark text-4xl font-bold">{cve.base_score}/10</Text>
           </View>
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Description</Text>
-            <Text style={styles.description}>{cve.description}</Text>
+          <View className="mb-lg">
+            <Text className="text-text-dark text-body font-bold mb-sm uppercase">Description</Text>
+            <Text className="text-text-light text-body-small leading-5">{cve.description}</Text>
           </View>
 
           {cve.vector_string && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Attack Vector</Text>
-              <Text style={styles.vectorString}>{cve.vector_string}</Text>
+            <View className="mb-lg">
+              <Text className="text-text-dark text-body font-bold mb-sm uppercase">Attack Vector</Text>
+              <Text className="text-text-light text-caption font-mono bg-overlay p-sm rounded-xs">{cve.vector_string}</Text>
             </View>
           )}
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Timeline</Text>
-            <Text style={styles.dateText}>
+          <View className="mb-lg">
+            <Text className="text-text-dark text-body font-bold mb-sm uppercase">Timeline</Text>
+            <Text className="text-text-light text-body-small mb-xs">
               Published: {new Date(cve.published_date).toLocaleDateString()}
             </Text>
-            <Text style={styles.dateText}>
+            <Text className="text-text-light text-body-small mb-xs">
               Modified: {new Date(cve.modified_date).toLocaleDateString()}
             </Text>
           </View>
 
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Affected Devices</Text>
+          <View className="mb-lg">
+            <View className="flex-row justify-between items-center mb-sm">
+              <Text className="text-text-dark text-body font-bold uppercase">Affected Devices</Text>
               <TouchableOpacity onPress={loadAffectedDevices} disabled={loading}>
                 <MaterialCommunityIcons
                   name={loading ? 'loading' : 'refresh'}
                   size={20}
-                  color="#2b3338"
+                  color="#374151"
                 />
               </TouchableOpacity>
             </View>
 
             {loading && (
-              <View style={styles.loadingWrap}>
+              <View className="flex-row items-center justify-center gap-sm py-sm">
                 <ActivityIndicator size="small" />
-                <Text style={styles.loadingText}>Loading devices...</Text>
+                <Text className="text-text-light text-body-small">Loading devices...</Text>
               </View>
             )}
 
             {error && (
-              <Text style={styles.errorText}>{error}</Text>
+              <Text className="text-status-error text-body-small italic">{error}</Text>
             )}
 
             {!loading && !error && affectedDevices.length === 0 && (
-              <Text style={styles.noDevicesText}>No affected devices found</Text>
+              <Text className="text-text-secondary text-body-small italic">No affected devices found</Text>
             )}
 
             {!loading && !error && affectedDevices.length > 0 && (
-              <View style={styles.devicesList}>
+              <View className="gap-sm">
                 {affectedDevices.map((device, index) => (
-                  <View key={index} style={styles.deviceRow}>
-                    <View style={styles.deviceIcon}>
-                      <MaterialCommunityIcons name="laptop" size={16} color="#fff" />
+                  <View key={index} className="flex-row items-center bg-overlay p-sm rounded-md">
+                    <View className="w-xl h-xl rounded-xs bg-text-dark items-center justify-center mr-sm">
+                      <MaterialCommunityIcons name="laptop" size={16} color="white" />
                     </View>
-                    <View style={styles.deviceInfo}>
-                      <Text style={styles.deviceName}>{device.hostname || 'Unknown'}</Text>
-                      <Text style={styles.deviceIp}>{device.ipfour}</Text>
-                      <Text style={styles.deviceCpe}>CPE: {device.matched_cpe}</Text>
+                    <View className="flex-1">
+                      <Text className="text-text-dark text-body-small font-semibold">{device.hostname || 'Unknown'}</Text>
+                      <Text className="text-text-light text-caption mt-0.5">{device.ipfour}</Text>
+                      <Text className="text-text-secondary text-caption mt-0.5">CPE: {device.matched_cpe}</Text>
                     </View>
                   </View>
                 ))}
@@ -175,171 +174,3 @@ export default function CVEDetail() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#48585fff',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
-  scrollContainer: {
-    flex: 1,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 48,
-    marginBottom: 16,
-  },
-  side: {
-    width: 100,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  right: {
-    justifyContent: 'flex-end',
-  },
-  topTitle: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  cveId: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1d2a33',
-    flex: 1,
-  },
-  badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    marginLeft: 12,
-  },
-  badgeText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 12,
-  },
-  scoreSection: {
-    alignItems: 'center',
-    marginBottom: 20,
-    paddingVertical: 16,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    borderRadius: 8,
-  },
-  score: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#1d2a33',
-  },
-  section: {
-    marginBottom: 20,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1d2a33',
-    marginBottom: 8,
-    textTransform: 'uppercase',
-  },
-  description: {
-    fontSize: 14,
-    color: '#283a45',
-    lineHeight: 20,
-  },
-  vectorString: {
-    fontSize: 12,
-    color: '#283a45',
-    fontFamily: 'monospace',
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    padding: 8,
-    borderRadius: 4,
-  },
-  dateText: {
-    fontSize: 14,
-    color: '#283a45',
-    marginBottom: 4,
-  },
-  loadingWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
-  },
-  loadingText: {
-    color: '#283a45',
-    fontSize: 14,
-  },
-  errorText: {
-    color: '#d32f2f',
-    fontSize: 14,
-    fontStyle: 'italic',
-  },
-  noDevicesText: {
-    color: '#666',
-    fontSize: 14,
-    fontStyle: 'italic',
-  },
-  devicesList: {
-    gap: 8,
-  },
-  deviceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    padding: 12,
-    borderRadius: 8,
-  },
-  deviceIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    backgroundColor: '#2b3338',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  deviceInfo: {
-    flex: 1,
-  },
-  deviceName: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1d2a33',
-  },
-  deviceIp: {
-    fontSize: 12,
-    color: '#283a45',
-    marginTop: 2,
-  },
-  deviceCpe: {
-    fontSize: 10,
-    color: '#666',
-    marginTop: 2,
-  },
-});

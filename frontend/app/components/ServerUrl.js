@@ -15,7 +15,7 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
           setValue(saved);
           if (onBaseUrlChange) onBaseUrlChange(saved);
         }
-      } catch (err) {
+      } catch {
         // Ignore errors loading saved URL
       }
     })();
@@ -38,34 +38,30 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
   };
 
   return (
-    <View style={[{ gap: 6 }, style]}>
-      <Text style={{ fontWeight: "600" }}>API Base URL</Text>
+    <View className="gap-xs" style={style}>
+      <Text className="text-body font-semibold">API Base URL</Text>
       <TextInput
         value={value}
         onChangeText={setValue}
         placeholder="e.g. http://192.168.0.49"
         autoCapitalize="none"
         inputMode="url"
-        style={{
-          borderWidth: 1,
-          borderColor: "#ccc",
-          borderRadius: 8,
-          padding: 10,
-        }}
+        className="border border-grey-light rounded-md bg-white text-text px-md py-sm"
       />
       <TouchableOpacity
         onPress={save}
-        style={{ padding: 10, backgroundColor: '#363b36ff', borderRadius: 8 }}
+        className="bg-grey-icon rounded-md py-sm px-md"
       >
-        <Text style={{ color: "#fff", textAlign: "center" }}>
+        <Text className="text-button text-white text-center">
           Save Base URL
         </Text>
       </TouchableOpacity>
       {msg ? (
-        <Text style={{ color: msg.includes("Saved") ? "green" : "red" }}>
+        <Text className="text-body-small" style={{ color: msg.includes("Saved") ? "#4caf50" : "#d32f2f" }}>
           {msg}
         </Text>
       ) : null}
     </View>
   );
 }
+

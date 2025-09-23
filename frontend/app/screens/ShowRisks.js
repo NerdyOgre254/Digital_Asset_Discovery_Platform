@@ -3,10 +3,11 @@ import {
   View,
   TouchableOpacity,
   Text,
-  StyleSheet,
   ActivityIndicator,
   ScrollView,
+  Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -16,18 +17,18 @@ import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
 
 const SEVERITY_COLORS = {
-  LOW: '#4caf50',
-  MEDIUM: '#ff9800',
-  HIGH: '#f44336',
-  CRITICAL: '#b71c1c',
+  LOW: '#22c55e',
+  MEDIUM: '#f59e0b',
+  HIGH: '#ef4444',
+  CRITICAL: '#dc2626',
 };
 
 function SeverityBadge({ level }) {
   if (!level) return null;
-  const bg = SEVERITY_COLORS[level] ?? '#607d8b';
+  const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
-      <Text style={styles.badgeText}>{level}</Text>
+    <View className="px-sm py-0.5 rounded-xs ml-sm mr-xs" style={{ backgroundColor: bg }}>
+      <Text className="text-white text-caption font-semibold">{level}</Text>
     </View>
   );
 }
@@ -47,22 +48,23 @@ function CVERow({ item, onPress }) {
   }
 
   return (
-    <TouchableOpacity style={styles.cveRow} onPress={() => onPress(item)}>
-      <View style={styles.cveIcon}>
-        <MaterialCommunityIcons name="alert" size={16} color="#fff" />
+    <TouchableOpacity className="flex-row items-center py-sm px-xs bg-overlay rounded-xs my-px" onPress={() => onPress(item)}>
+      <View className="w-7 h-7 rounded-xs bg-text-dark items-center justify-center mr-sm">
+        <MaterialCommunityIcons name="alert" size={16} color="white" />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.cveTitle}>{item.id}</Text>
-        {subText ? <Text style={styles.cveSub}>{subText}</Text> : null}
+      <View className="flex-1">
+        <Text className="text-text-dark text-body-small font-semibold">{item.id}</Text>
+        {subText ? <Text className="text-text-light text-xs mt-px">{subText}</Text> : null}
       </View>
       {hasSeverity && <SeverityBadge level={item.base_severity} />}
-      <MaterialCommunityIcons name="chevron-right" size={20} color="#666" />
+      <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
     </TouchableOpacity>
   );
 }
 
 export default function ShowRisks() {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const [data, setData] = useState(null);
   const [cves, setCves] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -97,7 +99,7 @@ export default function ShowRisks() {
 
       const result = await response.json();
       setData(result);
-    } catch (error) {
+    } catch {
       setError('Something went wrong while loading vulnerabilities');
     }
 
@@ -152,7 +154,7 @@ export default function ShowRisks() {
       });
 
       setCves(sorted);
-    } catch (error) {
+    } catch {
       setCveError('Something went wrong while loading CVEs');
     }
 
@@ -174,7 +176,7 @@ export default function ShowRisks() {
   }, []);
 
   return (
-    <Screen style={styles.container}>
+    <Screen className="bg-background flex-1">
       <TopBar
         title="Security Risks"
         onBack={() => navigation.goBack()}
@@ -182,10 +184,17 @@ export default function ShowRisks() {
         onSettings={() => {}}
       />
 
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Vulnerability Overview</Text>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          alignItems: 'center',
+          paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+          <View className="flex-row justify-between items-center mb-md w-full">
+            <Text className="text-text text-title-small font-bold">Vulnerability Overview</Text>
             <TouchableOpacity
               onPress={refreshAll}
               disabled={loading || cveLoading}
@@ -194,17 +203,17 @@ export default function ShowRisks() {
               <MaterialCommunityIcons
                 name={loading || cveLoading ? 'loading' : 'refresh'}
                 size={22}
-                color="#333"
+                color="#6b7280"
               />
             </TouchableOpacity>
           </View>
 
           {loading && (
-            <ActivityIndicator size="large" color="#48585fff" style={styles.spinner} />
+            <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
           )}
 
           {error && (
-            <Text style={styles.error}>Error: {error}</Text>
+            <Text className="text-status-error text-body my-lg text-center">Error: {error}</Text>
           )}
 
           {data && !loading && (
@@ -212,25 +221,25 @@ export default function ShowRisks() {
           )}
 
           {!data && !loading && !error && (
-            <Text style={styles.placeholder}>No vulnerability data available</Text>
+            <Text className="text-text-secondary text-body italic my-lg text-center">No vulnerability data available</Text>
           )}
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Active CVEs</Text>
+        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+          <View className="flex-row justify-between items-center mb-md w-full">
+            <Text className="text-text text-title-small font-bold">Active CVEs</Text>
           </View>
 
           {cveLoading && (
-            <ActivityIndicator size="large" color="#48585fff" style={styles.spinner} />
+            <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
           )}
 
           {cveError && (
-            <Text style={styles.error}>Error: {cveError}</Text>
+            <Text className="text-status-error text-body my-lg text-center">Error: {cveError}</Text>
           )}
 
           {cves.length > 0 && !cveLoading && (
-            <View style={styles.cveList}>
+            <View className="gap-px w-full">
               {cves.slice(0, 10).map((cve, index) => (
                 <CVERow key={cve.id || index} item={cve} onPress={onCVEPress} />
               ))}
@@ -238,7 +247,7 @@ export default function ShowRisks() {
           )}
 
           {cves.length === 0 && !cveLoading && !cveError && (
-            <Text style={styles.placeholder}>No active CVEs found</Text>
+            <Text className="text-text-secondary text-body italic my-lg text-center">No active CVEs found</Text>
           )}
         </View>
       </ScrollView>
@@ -247,100 +256,4 @@ export default function ShowRisks() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    maxWidth: 370,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-    width: '100%',
-  },
-  container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    alignItems: 'center',
-  },
-  error: {
-    color: '#d32f2f',
-    fontSize: 16,
-    marginVertical: 20,
-    textAlign: 'center',
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  placeholder: {
-    color: '#666',
-    fontSize: 16,
-    fontStyle: 'italic',
-    marginVertical: 20,
-    textAlign: 'center',
-  },
-  spinner: {
-    marginVertical: 20,
-  },
-  title: {
-    color: '#333',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  cveList: {
-    gap: 1,
-  },
-  cveRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    borderRadius: 6,
-    marginVertical: 1,
-  },
-  cveIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    backgroundColor: '#2b3338',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  cveTitle: {
-    fontWeight: '600',
-    fontSize: 14,
-    color: '#1d2a33',
-  },
-  cveSub: {
-    fontSize: 11,
-    color: '#283a45',
-    marginTop: 1,
-  },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-    marginLeft: 8,
-    marginRight: 4,
-  },
-  badgeText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 10,
-  },
-});
 

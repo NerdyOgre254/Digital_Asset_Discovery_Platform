@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ActivityIndicator,
   FlatList,
 } from 'react-native';
@@ -43,32 +42,32 @@ export default function ScanDetailsPage({ route }) {
   }, [id]);
 
   return (
-    <Screen style={styles.container}>
+    <Screen className="bg-background flex-1">
       {/* 🔹 Header bar with back button and title */}
-      <View style={styles.topBar}>
+      <View className="flex-row items-center mb-sm">
         <BackButton fallbackRoute="Scans" />
-        <Text style={styles.topTitle}>Scan #{id}</Text>
+        <Text className="text-white text-title font-bold ml-sm">Scan #{id}</Text>
       </View>
 
       {loading && <ActivityIndicator size="large" />}
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text className="text-status-error mt-sm">{error}</Text> : null}
 
       {scan && (
-        <View style={styles.section}>
-          <Text style={styles.meta}>
+        <View className="bg-surface rounded-lg p-md gap-sm">
+          <Text className="text-text">
             Target: {scan.target || '—'}   {'  '} Mode: {scan.mode || '—'}
           </Text>
-          <Text style={styles.meta}>
+          <Text className="text-text">
             Started:{' '}
             {scan.started ? new Date(scan.started).toLocaleString() : '—'}
           </Text>
-          <Text style={styles.meta}>
+          <Text className="text-text">
             Finished:{' '}
             {scan.finished ? new Date(scan.finished).toLocaleString() : '—'}
           </Text>
 
-          <Text style={[styles.heading, { marginTop: 16 }]}>Devices</Text>
+          <Text className="text-body-large font-bold mt-4">Devices</Text>
           <FlatList
             data={Array.isArray(scan.hosts) ? scan.hosts : []}
             keyExtractor={(item, idx) =>
@@ -82,11 +81,11 @@ export default function ScanDetailsPage({ route }) {
                 parts.push(`Open: ${item.ports.join(', ')}`);
               }
               return (
-                <View style={styles.card}>
-                  <Text style={styles.title}>
+                <View className="bg-scan-light-background rounded-md p-sm mt-sm">
+                  <Text className="font-bold">
                     Device {index + 1} — {item?.hostname || item?.ipv4 || 'unknown'}
                   </Text>
-                  <Text style={styles.sub}>
+                  <Text className="text-text mt-xs">
                     {parts.join('  |  ') || 'No details'}
                   </Text>
                 </View>
@@ -100,51 +99,3 @@ export default function ScanDetailsPage({ route }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    padding: 16,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  topTitle: {
-    color: '#fff',
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginLeft: 8,
-  },
-  section: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 16,
-    gap: 8,
-  },
-  meta: {
-    color: '#111',
-  },
-  heading: {
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  card: {
-    backgroundColor: '#e9eef7',
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 10,
-  },
-  title: {
-    fontWeight: 'bold',
-  },
-  sub: {
-    color: '#333',
-    marginTop: 4,
-  },
-  error: {
-    color: 'maroon',
-    marginTop: 8,
-  },
-});
