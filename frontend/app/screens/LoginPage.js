@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Toast from 'react-native-toast-message';
 
 import { login } from '../hooks/useApi';
 
@@ -42,9 +43,15 @@ export default function LoginPage() {
 
     try {
       await login(username, password);
-      Alert.alert('Success', 'Logged in successfully!', [
-        { text: 'OK', onPress: () => navigation.replace('Dashboard') },
-      ]);
+      Toast.show({
+        type: 'success',
+        text1: 'Login Successful',
+        text2: 'Welcome back!',
+        visibilityTime: 2000,
+      });
+      setTimeout(() => {
+        navigation.replace('Dashboard');
+      }, 500);
     } catch (error) {
       const message = error.message || 'Login failed';
       setErrorMsg(message);

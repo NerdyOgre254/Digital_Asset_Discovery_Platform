@@ -3,6 +3,7 @@ import "./global.css";
 import { createStaticNavigation } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 
 import LoginScreen from "./screens/LoginScreen";
 import LoginPage from "./screens/LoginPage";
@@ -44,6 +45,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <Navigation />
+      <Toast />
     </SafeAreaProvider>
   );
 }
