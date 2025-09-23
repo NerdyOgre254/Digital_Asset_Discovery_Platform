@@ -1,62 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
 import { Modal, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import DeviceCVEs from './DeviceCVEs';
+import { useDeviceCVEs } from '../hooks/useApi';
 
 const DeviceCVEModal = ({ visible, onClose, device }) => {
-  const [cves, setCves] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const loadDeviceCVEs = useCallback(async () => {
-    if (!device?.id) return;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-      const token = await SecureStore.getItemAsync('authToken');
-
-      if (!baseUrl || !token) {
-        setError('Missing authentication or server configuration');
-        setLoading(false);
-        return;
-      }
-
-      const response = await fetch(`${baseUrl}/access/devices/${device.id}/cves`, {
-        method: 'GET',
-        headers: { Cookie: `auth=${token}` },
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          setCves([]);
-        } else {
-          setError(`Failed to load CVEs: ${response.status}`);
-        }
-        setLoading(false);
-        return;
-      }
-
-      const deviceCves = await response.json();
-      setCves(Array.isArray(deviceCves) ? deviceCves : []);
-    } catch {
-      setError('Something went wrong while loading CVEs');
-    }
-
-    setLoading(false);
-  }, [device?.id]);
-
-  useEffect(() => {
-    if (visible && device?.id) {
-      loadDeviceCVEs();
-    }
-  }, [visible, device?.id, loadDeviceCVEs]);
+  const { data: cves, error, isLoading: loading, mutate: refreshCVEs } = useDeviceCVEs(visible && device?.id ? device.id : null);
+  const cvesArray = Array.isArray(cves) ? cves : [];
 
   const handleClose = () => {
-    setCves([]);
-    setError(null);
     onClose();
   };
 
@@ -77,10 +27,10 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
         <View className="bg-background-light rounded-lg p-lg m-lg max-w-full max-h-full">
           <DeviceCVEs
             deviceName={getDeviceName()}
-            cves={cves}
+            cves={cvesArray}
             loading={loading}
-            error={error}
-            onRefresh={loadDeviceCVEs}
+            error={error?.message || error}
+            onRefresh={refreshCVEs}
             onClose={handleClose}
           />
         </View>

@@ -17,8 +17,8 @@ import { useNavigation } from "@react-navigation/native";
 import BackButton from "../components/BackButton";
 import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
-import * as SecureStore from "expo-secure-store";
 import DatabaseIcon from "../components/DatabaseIcon";
+import { checkBackendHealth, createDatabase, login } from "../hooks/useApi";
 
 export default function FirstSetupScreen() {
   const navigation = useNavigation();
@@ -37,22 +37,10 @@ export default function FirstSetupScreen() {
   const [checking, setChecking] = useState(false);
 
   const checkBackend = async () => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    if (!BASE_URL) return setHealth("fail");
-    const url = BASE_URL + "/setup/doesexist";
     try {
       setChecking(true);
-
-      const r = await fetch(url);
-      await r.text();
-
-      if (r.status < 500) {
-        setHealth("ok");
-        setChecking(false);
-        return;
-      }
-
-      setHealth("fail");
+      await checkBackendHealth();
+      setHealth("ok");
     } catch {
       setHealth("fail");
     } finally {
@@ -60,50 +48,12 @@ export default function FirstSetupScreen() {
     }
   };
 
-  const createDB = async (username, password) => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    const url = BASE_URL + `/setup/createdb`;
-    const headers = {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Accept: "text/plain, application/json",
-    };
-
-    const body =
-      `username=${encodeURIComponent(username.trim())}` +
-      `&password=${encodeURIComponent(password)}`;
-
-    const res = await fetch(url, { method: "POST", headers, body });
-    const text = await res.text();
-    return { ok: res.ok, status: res.status, text };
-  };
-
   const getToken = async ({ username, password }) => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    
     try {
-      const body = new URLSearchParams();
-      body.append('username', username);
-      body.append('password', password);
-
-      const res = await fetch(`${BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
-      });
-
-      const data = await res.json();
-
-      if (!data.success || !data.token) {
-        throw new Error(data.error || 'Login failed');
-      }
-
-      //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
-      await SecureStore.setItemAsync('authToken', data.token);
-
+      await login(username, password);
       Alert.alert('Success', 'Authentication token retrieved!', [
         { text: 'OK', onPress: () => navigation.replace('Dashboard') },
       ]);
-
     } catch (e) {
       const msg = e?.message || 'Login failed';
       setErrorMsg(msg);
@@ -113,16 +63,8 @@ export default function FirstSetupScreen() {
 
 
   const onSubmit = async ({ username, password, confirmPassword }) => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
     setErrorMsg(null);
 
-    if (!BASE_URL) {
-      Alert.alert(
-        "Config error",
-        "Set EXPO_PUBLIC_API_BASE to your LAN IP and restart Expo.",
-      );
-      return;
-    }
     if (!username?.trim() || !password) {
       Alert.alert("Error", "Username and password are required");
       return;
@@ -133,9 +75,7 @@ export default function FirstSetupScreen() {
     }
 
     try {
-      const { ok, status, text } = await createDB(username, password);
-      if (!ok) throw new Error(text || `HTTP ${status}`);
-
+      await createDatabase(username, password);
       Alert.alert("Success", "User created successfully!", [
         { text: "OK", onPress: () => getToken({ username, password }) },
       ]);
@@ -153,10 +93,10 @@ export default function FirstSetupScreen() {
         <BackButton fallbackRoute="Home" className="self-start ml-sm mt-md" />
         <ScrollView contentContainerStyle={{ alignItems: 'center', flexGrow: 1, justifyContent: 'center', paddingBottom: 24 }}>
           <DatabaseIcon title="Create Database" />
-          <View className="bg-surface rounded-lg p-lg mb-xl mt-xs w-87.5 items-center">
+          <View className="bg-surface rounded-lg p-lg mb-xl mt-xs mx-lg items-center">
             <ServerUrl />
             {/* Tiny backend status row */}
-            <View className="flex-row items-center justify-between mb-sm w-87.5">
+            <View className="flex-row items-center justify-between mb-sm w-full">
               <TouchableOpacity onPress={checkBackend} disabled={checking}>
                 <Text className="text-status-success mt-sm underline">{checking ? "Checking server…" : "Check backend status"}</Text>
               </TouchableOpacity>
@@ -172,7 +112,7 @@ export default function FirstSetupScreen() {
             </View>
           </View>
 
-          <View className="bg-surface rounded-lg p-lg ml-lg w-87.5 items-center">
+          <View className="bg-surface rounded-lg p-lg mx-lg items-center">
             <Text className="text-text text-body pl-sm self-start">Username</Text>
             <Controller
               control={control}
@@ -180,8 +120,8 @@ export default function FirstSetupScreen() {
               rules={{ required: "Username is required" }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
-                  placeholder="Username"
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
+                  placeholder="Enter username"
                   autoCapitalize="none"
                   value={value}
                   onChangeText={onChange}
@@ -205,8 +145,8 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
-                  placeholder="Password"
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
+                  placeholder="Enter password"
                   secureTextEntry
                   autoCapitalize="none"
                   value={value}
@@ -232,7 +172,7 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
                   placeholder="Confirm password"
                   secureTextEntry
                   autoCapitalize="none"

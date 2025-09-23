@@ -1,4 +1,3 @@
-import { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,10 +7,10 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as SecureStore from 'expo-secure-store';
 
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
+import { useAffectedDevices } from '../hooks/useApi';
 
 const SEVERITY_COLORS = {
   LOW:      '#22c55e',
@@ -46,45 +45,8 @@ export default function CVEDetail() {
   const route = useRoute();
   const { cve } = route.params;
 
-  const [affectedDevices, setAffectedDevices] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const loadAffectedDevices = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-      const token = await SecureStore.getItemAsync('authToken');
-
-      if (!baseUrl || !token) {
-        setError('Missing authentication or server configuration');
-        return;
-      }
-
-      const response = await fetch(`${baseUrl}/access/cves/${cve.id}/devices`, {
-        method: 'GET',
-        headers: { Cookie: `auth=${token}` },
-      });
-
-      if (!response.ok) {
-        setError(`Failed to load affected devices: ${response.status}`);
-        return;
-      }
-
-      const devices = await response.json();
-      setAffectedDevices(devices || []);
-    } catch {
-      setError('Failed to load affected devices');
-    } finally {
-      setLoading(false);
-    }
-  }, [cve.id]);
-
-  useEffect(() => {
-    loadAffectedDevices();
-  }, [loadAffectedDevices]);
+  const { data: affectedDevices, error, isLoading: loading, mutate: refreshDevices } = useAffectedDevices(cve.id);
+  const devicesArray = Array.isArray(affectedDevices) ? affectedDevices : [];
 
   return (
     <Screen className="bg-background flex-1">
@@ -127,7 +89,7 @@ export default function CVEDetail() {
           <View className="mb-lg">
             <View className="flex-row justify-between items-center mb-sm">
               <Text className="text-text-dark text-body font-bold uppercase">Affected Devices</Text>
-              <TouchableOpacity onPress={loadAffectedDevices} disabled={loading}>
+              <TouchableOpacity onPress={refreshDevices} disabled={loading}>
                 <MaterialCommunityIcons
                   name={loading ? 'loading' : 'refresh'}
                   size={20}
@@ -144,16 +106,16 @@ export default function CVEDetail() {
             )}
 
             {error && (
-              <Text className="text-status-error text-body-small italic">{error}</Text>
+              <Text className="text-status-error text-body-small italic">{error.message || error}</Text>
             )}
 
-            {!loading && !error && affectedDevices.length === 0 && (
+            {!loading && !error && devicesArray.length === 0 && (
               <Text className="text-text-secondary text-body-small italic">No affected devices found</Text>
             )}
 
-            {!loading && !error && affectedDevices.length > 0 && (
+            {!loading && !error && devicesArray.length > 0 && (
               <View className="gap-sm">
-                {affectedDevices.map((device, index) => (
+                {devicesArray.map((device, index) => (
                   <View key={index} className="flex-row items-center bg-overlay p-sm rounded-md">
                     <View className="w-xl h-xl rounded-xs bg-text-dark items-center justify-center mr-sm">
                       <MaterialCommunityIcons name="laptop" size={16} color="white" />

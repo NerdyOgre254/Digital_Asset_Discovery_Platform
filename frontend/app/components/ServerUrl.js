@@ -46,7 +46,7 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
         placeholder="e.g. http://192.168.0.49"
         autoCapitalize="none"
         inputMode="url"
-        className="border border-grey-light rounded-md bg-white text-text px-md py-sm"
+        className="border border-grey-light rounded-md bg-white text-text px-md py-sm w-80"
       />
       <TouchableOpacity
         onPress={save}

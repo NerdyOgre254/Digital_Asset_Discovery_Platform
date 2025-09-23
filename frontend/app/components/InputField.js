@@ -9,7 +9,7 @@ function InputField({
   onSubmitEditing,
   ...props
 }) {
-  const inputClasses = `bg-white border border-border rounded-sm px-sm py-sm h-12 ${className}`;
+  const inputClasses = `bg-white border border-border rounded-sm px-sm py-sm h-12 w-80 ${className}`;
 
   return (
     <TextInput

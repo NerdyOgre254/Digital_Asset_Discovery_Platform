@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -9,7 +9,6 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as SecureStore from 'expo-secure-store';
 import Screen from '../components/Screen';
 import { useNavigation } from '@react-navigation/native';
 import Taskbar from '../components/Taskbar';
@@ -18,62 +17,16 @@ import InputField from '../components/InputField';
 import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 import TopBar from '../components/TopBar';
-const API_PATHS = {
-  start: '/scan/start',
-  history: '/scan/history',
-};
-
-const fetchAPI = async (path) => {
-  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
-  const token = await SecureStore.getItemAsync('authToken');
-
-  if (!baseUrl || !token) {
-    throw new Error('Server URL or authentication not configured');
-  }
-
-  const response = await fetch(`${baseUrl}${path}`, {
-    headers: { Cookie: `auth=${token}` },
-  });
-  if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new Error(`${path} failed: ${response.status} ${text}`);
-  }
-  return response.json();
-};
-
+import { useScanHistory } from '../hooks/useApi';
 export default function Scans() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const [firstIP, setFirstIP] = useState('');
   const [lastIP, setLastIP] = useState('');
   const [scanMode, setScanMode] = useState('quick');
-  const [history, setHistory] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [refreshing, setRefreshing] = useState(false);
 
-  const loadHistory = async () => {
-    try {
-      setError(null);
-      const data = await fetchAPI(API_PATHS.history);
-      setHistory(Array.isArray(data) ? data : []);
-    } catch (e) {
-      setError(e.message);
-      setHistory([]);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    loadHistory();
-  }, []);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadHistory();
-  };
+  const { data: history, error, isLoading: loading, mutate: refreshHistory } = useScanHistory();
+  const historyArray = Array.isArray(history) ? history : [];
 
 
   return (
@@ -125,14 +78,14 @@ export default function Scans() {
           <Text className="text-text text-caption self-start">Quick = basic scan • Full = comprehensive scan</Text>
 
           <ScanButton title="Scan" onPress={() => {}} disabled={true} />
-          {error ? <Text className="text-status-error mt-sm self-start">{error}</Text> : null}
+          {error ? <Text className="text-status-error mt-sm self-start">{error.message || error}</Text> : null}
         </View>
 
 
         <View className="bg-surface rounded-lg p-lg m-lg w-full items-center gap-sm">
           <View className="self-stretch flex-row justify-between items-center">
             <Text className="text-text text-title-small font-bold mb-sm">Previous Scans</Text>
-            <TouchableOpacity onPress={loadHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <TouchableOpacity onPress={refreshHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <MaterialCommunityIcons name="refresh" size={22} />
             </TouchableOpacity>
           </View>
@@ -142,12 +95,12 @@ export default function Scans() {
           {!loading && (
             <FlatList
               className="max-h-75 self-stretch"
-              data={history}
+              data={historyArray}
               keyExtractor={(item) => String(item.id)}
               contentContainerStyle={{
                 paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
               }}
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+              refreshControl={<RefreshControl refreshing={loading} onRefresh={refreshHistory} />}
               renderItem={({ item }) => {
                 const started = new Date(item.started_at);
                 const finished = item.completed_at ? new Date(item.completed_at) : null;

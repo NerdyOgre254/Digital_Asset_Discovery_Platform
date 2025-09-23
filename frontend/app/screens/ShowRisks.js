@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -8,13 +7,13 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
+import { useRisks, useActiveCVEs } from '../hooks/useApi';
 
 const SEVERITY_COLORS = {
   LOW: '#22c55e',
@@ -65,115 +64,35 @@ function CVERow({ item, onPress }) {
 export default function ShowRisks() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const [data, setData] = useState(null);
-  const [cves, setCves] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [cveLoading, setCveLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [cveError, setCveError] = useState(null);
 
-  const loadVulnerabilities = async () => {
-    setLoading(true);
-    setError(null);
+  const { data, error, isLoading: loading, mutate: refreshRisks } = useRisks();
+  const { data: cveData, error: cveError, isLoading: cveLoading, mutate: refreshCVEs } = useActiveCVEs();
 
-    try {
-      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-      const token = await SecureStore.getItemAsync('authToken');
+  // Sort CVEs by severity, score, and date
+  const sortedCVEs = (cveData || []).sort((a, b) => {
+    const severityOrder = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
 
-      if (!baseUrl || !token) {
-        setError('Missing authentication or server configuration');
-        setLoading(false);
-        return;
-      }
+    const aSev = severityOrder[a.base_severity] || 0;
+    const bSev = severityOrder[b.base_severity] || 0;
+    if (aSev !== bSev) return bSev - aSev;
 
-      const response = await fetch(`${baseUrl}/access/devices/vulnerable`, {
-        method: 'GET',
-        headers: { Cookie: `auth=${token}` },
-      });
+    const aScore = parseFloat(a.base_score) || 0;
+    const bScore = parseFloat(b.base_score) || 0;
+    if (aScore !== bScore) return bScore - aScore;
 
-      if (!response.ok) {
-        setError(`Failed to load vulnerabilities: ${response.status}`);
-        setLoading(false);
-        return;
-      }
-
-      const result = await response.json();
-      setData(result);
-    } catch {
-      setError('Something went wrong while loading vulnerabilities');
-    }
-
-    setLoading(false);
-  };
-
-  const loadActiveCVEs = async () => {
-    setCveLoading(true);
-    setCveError(null);
-
-    try {
-      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-      const token = await SecureStore.getItemAsync('authToken');
-
-      if (!baseUrl || !token) {
-        setCveError('Missing authentication or server configuration');
-        setCveLoading(false);
-        return;
-      }
-
-      const response = await fetch(`${baseUrl}/access/cves?limit=20`, {
-        method: 'GET',
-        headers: { Cookie: `auth=${token}` },
-      });
-
-      if (!response.ok) {
-        setCveError(`Failed to load CVEs: ${response.status}`);
-        setCveLoading(false);
-        return;
-      }
-
-      const result = await response.json();
-
-      // Sort by severity (most severe first), then by score, then by published date
-      const sorted = (result || []).sort((a, b) => {
-        const severityOrder = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
-
-        // Primary sort: severity level
-        const aSev = severityOrder[a.base_severity] || 0;
-        const bSev = severityOrder[b.base_severity] || 0;
-        if (aSev !== bSev) return bSev - aSev;
-
-        // Secondary sort: CVSS score
-        const aScore = parseFloat(a.base_score) || 0;
-        const bScore = parseFloat(b.base_score) || 0;
-        if (aScore !== bScore) return bScore - aScore;
-
-        // Tertiary sort: published date (newer first)
-        const aDate = new Date(a.published_date);
-        const bDate = new Date(b.published_date);
-        return bDate - aDate;
-      });
-
-      setCves(sorted);
-    } catch {
-      setCveError('Something went wrong while loading CVEs');
-    }
-
-    setCveLoading(false);
-  };
+    const aDate = new Date(a.published_date);
+    const bDate = new Date(b.published_date);
+    return bDate - aDate;
+  });
 
   const refreshAll = () => {
-    loadVulnerabilities();
-    loadActiveCVEs();
+    refreshRisks();
+    refreshCVEs();
   };
 
   const onCVEPress = (cve) => {
     navigation.navigate('CVEDetail', { cve });
   };
-
-  useEffect(() => {
-    loadVulnerabilities();
-    loadActiveCVEs();
-  }, []);
 
   return (
     <Screen className="bg-background flex-1">
@@ -213,7 +132,7 @@ export default function ShowRisks() {
           )}
 
           {error && (
-            <Text className="text-status-error text-body my-lg text-center">Error: {error}</Text>
+            <Text className="text-status-error text-body my-lg text-center">Error: {error.message || error}</Text>
           )}
 
           {data && !loading && (
@@ -235,18 +154,18 @@ export default function ShowRisks() {
           )}
 
           {cveError && (
-            <Text className="text-status-error text-body my-lg text-center">Error: {cveError}</Text>
+            <Text className="text-status-error text-body my-lg text-center">Error: {cveError.message || cveError}</Text>
           )}
 
-          {cves.length > 0 && !cveLoading && (
+          {sortedCVEs.length > 0 && !cveLoading && (
             <View className="gap-px w-full">
-              {cves.slice(0, 10).map((cve, index) => (
+              {sortedCVEs.slice(0, 10).map((cve, index) => (
                 <CVERow key={cve.id || index} item={cve} onPress={onCVEPress} />
               ))}
             </View>
           )}
 
-          {cves.length === 0 && !cveLoading && !cveError && (
+          {sortedCVEs.length === 0 && !cveLoading && !cveError && (
             <Text className="text-text-secondary text-body italic my-lg text-center">No active CVEs found</Text>
           )}
         </View>
