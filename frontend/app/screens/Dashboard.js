@@ -98,6 +98,7 @@ export default function DashboardPage() {
               value={nickname}
               onChangeText={setNickname}
               editable={!loading}
+              className="w-full"
             />
 
             <AppButton

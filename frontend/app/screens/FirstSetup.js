@@ -93,10 +93,10 @@ export default function FirstSetupScreen() {
         <BackButton fallbackRoute="Home" className="self-start ml-sm mt-md" />
         <ScrollView contentContainerStyle={{ alignItems: 'center', flexGrow: 1, justifyContent: 'center', paddingBottom: 24 }}>
           <DatabaseIcon title="Create Database" />
-          <View className="bg-surface rounded-lg p-lg mb-xl mt-xs w-87.5 items-center">
+          <View className="bg-surface rounded-lg p-lg mb-xl mt-xs mx-lg items-center">
             <ServerUrl />
             {/* Tiny backend status row */}
-            <View className="flex-row items-center justify-between mb-sm w-87.5">
+            <View className="flex-row items-center justify-between mb-sm w-full">
               <TouchableOpacity onPress={checkBackend} disabled={checking}>
                 <Text className="text-status-success mt-sm underline">{checking ? "Checking server…" : "Check backend status"}</Text>
               </TouchableOpacity>
@@ -112,7 +112,7 @@ export default function FirstSetupScreen() {
             </View>
           </View>
 
-          <View className="bg-surface rounded-lg p-lg ml-lg w-87.5 items-center">
+          <View className="bg-surface rounded-lg p-lg mx-lg items-center">
             <Text className="text-text text-body pl-sm self-start">Username</Text>
             <Controller
               control={control}
@@ -120,8 +120,8 @@ export default function FirstSetupScreen() {
               rules={{ required: "Username is required" }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
-                  placeholder="Username"
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
+                  placeholder="Enter username"
                   autoCapitalize="none"
                   value={value}
                   onChangeText={onChange}
@@ -145,8 +145,8 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
-                  placeholder="Password"
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
+                  placeholder="Enter password"
                   secureTextEntry
                   autoCapitalize="none"
                   value={value}
@@ -172,7 +172,7 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
                   placeholder="Confirm password"
                   secureTextEntry
                   autoCapitalize="none"
