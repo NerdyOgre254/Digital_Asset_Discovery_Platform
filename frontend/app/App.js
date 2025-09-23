@@ -1,4 +1,5 @@
 import 'react-native-url-polyfill/auto';
+import "./global.css";
 import { createStaticNavigation } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from 'react-native-safe-area-context';
