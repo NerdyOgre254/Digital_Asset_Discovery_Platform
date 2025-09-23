@@ -4,15 +4,14 @@ import Logo from '../components/Logo';
 import AppButton from '../components/AppButton';
 import { useNavigation } from '@react-navigation/native';
 import LighthouseLogo from '../components/LighthouseLogo';
-import { colors, commonStyles, spacing } from '../theme';
 
 function LoginScreen() {
     const navigation = useNavigation(); 
     return (
-        <Screen style={commonStyles.container}>
-            <LighthouseLogo size={200} gap={0} iconColor={colors.primary} />
+        <Screen className="bg-background flex-1 items-center justify-center">
+            <LighthouseLogo size={200} gap={0} iconColor="#3b82f6" />
             <Logo />
-            <View style={[commonStyles.cardFull, commonStyles.flexCenterFull, { marginVertical: spacing.xl * 4 }]}>
+            <View className="bg-surface rounded-lg p-lg w-full items-center justify-center my-24">
                 <AppButton title="Login" onPress={() => navigation.navigate('Login')}/>
                 <AppButton title="First Setup" onPress={() => navigation.navigate('FirstSetup')} />
             </View>

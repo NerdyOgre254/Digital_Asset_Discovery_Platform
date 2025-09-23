@@ -1,11 +1,10 @@
-import {StyleSheet, View, Text, ScrollView, KeyboardAvoidingView, Platform} from 'react-native';
+import {View, Text, ScrollView, KeyboardAvoidingView, Platform} from 'react-native';
 import { useState } from 'react';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 import AppButton from '../components/AppButton';
 import InputField from '../components/InputField';
 import LoginIcon from '../components/LoginIcon';
-import { colors, spacing, typography, commonStyles } from '../theme';
 
 export default function ForgotPass() {
     const [maidenName, setMaidenName] = useState('');
@@ -13,20 +12,20 @@ export default function ForgotPass() {
     const [friendName, setFriendName] = useState('');
 
     return (
-        <Screen style={styles.container}>
-            <BackButton style={styles.back} fallbackRoute="Login" />
+        <Screen className="bg-background-light flex-1">
+            <BackButton className="self-start ml-lg mt-md" fallbackRoute="Login" />
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                style={styles.keyboardView}
+className="flex-1"
             >
                 <ScrollView
-                    contentContainerStyle={styles.scrollContent}
+                    contentContainerStyle={{ alignItems: 'center', justifyContent: 'center', flex: 1, paddingBottom: 24, paddingTop: 24 }}
                     keyboardShouldPersistTaps="handled"
                 >
                     <LoginIcon title="Reset Password"/>
-                    <View style={styles.form}>
-                        <Text style={styles.title}>Forgot password?</Text>
-                        <Text style={styles.subtitle}>Answer the following security questions to reset your password.</Text>
+                    <View className="bg-surface rounded-lg p-lg items-center w-87.5">
+                        <Text className="text-text text-title-small font-bold mb-xs text-center">Forgot password?</Text>
+                        <Text className="text-text text-body mb-md text-center">Answer the following security questions to reset your password.</Text>
                         <InputField
                             placeholder="What is your mother's maiden name?"
                             value={maidenName}
@@ -49,36 +48,3 @@ export default function ForgotPass() {
         </Screen>
     );
 }
-const styles = StyleSheet.create({
-    back: {
-        alignSelf: 'flex-start',
-        marginLeft: spacing.lg,
-        marginTop: spacing.md - 1
-    },
-    container: {
-        backgroundColor: colors.backgroundLight,
-        flex: 1,
-    },
-    form: {
-        ...commonStyles.card,
-        width: 350,
-    },
-    keyboardView: {
-        flex: 1,
-    },
-    scrollContent: {
-        ...commonStyles.flexCenterFull,
-        paddingBottom: spacing.lg,
-        paddingTop: spacing.lg,
-    },
-    subtitle: {
-        ...typography.body,
-        marginBottom: spacing.md,
-        textAlign: 'center',
-    },
-    title: {
-        ...typography.titleSmall,
-        marginBottom: spacing.xs + 2,
-        textAlign: 'center',
-    },
-});

@@ -3,7 +3,6 @@ import {
   View,
   TouchableOpacity,
   Text,
-  StyleSheet,
   FlatList,
   ActivityIndicator,
 } from 'react-native';
@@ -14,7 +13,6 @@ import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import ShowDevice from '../components/ShowDevice';
 import TopBar from '../components/TopBar';
-import { colors, spacing, typography, commonStyles } from '../theme';
 
 export default function ShowScan() {
   const navigation = useNavigation();
@@ -61,7 +59,7 @@ export default function ShowScan() {
   }, []);
 
   return (
-    <Screen style={styles.container}>
+    <Screen className="bg-background flex-1">
       <TopBar
         title="Scan Results"
         onBack={() => navigation.goBack()}
@@ -69,10 +67,10 @@ export default function ShowScan() {
         onSettings={() => {}}
       />
 
-      <View style={styles.content}>
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Discovered Devices</Text>
+      <View className="items-center justify-center flex-1">
+        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center flex-1">
+          <View className="flex-row justify-between items-center mb-md w-full">
+            <Text className="text-text text-title-small font-bold">Discovered Devices</Text>
             <TouchableOpacity
               onPress={loadDevices}
               disabled={loading}
@@ -81,13 +79,13 @@ export default function ShowScan() {
               <MaterialCommunityIcons
                 name={loading ? 'loading' : 'refresh'}
                 size={22}
-                color={colors.text}
+                color="#6b7280"
               />
             </TouchableOpacity>
           </View>
 
           {error && (
-            <Text style={styles.error}>Error: {error}</Text>
+            <Text className="text-status-error text-body mb-md text-center">Error: {error}</Text>
           )}
 
           <FlatList
@@ -96,12 +94,12 @@ export default function ShowScan() {
             renderItem={({ item }) => <ShowDevice {...item} />}
             ListEmptyComponent={
               loading ? (
-                <ActivityIndicator size="large" color="colors.background" style={styles.spinner} />
+                <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
               ) : (
-                <Text style={styles.placeholder}>No devices found</Text>
+                <Text className="text-text-secondary text-body italic my-lg text-center">No devices found</Text>
               )
             }
-            contentContainerStyle={styles.list}
+            contentContainerStyle={{ flexGrow: 1 }}
           />
         </View>
       </View>
@@ -111,43 +109,3 @@ export default function ShowScan() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    ...commonStyles.cardFull,
-    flex: 1,
-  },
-  container: {
-    ...commonStyles.container,
-  },
-  content: {
-    ...commonStyles.flexCenter,
-    flex: 1,
-  },
-  error: {
-    color: colors.error,
-    ...typography.body,
-    marginBottom: spacing.md,
-    textAlign: 'center',
-  },
-  header: {
-    ...commonStyles.flexRowBetween,
-    marginBottom: spacing.md,
-  },
-  list: {
-    flexGrow: 1,
-  },
-  placeholder: {
-    color: colors.textSecondary,
-    ...typography.body,
-    fontStyle: 'italic',
-    marginVertical: spacing.lg,
-    textAlign: 'center',
-  },
-  spinner: {
-    marginVertical: spacing.lg,
-  },
-  title: {
-    ...typography.titleSmall,
-    color: colors.text,
-  },
-});

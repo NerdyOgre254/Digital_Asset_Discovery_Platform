@@ -3,7 +3,6 @@ import {
   View,
   TouchableOpacity,
   Text,
-  StyleSheet,
   ActivityIndicator,
   FlatList,
   RefreshControl,
@@ -17,7 +16,6 @@ import InputField from '../components/InputField';
 import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 import TopBar from '../components/TopBar';
-import { colors, spacing, typography, commonStyles } from '../theme';
 const API_PATHS = {
   start: '/scan/start',
   history: '/scan/history',
@@ -76,7 +74,7 @@ export default function Scans() {
 
 
   return (
-    <Screen style={styles.container}>
+    <Screen className="bg-background flex-1">
       <TopBar
         title="Scans"
         onBack={() => navigation.goBack()}
@@ -84,10 +82,10 @@ export default function Scans() {
         onSettings={() => {}}
       />
 
-      <View style={styles.base}>
+      <View className="items-center">
 
-        <View style={styles.form}>
-          <Text style={styles.subheading}>Enter your IP address or IP address range</Text>
+        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center gap-sm">
+          <Text className="text-text text-body font-bold mb-sm text-center">Enter your IP address or IP address range</Text>
 
           <InputField
             placeholder="Enter the first IP address"
@@ -101,32 +99,36 @@ export default function Scans() {
           />
 
 
-          <View style={styles.modeRow}>
-            <Text style={styles.modeLabel}>Scan Mode:</Text>
-            <View style={styles.segment}>
+          <View className="self-stretch flex-row items-center gap-sm">
+            <Text className="font-bold">Scan Mode:</Text>
+            <View className="flex-row bg-scan-background rounded-2xl p-xs">
               {['quick', 'full'].map((mode) => (
                 <TouchableOpacity
                   key={mode}
-                  style={[styles.segmentBtn, scanMode === mode && styles.segmentBtnActive]}
+                  className={`py-xs px-sm rounded-md ${
+                    scanMode === mode ? 'bg-scan-active' : ''
+                  }`}
                   onPress={() => setScanMode(mode)}
                 >
-                  <Text style={[styles.segmentText, scanMode === mode && styles.segmentTextActive]}>
+                  <Text className={`font-semibold ${
+                    scanMode === mode ? 'text-white' : 'text-text-dark'
+                  }`}>
                     {mode.charAt(0).toUpperCase() + mode.slice(1)}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
-          <Text style={styles.modeHint}>Quick = basic scan • Full = comprehensive scan</Text>
+          <Text className="text-text text-caption self-start">Quick = basic scan • Full = comprehensive scan</Text>
 
           <ScanButton title="Scan" onPress={() => {}} disabled={true} />
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          {error ? <Text className="text-status-error mt-sm self-start">{error}</Text> : null}
         </View>
 
 
-        <View style={styles.form}>
-          <View style={styles.headerRow}>
-            <Text style={styles.heading}>Previous Scans</Text>
+        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center gap-sm">
+          <View className="self-stretch flex-row justify-between items-center">
+            <Text className="text-text text-title-small font-bold mb-sm">Previous Scans</Text>
             <TouchableOpacity onPress={loadHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <MaterialCommunityIcons name="refresh" size={22} />
             </TouchableOpacity>
@@ -136,7 +138,7 @@ export default function Scans() {
 
           {!loading && (
             <FlatList
-              style={styles.historyList}
+              className="max-h-75 self-stretch"
               data={history}
               keyExtractor={(item) => String(item.id)}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -179,73 +181,4 @@ export default function Scans() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    ...commonStyles.container,
-  },
-  base: {
-    alignItems: 'center',
-  },
-  form: {
-    ...commonStyles.cardFull,
-    gap: spacing.sm + 2,
-  },
-  modeRow: {
-    alignSelf: 'stretch',
-    ...commonStyles.flexRowCenter,
-    gap: spacing.sm + 2,
-  },
-  modeLabel: {
-    fontWeight: 'bold',
-  },
-  segment: {
-    ...commonStyles.flexRow,
-    backgroundColor: colors.scanBackground,
-    borderRadius: 20,
-    padding: spacing.xs,
-  },
-  segmentBtn: {
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.sm + spacing.xs + 2,
-    borderRadius: spacing.md,
-  },
-  segmentBtnActive: {
-    backgroundColor: colors.scanActive,
-  },
-  segmentText: {
-    color: colors.textDark,
-    fontWeight: '600',
-  },
-  segmentTextActive: {
-    color: colors.white,
-  },
-  modeHint: {
-    ...typography.caption,
-    color: colors.text,
-    alignSelf: 'flex-start',
-  },
-  headerRow: {
-    alignSelf: 'stretch',
-    ...commonStyles.flexRowBetween,
-  },
-  heading: {
-    ...typography.titleSmall,
-    marginBottom: spacing.sm + 2,
-  },
-  subheading: {
-    ...typography.body,
-    fontWeight: 'bold',
-    marginBottom: spacing.sm + 2,
-    textAlign: 'center',
-  },
-  errorText: {
-    color: colors.error,
-    marginTop: spacing.sm,
-    alignSelf: 'flex-start',
-  },
-  historyList: {
-    maxHeight: 300,
-    alignSelf: 'stretch',
-  },
-});
 

@@ -1,7 +1,6 @@
-import {TouchableOpacity, Text, StyleSheet, } from 'react-native';
+import {TouchableOpacity, Text} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors, spacing, borderRadius } from '../theme';
 
 export default function ScanButton ({
     fallbackRoute = 'Home',
@@ -18,28 +17,9 @@ export default function ScanButton ({
     };
 
     return (
-    <TouchableOpacity onPress={handlePress} style={[styles.button, style]} hitSlop={10}>
-        <MaterialCommunityIcons name="access-point-network" size={24} color={colors.white} />
-        <Text style= {[styles.text, textStyle]}>Scan</Text>
+    <TouchableOpacity onPress={handlePress} className="items-center bg-primary rounded-sm flex-row mt-sm px-md py-xs w-32" style={style} hitSlop={10}>
+        <MaterialCommunityIcons name="access-point-network" size={24} color="white" />
+        <Text className="text-white text-xl font-bold pl-lg" style={textStyle}>Scan</Text>
         </TouchableOpacity>
     );
 }
-
-const styles = StyleSheet.create({
-    button: {
-        alignItems: 'center',
-        backgroundColor: colors.primary,
-        borderRadius: borderRadius.sm,
-        flexDirection: 'row',
-        marginTop: spacing.sm,
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.xs,
-        width: 130
-    },
-    text: {
-        color: colors.white,
-        fontSize: 20,
-        fontWeight: 'bold',
-        paddingLeft: spacing.lg,
-    },
-});

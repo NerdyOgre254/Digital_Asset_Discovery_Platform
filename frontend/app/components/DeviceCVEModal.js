@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Modal, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { commonStyles } from '../theme';
 import DeviceCVEs from './DeviceCVEs';
 
 const DeviceCVEModal = ({ visible, onClose, device }) => {
@@ -74,8 +73,8 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
       animationType="slide"
       onRequestClose={handleClose}
     >
-      <View style={commonStyles.modalOverlay}>
-        <View style={commonStyles.modalContent}>
+      <View className="flex-1 justify-center items-center bg-modal-overlay">
+        <View className="bg-background-light rounded-lg p-lg m-lg max-w-full max-h-full">
           <DeviceCVEs
             deviceName={getDeviceName()}
             cves={cves}

@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import {
-  StyleSheet,
   Text,
   ScrollView,
   View,
-  TextInput,
-  Button,
   ActivityIndicator,
   Alert,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  Button,
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
@@ -21,7 +19,8 @@ import Logo from '../components/Logo';
 import LoginIcon from '../components/LoginIcon';
 import BackButton from '../components/BackButton';
 import AppButton from '../components/AppButton';
-import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
+import InputField from '../components/InputField';
+import Card from '../components/Card';
 
 export default function LoginPage() {
   const navigation = useNavigation();
@@ -78,121 +77,59 @@ export default function LoginPage() {
   };
 
   return (
-    <Screen style={styles.container}>
-      <BackButton label="< Back" fallbackRoute="Home" style={styles.backButton} />
+    <Screen className="items-center bg-background-light">
+      <BackButton label="< Back" fallbackRoute="Home" className="self-start ml-lg mt-3" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Logo />
-        <LoginIcon title="Login" />
+        <ScrollView contentContainerStyle={{ alignItems: 'center', justifyContent: 'center', flex: 1, paddingBottom: 40, paddingHorizontal: 24, minHeight: '100%' }}>
+          <Logo />
+          <LoginIcon title="Login" />
 
-        <View style={styles.form}>
-          <Text style={styles.text}>Enter your username:</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Username"
-            autoCorrect={false}
-            autoCapitalize="none"
-            value={username}
-            onChangeText={setUsername}
-          />
-
-          <Text style={styles.text}>Enter your password:</Text>
-          <View style={styles.passwordContainer}>
-            <TextInput
-              style={styles.inputPassword}
-              placeholder="Password"
-              secureTextEntry={!showPassword}
-              autoCorrect={false}
-              autoCapitalize="none"
-              value={password}
-              onChangeText={setPassword}
-              onSubmitEditing={handleLogin}
+          <Card className="w-87.5 justify-center">
+            <Text className="text-text text-body pl-2.5">Enter your username:</Text>
+            <InputField
+              placeholder="Username"
+              value={username}
+              onChangeText={setUsername}
+              className="h-10 mt-3 w-75"
             />
-            <TouchableOpacity
-              onPress={() => setShowPassword(!showPassword)}
-              style={styles.eyeIcon}
-            >
-              <MaterialCommunityIcons
-                name={showPassword ? 'eye-off' : 'eye'}
-                size={22}
-                color={colors.textSecondary}
+
+            <Text className="text-text text-body pl-2.5">Enter your password:</Text>
+            <View className="flex-row items-center bg-white rounded-sm border h-10 mt-3 w-75">
+              <InputField
+                placeholder="Password"
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+                onSubmitEditing={handleLogin}
+                className="flex-1 h-full px-2.5 m-0 border-0 bg-transparent"
               />
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                className="px-2.5"
+              >
+                <MaterialCommunityIcons
+                  name={showPassword ? 'eye-off' : 'eye'}
+                  size={22}
+                  color="#666"
+                />
+              </TouchableOpacity>
+            </View>
+
+            {errorMsg && <Text className="text-status-error text-caption font-bold tracking-caption mt-sm">{errorMsg}</Text>}
+
+            {submitting ? (
+              <ActivityIndicator />
+            ) : (
+              <AppButton title="Login" onPress={handleLogin} />
+            )}
+          </Card>
+
+          <View className="my-lg">
+            <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
           </View>
-
-          {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
-
-          {submitting ? (
-            <ActivityIndicator />
-          ) : (
-            <AppButton title="Login" onPress={handleLogin} />
-          )}
-        </View>
-
-        <View style={styles.link}>
-          <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
-        </View>
-      </ScrollView>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  backButton: {
-    alignSelf: 'flex-start',
-    marginLeft: spacing.lg,
-    marginTop: spacing.md - 1,
-  },
-  container: {
-    alignItems: 'center',
-    backgroundColor: colors.backgroundLight,
-    flex: 1,
-  },
-  errorText: {
-    color: colors.error,
-    ...typography.caption,
-    marginTop: spacing.sm,
-  },
-  eyeIcon: {
-    paddingHorizontal: spacing.sm + 2,
-  },
-  form: {
-    ...commonStyles.card,
-    width: 350,
-    justifyContent: 'center',
-  },
-  input: {
-    ...commonStyles.input,
-    height: 40,
-    margin: spacing.sm + spacing.xs,
-    width: 300,
-  },
-  inputPassword: {
-    flex: 1,
-    height: '100%',
-    paddingHorizontal: spacing.sm + 2,
-  },
-  link: {
-    marginVertical: spacing.lg,
-  },
-  passwordContainer: {
-    ...commonStyles.flexRowCenter,
-    backgroundColor: colors.white,
-    borderRadius: borderRadius.sm,
-    borderWidth: 1,
-    height: 40,
-    margin: spacing.sm + spacing.xs,
-    width: 300,
-  },
-  scrollContent: {
-    ...commonStyles.flexCenterFull,
-    paddingBottom: 40,
-    paddingHorizontal: spacing.lg,
-    minHeight: '100%',
-  },
-  text: {
-    ...typography.body,
-    paddingLeft: spacing.sm + 2,
-  },
-});

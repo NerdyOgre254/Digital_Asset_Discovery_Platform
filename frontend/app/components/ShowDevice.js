@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import DeviceCVEModal from './DeviceCVEModal';
-import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 const ShowDevice = ({ id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned, cve_count = 0 }) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -33,26 +32,26 @@ const ShowDevice = ({ id, hostname, ipfour, ipsix, mac, firstscanned, lastscanne
 
   return (
     <>
-      <TouchableOpacity style={[commonStyles.card, { backgroundColor: colors.white, borderColor: colors.background, borderWidth: 1, marginBottom: spacing.md }]} onPress={handlePress} activeOpacity={0.7}>
-        <View style={[commonStyles.flexRowBetween, { alignItems: 'center', marginBottom: spacing.sm }]}>
-          <Text style={[typography.body, { color: colors.text, fontWeight: 'bold', marginBottom: spacing.sm }]}>Device #{id}</Text>
-          <View style={[commonStyles.flexRowCenter, { gap: spacing.xs }, cve_count > 0 && { backgroundColor: colors.overlay, padding: spacing.xs, borderRadius: borderRadius.sm }]}>
+      <TouchableOpacity className="bg-white border border-background rounded-lg p-md mb-md shadow-default" onPress={handlePress} activeOpacity={0.7}>
+        <View className="flex-row justify-between items-center mb-sm">
+          <Text className="text-body text-text font-bold mb-sm">Device #{id}</Text>
+          <View className={`flex-row items-center gap-xs ${cve_count > 0 ? 'bg-overlay p-xs rounded-sm' : ''}`}>
             <MaterialCommunityIcons
               name={cve_count > 0 ? "shield-alert" : "shield-search"}
               size={20}
-              color={cve_count > 0 ? colors.error : colors.background}
+              color={cve_count > 0 ? "#d32f2f" : "#48585fff"}
             />
-            <Text style={[typography.bodySmall, { color: cve_count > 0 ? colors.error : colors.textSecondary, fontWeight: cve_count > 0 ? '600' : 'normal' }]}>
+            <Text className={`text-body-small ${cve_count > 0 ? 'text-status-error font-semibold' : 'text-text-secondary'}`}>
               {cve_count > 0 ? `${cve_count} CVEs` : 'View CVEs'}
             </Text>
           </View>
         </View>
-        {hostname && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Hostname:</Text> {hostname}</Text>}
-        {ipfour && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>IPv4:</Text> {ipfour}</Text>}
-        {ipsix && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>IPv6:</Text> {ipsix}</Text>}
-        {mac && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>MAC:</Text> {mac}</Text>}
-        <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>First seen:</Text> {formatDate(firstscanned)}</Text>
-        <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Last seen:</Text> {formatDate(lastscanned)}</Text>
+        {hostname && <Text className="text-body-small mb-xs"><Text className="text-text-secondary font-semibold">Hostname:</Text> {hostname}</Text>}
+        {ipfour && <Text className="text-body-small mb-xs"><Text className="text-text-secondary font-semibold">IPv4:</Text> {ipfour}</Text>}
+        {ipsix && <Text className="text-body-small mb-xs"><Text className="text-text-secondary font-semibold">IPv6:</Text> {ipsix}</Text>}
+        {mac && <Text className="text-body-small mb-xs"><Text className="text-text-secondary font-semibold">MAC:</Text> {mac}</Text>}
+        <Text className="text-body-small mb-xs"><Text className="text-text-secondary font-semibold">First seen:</Text> {formatDate(firstscanned)}</Text>
+        <Text className="text-body-small mb-xs"><Text className="text-text-secondary font-semibold">Last seen:</Text> {formatDate(lastscanned)}</Text>
       </TouchableOpacity>
 
       <DeviceCVEModal

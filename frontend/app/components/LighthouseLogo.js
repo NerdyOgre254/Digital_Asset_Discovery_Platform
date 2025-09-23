@@ -1,6 +1,5 @@
-import {View, Image, StyleSheet, Pressable } from 'react-native';
+import {View, Image, Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { spacing, borderRadius } from '../theme';
 
 export default function LighthouseLogo({
     size = 80,
@@ -12,10 +11,10 @@ export default function LighthouseLogo({
     const iconPx = iconSize ?? Math.round(size * 0.8);
 
     const content = (
-        <View style={[styles.row,]}>
+        <View className="items-center flex-row">
             <Image
-            source={require('../assets/logo-new.png')} 
-            style={{width: size, height: size, borderRadius: borderRadius.md}}
+            source={require('../assets/logo-new.png')}
+            style={{width: size, height: size, borderRadius: 8}}
             resizeMode="contain"
             />
             <View style={{width: gap}} />
@@ -24,22 +23,10 @@ export default function LighthouseLogo({
             size={iconPx}
             color={iconColor}
             />
-            </View>       
+            </View>
     );
     if (onPress) {
-        return <Pressable onPress={onPress} style={styles.wrap}>{content}</Pressable>;
+        return <Pressable onPress={onPress} className="self-center my-7">{content}</Pressable>;
     }
-    return <View style={styles.wrap}>{content}</View>
+    return <View className="self-center my-7">{content}</View>
 }
-
-const styles = StyleSheet.create({
-    row: {
-        alignItems: 'center',
-        flexDirection: 'row',
-    },
-    wrap: {
-        alignSelf: 'center',
-        marginBottom: spacing.xl - spacing.xs/2,
-        marginTop: spacing.xl - spacing.xs/2,
-    },
-});

@@ -1,29 +1,29 @@
-import { StyleSheet, TextInput } from 'react-native';
-import { colors, spacing, borderRadius } from '../theme';
+import { TextInput } from 'react-native';
 
-function InputField({ value, onChangeText, placeholder, style }) {
+function InputField({
+  value,
+  onChangeText,
+  placeholder,
+  className = '',
+  secureTextEntry = false,
+  onSubmitEditing,
+  ...props
+}) {
+  const inputClasses = `bg-white border border-border rounded-sm p-sm w-75 m-sm ${className}`;
+
   return (
     <TextInput
-      style={[styles.input, style]}
+      className={inputClasses}
       placeholder={placeholder}
       value={value}
       onChangeText={onChangeText}
       autoCapitalize="none"
       autoCorrect={false}
+      secureTextEntry={secureTextEntry}
+      onSubmitEditing={onSubmitEditing}
+      {...props}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  input: {
-    backgroundColor: colors.white,
-    borderColor: colors.border,
-    borderRadius: borderRadius.sm,
-    borderWidth: 1,
-    padding: spacing.sm,
-    width: 300,
-    margin: spacing.sm,
-  },
-});
 
 export default InputField;

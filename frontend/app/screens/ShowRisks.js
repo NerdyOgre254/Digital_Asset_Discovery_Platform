@@ -3,7 +3,6 @@ import {
   View,
   TouchableOpacity,
   Text,
-  StyleSheet,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
@@ -14,21 +13,20 @@ import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
-import { colors, spacing, typography, commonStyles } from '../theme';
 
 const SEVERITY_COLORS = {
-  LOW: colors.success,
-  MEDIUM: colors.warning,
-  HIGH: colors.danger,
-  CRITICAL: colors.critical,
+  LOW: '#22c55e',
+  MEDIUM: '#f59e0b',
+  HIGH: '#ef4444',
+  CRITICAL: '#dc2626',
 };
 
 function SeverityBadge({ level }) {
   if (!level) return null;
-  const bg = SEVERITY_COLORS[level] ?? colors.lightGrey;
+  const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
   return (
-    <View style={[styles.badge, { backgroundColor: bg }]}>
-      <Text style={styles.badgeText}>{level}</Text>
+    <View className="px-sm py-0.5 rounded-xs ml-sm mr-xs" style={{ backgroundColor: bg }}>
+      <Text className="text-white text-caption font-semibold">{level}</Text>
     </View>
   );
 }
@@ -48,16 +46,16 @@ function CVERow({ item, onPress }) {
   }
 
   return (
-    <TouchableOpacity style={styles.cveRow} onPress={() => onPress(item)}>
-      <View style={styles.cveIcon}>
-        <MaterialCommunityIcons name="alert" size={16} color={colors.white} />
+    <TouchableOpacity className="flex-row items-center py-sm px-xs bg-overlay rounded-xs my-px" onPress={() => onPress(item)}>
+      <View className="w-7 h-7 rounded-xs bg-text-dark items-center justify-center mr-sm">
+        <MaterialCommunityIcons name="alert" size={16} color="white" />
       </View>
-      <View style={styles.cveTextContainer}>
-        <Text style={styles.cveTitle}>{item.id}</Text>
-        {subText ? <Text style={styles.cveSub}>{subText}</Text> : null}
+      <View className="flex-1">
+        <Text className="text-text-dark text-body-small font-semibold">{item.id}</Text>
+        {subText ? <Text className="text-text-light text-xs mt-px">{subText}</Text> : null}
       </View>
       {hasSeverity && <SeverityBadge level={item.base_severity} />}
-      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
+      <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
     </TouchableOpacity>
   );
 }
@@ -175,7 +173,7 @@ export default function ShowRisks() {
   }, []);
 
   return (
-    <Screen style={styles.container}>
+    <Screen className="bg-background flex-1">
       <TopBar
         title="Security Risks"
         onBack={() => navigation.goBack()}
@@ -183,10 +181,10 @@ export default function ShowRisks() {
         onSettings={() => {}}
       />
 
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Vulnerability Overview</Text>
+      <ScrollView className="flex-1" contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+          <View className="flex-row justify-between items-center mb-md w-full">
+            <Text className="text-text text-title-small font-bold">Vulnerability Overview</Text>
             <TouchableOpacity
               onPress={refreshAll}
               disabled={loading || cveLoading}
@@ -195,17 +193,17 @@ export default function ShowRisks() {
               <MaterialCommunityIcons
                 name={loading || cveLoading ? 'loading' : 'refresh'}
                 size={22}
-                color={colors.text}
+                color="#6b7280"
               />
             </TouchableOpacity>
           </View>
 
           {loading && (
-            <ActivityIndicator size="large" color={colors.background} style={styles.spinner} />
+            <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
           )}
 
           {error && (
-            <Text style={styles.error}>Error: {error}</Text>
+            <Text className="text-status-error text-body my-lg text-center">Error: {error}</Text>
           )}
 
           {data && !loading && (
@@ -213,25 +211,25 @@ export default function ShowRisks() {
           )}
 
           {!data && !loading && !error && (
-            <Text style={styles.placeholder}>No vulnerability data available</Text>
+            <Text className="text-text-secondary text-body italic my-lg text-center">No vulnerability data available</Text>
           )}
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Active CVEs</Text>
+        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+          <View className="flex-row justify-between items-center mb-md w-full">
+            <Text className="text-text text-title-small font-bold">Active CVEs</Text>
           </View>
 
           {cveLoading && (
-            <ActivityIndicator size="large" color={colors.background} style={styles.spinner} />
+            <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
           )}
 
           {cveError && (
-            <Text style={styles.error}>Error: {cveError}</Text>
+            <Text className="text-status-error text-body my-lg text-center">Error: {cveError}</Text>
           )}
 
           {cves.length > 0 && !cveLoading && (
-            <View style={styles.cveList}>
+            <View className="gap-px w-full">
               {cves.slice(0, 10).map((cve, index) => (
                 <CVERow key={cve.id || index} item={cve} onPress={onCVEPress} />
               ))}
@@ -239,7 +237,7 @@ export default function ShowRisks() {
           )}
 
           {cves.length === 0 && !cveLoading && !cveError && (
-            <Text style={styles.placeholder}>No active CVEs found</Text>
+            <Text className="text-text-secondary text-body italic my-lg text-center">No active CVEs found</Text>
           )}
         </View>
       </ScrollView>
@@ -248,85 +246,4 @@ export default function ShowRisks() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    ...commonStyles.cardFull,
-  },
-  container: {
-    ...commonStyles.container,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    alignItems: 'center',
-  },
-  error: {
-    color: colors.error,
-    ...typography.body,
-    marginVertical: spacing.lg,
-    textAlign: 'center',
-  },
-  header: {
-    ...commonStyles.flexRowBetween,
-    marginBottom: spacing.md,
-  },
-  placeholder: {
-    color: colors.textSecondary,
-    ...typography.body,
-    fontStyle: 'italic',
-    marginVertical: spacing.lg,
-    textAlign: 'center',
-  },
-  spinner: {
-    marginVertical: spacing.lg,
-  },
-  title: {
-    ...typography.titleSmall,
-    color: colors.text,
-  },
-  cveList: {
-    gap: 1,
-  },
-  cveRow: {
-    ...commonStyles.flexRowCenter,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    backgroundColor: colors.overlay,
-    borderRadius: spacing.xs + 2,
-    marginVertical: 1,
-  },
-  cveTextContainer: {
-  },
-  cveIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: spacing.xs + 2,
-    backgroundColor: colors.darkBackground,
-    ...commonStyles.flexCenter,
-    marginRight: spacing.sm + 2,
-  },
-  cveTitle: {
-    ...typography.bodySmall,
-    fontWeight: '600',
-    color: colors.textDark,
-  },
-  cveSub: {
-    fontSize: 11,
-    color: colors.textLight,
-    marginTop: 1,
-  },
-  badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: spacing.xs,
-    marginLeft: spacing.sm,
-    marginRight: spacing.xs,
-  },
-  badgeText: {
-    ...typography.caption,
-    color: colors.white,
-    fontWeight: '600',
-  },
-});
 

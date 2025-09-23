@@ -1,7 +1,6 @@
-import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
-import { colors, spacing, typography, commonStyles } from '../theme';
 
 function Logout({title, style}) {
     const navigation = useNavigation();
@@ -15,22 +14,10 @@ function Logout({title, style}) {
     };
 
     return (
-        <TouchableOpacity style={[styles.button, style]} onPress={logout}>
-            <Text style={[styles.text, style]}>{title}</Text>
+        <TouchableOpacity className="bg-white rounded-lg border border-primary my-sm p-md w-45" style={style} onPress={logout}>
+            <Text className="text-button-large text-primary text-center" style={style}>{title}</Text>
         </TouchableOpacity>
     );
 }
-const styles = StyleSheet.create({
-    button: {
-        ...commonStyles.button,
-        borderColor: colors.primary,
-        borderWidth: 1,
-        marginVertical: spacing.sm,
-        padding: spacing.md,
-        width: 180,
-    },
-    text: {
-        ...typography.buttonTextLarge,
-    }
-})
+
 export default Logout;

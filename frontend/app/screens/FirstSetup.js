@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Screen from "../components/Screen";
 import {
-  StyleSheet,
   Text,
   KeyboardAvoidingView,
   ScrollView,
@@ -20,7 +19,6 @@ import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
 import * as SecureStore from "expo-secure-store";
 import DatabaseIcon from "../components/DatabaseIcon";
-import { colors, spacing, typography, commonStyles, borderRadius } from '../theme';
 
 export default function FirstSetupScreen() {
   const navigation = useNavigation();
@@ -150,56 +148,54 @@ export default function FirstSetupScreen() {
   };
 
   return (
-    <Screen style={commonStyles.container}>
+    <Screen className="bg-background flex-1">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <BackButton fallbackRoute="Home" style={styles.back} />
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <BackButton fallbackRoute="Home" className="self-start ml-sm mt-md" />
+        <ScrollView contentContainerStyle={{ alignItems: 'center', flexGrow: 1, justifyContent: 'center', paddingBottom: 24 }}>
           <DatabaseIcon title="Create Database" />
-          <View style={[commonStyles.card, { marginTop: spacing.xs, marginBottom: spacing.xl, width: 350 }]}>
+          <View className="bg-surface rounded-lg p-lg mb-xl mt-xs w-87.5 items-center">
             <ServerUrl />
             {/* Tiny backend status row */}
-            <View style={styles.healthRow}>
+            <View className="flex-row items-center justify-between mb-sm w-87.5">
               <TouchableOpacity onPress={checkBackend} disabled={checking}>
-                <Text style={styles.linkText}>{checking ? "Checking server…" : "Check backend status"}</Text>
+                <Text className="text-status-success mt-sm underline">{checking ? "Checking server…" : "Check backend status"}</Text>
               </TouchableOpacity>
               <View
-                style={[
-                  styles.dot,
+                className={`w-2.5 h-2.5 rounded-sm mr-xs mt-sm ${
                   health === "ok"
-                    ? styles.dotOk
+                    ? "bg-status-success"
                     : health === "fail"
-                      ? styles.dotFail
-                      : styles.dotUnknown,
-                ]}
+                      ? "bg-status-error"
+                      : "bg-text-secondary"
+                }`}
               />
             </View>
           </View>
 
-          <View style={[commonStyles.card, { marginLeft: spacing.lg, width: 350 }]}>
-            <Text style={[typography.body, { paddingLeft: spacing.sm }]}>Username</Text>
+          <View className="bg-surface rounded-lg p-lg ml-lg w-87.5 items-center">
+            <Text className="text-text text-body pl-sm self-start">Username</Text>
             <Controller
               control={control}
               name="username"
               rules={{ required: "Username is required" }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  style={[commonStyles.input, { height: 40, margin: spacing.md, width: 300 }]}
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
                   placeholder="Username"
                   autoCapitalize="none"
                   value={value}
                   onChangeText={onChange}
                   returnKeyType="next"
-                  backgroundColor={colors.white}
                 />
               )}
             />
             {errors.username ? (
-              <Text style={styles.errorText}>
+              <Text className="text-status-error text-xs mt-xs">
                 {String(errors.username.message)}
               </Text>
             ) : null}
 
-            <Text style={[typography.body, { paddingLeft: spacing.sm }]}>Password</Text>
+            <Text className="text-text text-body pl-sm self-start">Password</Text>
             <Controller
               control={control}
               name="password"
@@ -209,24 +205,23 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  style={[commonStyles.input, { height: 40, margin: spacing.md, width: 300 }]}
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
                   placeholder="Password"
                   secureTextEntry
                   autoCapitalize="none"
                   value={value}
                   onChangeText={onChange}
                   returnKeyType="next"
-                  backgroundColor={colors.white}
                 />
               )}
             />
             {errors.password ? (
-              <Text style={styles.errorText}>
+              <Text className="text-status-error text-xs mt-xs">
                 {String(errors.password.message)}
               </Text>
             ) : null}
 
-            <Text style={[typography.body, { paddingLeft: spacing.sm }]}>Confirm Password</Text>
+            <Text className="text-text text-body pl-sm self-start">Confirm Password</Text>
             <Controller
               control={control}
               name="confirmPassword"
@@ -237,7 +232,7 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  style={[commonStyles.input, { height: 40, margin: spacing.md, width: 300 }]}
+                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-75"
                   placeholder="Confirm password"
                   secureTextEntry
                   autoCapitalize="none"
@@ -245,17 +240,16 @@ export default function FirstSetupScreen() {
                   onChangeText={onChange}
                   returnKeyType="done"
                   onSubmitEditing={handleSubmit(onSubmit)}
-                  backgroundColor={colors.white}
                 />
               )}
             />
             {errors.confirmPassword ? (
-              <Text style={styles.errorText}>
+              <Text className="text-status-error text-xs mt-xs">
                 {String(errors.confirmPassword.message)}
               </Text>
             ) : null}
 
-            {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+            {errorMsg ? <Text className="text-status-error text-xs mt-xs">{errorMsg}</Text> : null}
 
             {isSubmitting ? (
               <ActivityIndicator />
@@ -264,7 +258,7 @@ export default function FirstSetupScreen() {
             )}
           </View>
 
-          <View style={styles.link}>
+          <View className="my-lg">
             <Button
               title="Go to Login"
               onPress={() => navigation.replace("Login")}
@@ -276,52 +270,3 @@ export default function FirstSetupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  back: {
-    alignSelf: "flex-start",
-    marginLeft: spacing.sm,
-    marginTop: spacing.md
-  },
-  dot: {
-    borderRadius: borderRadius.sm,
-    height: 10,
-    marginRight: spacing.xs,
-    marginTop: spacing.sm,
-    width: 10,
-  },
-  dotFail: {
-    backgroundColor: colors.error
-  },
-  dotOk: {
-    backgroundColor: colors.success
-  },
-  dotUnknown: {
-    backgroundColor: colors.textSecondary
-  },
-  errorText: {
-    color: colors.error,
-    fontSize: 12,
-    marginTop: spacing.xs
-  },
-  healthRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: spacing.sm,
-    width: 350,
-  },
-  link: {
-    marginVertical: spacing.lg
-  },
-  linkText: {
-    color: colors.success,
-    marginTop: spacing.sm,
-    textDecorationLine: "underline",
-  },
-  scrollContent: {
-    alignItems: "center",
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingBottom: spacing.lg,
-  },
-});

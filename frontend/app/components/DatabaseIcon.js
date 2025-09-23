@@ -1,24 +1,13 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Text, StyleSheet, Platform, View } from 'react-native';
-import { colors, spacing, typography, commonStyles } from '../theme';
+import { Text, Platform, View } from 'react-native';
 
 export default function DatabaseIcon({ title }) {
     return (
-        <View style={styles.container}>
-            <MaterialCommunityIcons name='database-plus' size={90} color={colors.border} />
-            <Text style={styles.title}>{title}</Text>
+        <View className="flex-1 justify-center items-center my-xl">
+            <MaterialCommunityIcons name='database-plus' size={90} color="#3b3636" />
+            <Text className="text-display-medium text-grey-icon" style={{
+                fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir"
+            }}>{title}</Text>
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        ...commonStyles.flexCenter,
-        marginVertical: spacing.xl,
-    },
-    title: {
-        ...typography.displayMedium,
-        color: colors.iconGrey,
-        fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
-    }
-})

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ScrollView, View, StyleSheet, Text, TextInput } from "react-native";
+import { ScrollView, Text } from "react-native";
 import AppButton from "../components/AppButton";
 import Screen from "../components/Screen";
-import { colors, spacing, borderRadius, typography, commonStyles, shadows } from '../theme';
+import InputField from "../components/InputField";
+import Card from "../components/Card";
 
 function Home() {
     const [ipAddress, setIpAddress] = useState('');
@@ -29,50 +30,21 @@ function Home() {
         }
     };
     return (
-        <Screen style={styles.container}>
+        <Screen className="bg-accent-green-light items-center justify-center">
             <ScrollView>
-                <View style={styles.form}>
-                    <Text style={styles.text}>Enter your IP address:</Text>
-                    <TextInput
-                        style={styles.input}
+                <Card className="mt-25 w-87.5">
+                    <Text className="pl-2.5 text-body text-text">Enter your IP address:</Text>
+                    <InputField
                         placeholder="IP address"
                         value={ipAddress}
                         onChangeText={setIpAddress}
+                        className="h-10 w-75 mt-3 p-2.5"
                     />
                     <AppButton title="Scan" onPress={handleScan} />
-                </View>
+                </Card>
             </ScrollView>
         </Screen>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        backgroundColor: colors.greenLight,
-        flex: 1,
-        ...commonStyles.flexCenter,
-    },
-    form: {
-        backgroundColor: colors.white,
-        padding: spacing.lg,
-        marginTop: 100,
-        width: 350,
-        borderRadius: borderRadius.lg,
-        ...shadows.default,
-        ...commonStyles.flexCenter,
-    },
-    input: {
-        height: 40,
-        width: 300,
-        margin: spacing.sm + spacing.xs,
-        padding: spacing.sm + 2,
-        borderWidth: 1,
-        borderRadius: borderRadius.sm,
-    },
-    text: {
-        paddingLeft: spacing.sm + 2,
-        ...typography.body,
-    }
-})
 
 export default Home;

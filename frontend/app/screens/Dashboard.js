@@ -4,7 +4,6 @@ import {
   TouchableOpacity,
   Alert,
   Text,
-  StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -19,7 +18,7 @@ import InputField from '../components/InputField';
 import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
 import TopBar from '../components/TopBar';
-import { colors, spacing, typography, commonStyles } from '../theme';
+import AppButton from '../components/AppButton';
 
 export default function DashboardPage() {
   const navigation = useNavigation();
@@ -77,7 +76,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <Screen style={commonStyles.container}>
+    <Screen className="bg-background flex-1">
       <TopBar
         title="Dashboard"
         onBack={() => navigation.goBack()}
@@ -85,20 +84,20 @@ export default function DashboardPage() {
         onSettings={() => {}}
       />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.content}>
-          <View style={commonStyles.cardFull}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}>
+        <View className="items-center">
+          <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
             <LighthouseLogo iconColor="red" />
-            <Text style={[typography.title, { marginBottom: spacing.sm }]}>ScanHouse</Text>
-            <Text style={typography.subtitle}>Network Security Dashboard</Text>
+            <Text className="text-text text-title font-bold mb-sm">ScanHouse</Text>
+            <Text className="text-text text-subtitle font-medium">Network Security Dashboard</Text>
           </View>
     
-          <View style={commonStyles.cardFull}>
-            <Text style={typography.subtitle}>Getting Started:</Text>
-            <Text style={styles.step}>1. Create an API user below</Text>
-            <Text style={styles.step}>2. Save the generated password</Text>
-            <Text style={styles.step}>3. Configure the scanner with this password</Text>
-            <Text style={styles.step}>4. Start scanning and view results in the Scans tab</Text>
+          <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+            <Text className="text-text text-subtitle font-medium mb-md self-start">Getting Started:</Text>
+            <Text className="text-text text-body mb-sm self-stretch">1. Create an API user below</Text>
+            <Text className="text-text text-body mb-sm self-stretch">2. Save the generated password</Text>
+            <Text className="text-text text-body mb-sm self-stretch">3. Configure the scanner with this password</Text>
+            <Text className="text-text text-body mb-sm self-stretch">4. Start scanning and view results in the Scans tab</Text>
 
             <InputField
               placeholder="Enter API user nickname"
@@ -107,15 +106,13 @@ export default function DashboardPage() {
               editable={!loading}
             />
 
-            <TouchableOpacity
-              style={[commonStyles.buttonSecondary, loading && commonStyles.buttonDisabled, { marginTop: spacing.sm, minWidth: 150 }]}
+            <AppButton
+              title={loading ? 'Creating...' : 'Create API User'}
               onPress={createApiUser}
               disabled={loading}
-            >
-              <Text style={typography.buttonText}>
-                {loading ? 'Creating...' : 'Create API User'}
-              </Text>
-            </TouchableOpacity>
+              variant="secondary"
+              className="mt-sm min-w-37.5"
+            />
           </View>
           <Logout title="Logout" />
         </View>
@@ -129,27 +126,27 @@ export default function DashboardPage() {
         animationType="fade"
         onRequestClose={() => setShowPasswordModal(false)}
       >
-        <View style={commonStyles.modalOverlay}>
-          <View style={commonStyles.modalContent}>
-            <Text style={[typography.subtitle, { fontSize: 20, marginBottom: spacing.sm }]}>API User Created!</Text>
-            <Text style={[typography.body, { textAlign: 'center', marginBottom: spacing.md }]}>
+        <View className="flex-1 bg-black bg-opacity-50 items-center justify-center">
+          <View className="bg-surface rounded-lg p-lg m-lg w-4/5 max-w-md items-center">
+            <Text className="text-text text-subtitle font-semibold text-xl mb-sm">API User Created!</Text>
+            <Text className="text-text text-body text-center mb-md">
               Save this password - you&apos;ll need it to configure the scanner:
             </Text>
 
-            <View style={commonStyles.passwordContainer}>
-              <Text style={[typography.body, typography.monospace, { color: colors.white, textAlign: 'center' }]}>{generatedPassword}</Text>
+            <View className="bg-text-dark rounded-md p-md mb-md w-full">
+              <Text className="text-white text-body font-mono text-center">{generatedPassword}</Text>
             </View>
 
-            <View style={commonStyles.flexRowBetween}>
-              <TouchableOpacity style={[commonStyles.buttonSuccess, { flex: 1, marginRight: spacing.sm }]} onPress={copyPassword}>
-                <Text style={typography.buttonText}>Copy Password</Text>
+            <View className="flex-row justify-between w-full gap-sm">
+              <TouchableOpacity className="bg-status-success border border-status-success rounded-sm px-md py-md flex-1 items-center justify-center" onPress={copyPassword}>
+                <Text className="text-white text-button font-bold">Copy Password</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[commonStyles.buttonSecondary, { flex: 1 }]}
+                className="bg-background border border-background rounded-sm px-md py-md flex-1 items-center justify-center"
                 onPress={() => setShowPasswordModal(false)}
               >
-                <Text style={typography.buttonText}>Close</Text>
+                <Text className="text-white text-button font-bold">Close</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -159,18 +156,3 @@ export default function DashboardPage() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    alignItems: 'center',
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingBottom: spacing.lg,
-  },
-  step: {
-    alignSelf: 'stretch',
-    color: colors.text,
-    fontSize: 15,
-    marginBottom: spacing.sm,
-  },
-});

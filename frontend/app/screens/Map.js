@@ -1,16 +1,15 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import TopBar from '../components/TopBar';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
-import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 export default function Map() {
   const navigation = useNavigation();
 
   return (
-    <Screen style={styles.container}>
+    <Screen className="bg-background flex-1 pb-16">
             <TopBar
               title="Map"
               onBack={() => navigation.goBack()}
@@ -18,15 +17,15 @@ export default function Map() {
               onSettings={() => {}}
             />
 
-      <View style={styles.card}>
-        <Text style={styles.heading}>Network Map</Text>
-        <Text style={styles.sub}>
+      <View className="bg-surface rounded-lg p-lg mx-lg">
+        <Text className="text-text text-title-medium font-bold mb-sm">Network Map</Text>
+        <Text className="text-text text-body mb-md">
           This page will show a network map of layer 2 and 3 devices.
         </Text>
 
-        <View style={styles.placeholder}>
-          <MaterialCommunityIcons name="map" size={42} color={colors.darkBackground} />
-          <Text style={styles.placeholderText}>(Map visualisation)</Text>
+        <View className="items-center justify-center border-2 border-dashed border-text-dark rounded-md gap-sm h-55">
+          <MaterialCommunityIcons name="map" size={42} color="#374151" />
+          <Text className="text-text-dark font-bold">(Map visualisation)</Text>
         </View>
       </View>
 
@@ -35,35 +34,3 @@ export default function Map() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    ...commonStyles.card,
-    marginLeft: spacing.lg,
-    marginRight: spacing.lg,
-  },
-  container: {
-    ...commonStyles.container,
-    paddingBottom: 64,
-  },
-  heading: {
-    ...typography.titleMedium,
-    marginBottom: spacing.sm + 2,
-  },
-  placeholder: {
-    ...commonStyles.flexCenter,
-    borderColor: colors.darkBackground,
-    borderRadius: borderRadius.md,
-    borderStyle: 'dashed',
-    borderWidth: 2,
-    gap: spacing.sm,
-    height: 220,
-  },
-  placeholderText: {
-    color: colors.darkBackground,
-    fontWeight: '700',
-  },
-  sub: {
-    ...typography.body,
-    marginBottom: spacing.md,
-  },
-});

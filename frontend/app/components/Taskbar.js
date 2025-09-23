@@ -1,7 +1,6 @@
-import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
+import { View, TouchableOpacity, Text, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { colors, spacing, typography, shadows } from '../theme';
 
 const tabs = [
   { name: 'Dashboard', label: 'Dashboard', icon: 'home' },
@@ -24,24 +23,24 @@ export default function TaskBar({ active }) {
   };
 
   return (
-    <View style={styles.container}>
+    <View className="absolute bottom-0 left-0 right-0 items-center bg-taskbar-background border-t border-taskbar-border flex-row h-20 justify-around px-xs" style={{ paddingBottom: Platform.OS === 'ios' ? 8 : 4 }}>
       {tabs.map(tab => {
         const isActive = currentTab === tab.name;
-        const color = isActive ? colors.taskbarActive : colors.taskbarInactive;
+        const color = isActive ? '#4F9CFF' : '#E6EEF2';
 
         return (
           <TouchableOpacity
             key={tab.name}
-            style={styles.button}
+            className="items-center flex-1 gap-0.5 justify-center"
             onPress={() => navigateToTab(tab.name)}
           >
             <Icon
               name={tab.icon}
               size={24}
               color={color}
-              style={isActive ? styles.activeIcon : styles.icon}
+              className={`mb-0.5 ${isActive ? 'shadow-text-glow' : ''}`}
             />
-            <Text style={[styles.buttonText, { color }]}>
+            <Text className="text-caption" style={{ color }}>
               {tab.label}
             </Text>
           </TouchableOpacity>
@@ -51,36 +50,3 @@ export default function TaskBar({ active }) {
   );
 }
 
-const styles = StyleSheet.create({
-  activeIcon: {
-    marginBottom: 2,
-    ...shadows.textShadow,
-  },
-  button: {
-    alignItems: 'center',
-    flex: 1,
-    gap: 2,
-    justifyContent: 'center',
-  },
-  buttonText: {
-    ...typography.caption,
-  },
-  container: {
-    alignItems: 'center',
-    backgroundColor: colors.taskbarBackground,
-    bottom: 0,
-    borderTopColor: colors.taskbarBorder,
-    borderTopWidth: 1,
-    flexDirection: 'row',
-    height: 80,
-    justifyContent: 'space-around',
-    left: 0,
-    padding: spacing.xs,
-    paddingBottom: Platform.OS === 'ios' ? spacing.sm : spacing.xs,
-    position: 'absolute',
-    right: 0,
-  },
-  icon: {
-    marginBottom: 2,
-  },
-});
