@@ -1,4 +1,3 @@
-import { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,10 +8,10 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import * as SecureStore from 'expo-secure-store';
 
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
+import { useDeviceCVEs } from '../hooks/useApi';
 
 const SEVERITY_COLORS = {
   LOW: '#22c55e',
@@ -63,45 +62,7 @@ export default function DeviceDetails() {
   const route = useRoute();
   const { device } = route.params;
 
-  const [cves, setCves] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const loadDeviceCVEs = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-      const token = await SecureStore.getItemAsync('authToken');
-
-      if (!baseUrl || !token) {
-        setError('Missing authentication or server configuration');
-        return;
-      }
-
-      const response = await fetch(`${baseUrl}/access/devices/${device.id}/cves`, {
-        method: 'GET',
-        headers: { Cookie: `auth=${token}` },
-      });
-
-      if (!response.ok) {
-        setError(`Failed to load CVEs: ${response.status}`);
-        return;
-      }
-
-      const cvesData = await response.json();
-      setCves(cvesData || []);
-    } catch {
-      setError('Failed to load device CVEs');
-    } finally {
-      setLoading(false);
-    }
-  }, [device.id]);
-
-  useEffect(() => {
-    loadDeviceCVEs();
-  }, [loadDeviceCVEs]);
+  const { data: cves, error, isLoading, mutate } = useDeviceCVEs(device.id);
 
   const handleCVEPress = (cve) => {
     navigation.navigate('CVEDetail', { cve });
@@ -145,16 +106,16 @@ export default function DeviceDetails() {
           <View className="mb-lg">
             <View className="flex-row justify-between items-center mb-sm">
               <Text className="text-text-dark text-body font-bold uppercase">Vulnerabilities</Text>
-              <TouchableOpacity onPress={loadDeviceCVEs} disabled={loading}>
+              <TouchableOpacity onPress={() => mutate()} disabled={isLoading}>
                 <MaterialCommunityIcons
-                  name={loading ? 'loading' : 'refresh'}
+                  name={isLoading ? 'loading' : 'refresh'}
                   size={20}
                   color="#374151"
                 />
               </TouchableOpacity>
             </View>
 
-            {loading && (
+            {isLoading && (
               <View className="flex-row items-center justify-center gap-sm py-sm">
                 <ActivityIndicator size="small" />
                 <Text className="text-text-light text-body-small">Loading CVEs...</Text>
@@ -162,14 +123,14 @@ export default function DeviceDetails() {
             )}
 
             {error && (
-              <Text className="text-status-error text-body-small italic">{error}</Text>
+              <Text className="text-status-error text-body-small italic">{error.message}</Text>
             )}
 
-            {!loading && !error && cves.length === 0 && (
+            {!isLoading && !error && (!cves || cves.length === 0) && (
               <Text className="text-text-secondary text-body-small italic">No vulnerabilities found</Text>
             )}
 
-            {!loading && !error && cves.length > 0 && (
+            {!isLoading && !error && cves && cves.length > 0 && (
               <FlatList
                 data={cves}
                 keyExtractor={(item) => item.id}

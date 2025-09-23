@@ -17,8 +17,8 @@ import { useNavigation } from "@react-navigation/native";
 import BackButton from "../components/BackButton";
 import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
-import * as SecureStore from "expo-secure-store";
 import DatabaseIcon from "../components/DatabaseIcon";
+import { checkBackendHealth, createDatabase, login } from "../hooks/useApi";
 
 export default function FirstSetupScreen() {
   const navigation = useNavigation();
@@ -37,22 +37,10 @@ export default function FirstSetupScreen() {
   const [checking, setChecking] = useState(false);
 
   const checkBackend = async () => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    if (!BASE_URL) return setHealth("fail");
-    const url = BASE_URL + "/setup/doesexist";
     try {
       setChecking(true);
-
-      const r = await fetch(url);
-      await r.text();
-
-      if (r.status < 500) {
-        setHealth("ok");
-        setChecking(false);
-        return;
-      }
-
-      setHealth("fail");
+      await checkBackendHealth();
+      setHealth("ok");
     } catch {
       setHealth("fail");
     } finally {
@@ -60,50 +48,12 @@ export default function FirstSetupScreen() {
     }
   };
 
-  const createDB = async (username, password) => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    const url = BASE_URL + `/setup/createdb`;
-    const headers = {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Accept: "text/plain, application/json",
-    };
-
-    const body =
-      `username=${encodeURIComponent(username.trim())}` +
-      `&password=${encodeURIComponent(password)}`;
-
-    const res = await fetch(url, { method: "POST", headers, body });
-    const text = await res.text();
-    return { ok: res.ok, status: res.status, text };
-  };
-
   const getToken = async ({ username, password }) => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
-    
     try {
-      const body = new URLSearchParams();
-      body.append('username', username);
-      body.append('password', password);
-
-      const res = await fetch(`${BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
-      });
-
-      const data = await res.json();
-
-      if (!data.success || !data.token) {
-        throw new Error(data.error || 'Login failed');
-      }
-
-      //Similar to browser cookies but encrypted by OS - if want to log out have to delete authToken from SecureStore
-      await SecureStore.setItemAsync('authToken', data.token);
-
+      await login(username, password);
       Alert.alert('Success', 'Authentication token retrieved!', [
         { text: 'OK', onPress: () => navigation.replace('Dashboard') },
       ]);
-
     } catch (e) {
       const msg = e?.message || 'Login failed';
       setErrorMsg(msg);
@@ -113,16 +63,8 @@ export default function FirstSetupScreen() {
 
 
   const onSubmit = async ({ username, password, confirmPassword }) => {
-    const BASE_URL = await SecureStore.getItemAsync("app.baseUrl");
     setErrorMsg(null);
 
-    if (!BASE_URL) {
-      Alert.alert(
-        "Config error",
-        "Set EXPO_PUBLIC_API_BASE to your LAN IP and restart Expo.",
-      );
-      return;
-    }
     if (!username?.trim() || !password) {
       Alert.alert("Error", "Username and password are required");
       return;
@@ -133,9 +75,7 @@ export default function FirstSetupScreen() {
     }
 
     try {
-      const { ok, status, text } = await createDB(username, password);
-      if (!ok) throw new Error(text || `HTTP ${status}`);
-
+      await createDatabase(username, password);
       Alert.alert("Success", "User created successfully!", [
         { text: "OK", onPress: () => getToken({ username, password }) },
       ]);

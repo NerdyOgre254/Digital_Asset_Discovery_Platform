@@ -12,22 +12,7 @@ function Home() {
         if (!ipAddress.trim()) {
             return;
         }
-
-        try {
-            const response = await fetch('http://localhost/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ IPaddress: ipAddress }),
-            });
-
-            if (!response.ok) {
-                throw new Error('Network request failed');
-            }
-
-            await response.json();
-        } catch {
-            // Handle error silently
-        }
+        // TODO: Implement scan functionality
     };
     return (
         <Screen className="bg-accent-green-light items-center justify-center">

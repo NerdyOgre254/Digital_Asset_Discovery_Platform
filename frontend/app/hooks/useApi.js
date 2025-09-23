@@ -78,6 +78,19 @@ export const useScanDetails = (scanId) => {
   );
 };
 
+export const useScanResult = (scanId) => {
+  return useSWR(
+    scanId ? `/scan/result/${scanId}` : null,
+    fetcherWithAuth,
+    {
+      refreshInterval: 0,
+      revalidateOnFocus: false,
+      errorRetryCount: 3,
+      errorRetryInterval: 5000,
+    }
+  );
+};
+
 
 export const useDeviceCVEs = (deviceId) => {
   return useSWR(
@@ -138,6 +151,74 @@ export const useAffectedDevices = (cveId) => {
 
 export const createApiUser = async (nickname) => {
   return postWithAuth(`/setup/createapiuser?nickname=${encodeURIComponent(nickname)}`);
+};
+
+export const login = async (username, password) => {
+  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+
+  if (!baseUrl) {
+    throw new Error('Server URL not configured');
+  }
+
+  const body = new URLSearchParams();
+  body.append('username', username.trim());
+  body.append('password', password);
+
+  const response = await fetch(`${baseUrl}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success || !data.token) {
+    throw new Error(data.error || 'Login failed');
+  }
+
+  await SecureStore.setItemAsync('authToken', data.token);
+  return data;
+};
+
+export const checkBackendHealth = async () => {
+  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+  if (!baseUrl) {
+    throw new Error('Server URL not configured');
+  }
+
+  const response = await fetch(`${baseUrl}/setup/doesexist`);
+  await response.text();
+
+  if (response.status >= 500) {
+    throw new Error('Backend not available');
+  }
+
+  return { status: 'ok' };
+};
+
+export const createDatabase = async (username, password) => {
+  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+  if (!baseUrl) {
+    throw new Error('Server URL not configured');
+  }
+
+  const body = new URLSearchParams();
+  body.append('username', username.trim());
+  body.append('password', password);
+
+  const response = await fetch(`${baseUrl}/setup/createdb`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+
+  const text = await response.text();
+
+  if (!response.ok) {
+    throw new Error(text || `HTTP ${response.status}`);
+  }
+
+  return { success: true, message: text };
 };
 
 export { fetcherWithAuth, postWithAuth };

@@ -1,45 +1,16 @@
-import { useEffect, useState } from 'react';
 import {
   View,
   Text,
   ActivityIndicator,
   FlatList,
 } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
-
-const SCAN_RESULT_PATH = (id) => `/scan/result/${id}`;
+import { useScanResult } from '../hooks/useApi';
 
 export default function ScanDetailsPage({ route }) {
   const { id } = route.params || {};
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [scan, setScan] = useState(null);
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        setError(null);
-        const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
-        const token = await SecureStore.getItemAsync('authToken');
-
-        if (!baseUrl || !token) throw new Error('Server URL or authentication not configured');
-
-        const res = await fetch(`${baseUrl}${SCAN_RESULT_PATH(id)}`, {
-          headers: { Cookie: `auth=${token}` },
-        });
-        const text = await res.text().catch(() => '');
-        if (!res.ok) throw new Error(`${res.status} ${text}`);
-        setScan(JSON.parse(text));
-      } catch (e) {
-        setError(e?.message || 'Failed to load scan');
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, [id]);
+  const { data: scan, error, isLoading } = useScanResult(id);
 
   return (
     <Screen className="bg-background flex-1">
@@ -49,9 +20,9 @@ export default function ScanDetailsPage({ route }) {
         <Text className="text-white text-title font-bold ml-sm">Scan #{id}</Text>
       </View>
 
-      {loading && <ActivityIndicator size="large" />}
+      {isLoading && <ActivityIndicator size="large" />}
 
-      {error ? <Text className="text-status-error mt-sm">{error}</Text> : null}
+      {error ? <Text className="text-status-error mt-sm">{error.message}</Text> : null}
 
       {scan && (
         <View className="bg-surface rounded-lg p-md gap-sm">

@@ -10,9 +10,10 @@ import {
   Platform,
   Button,
 } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+
+import { login } from '../hooks/useApi';
 
 import Screen from '../components/Screen';
 import Logo from '../components/Logo';
@@ -31,12 +32,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
-    const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
-    if (!baseUrl) {
-      Alert.alert('Error', 'Server URL not configured');
-      return;
-    }
-
     if (!username.trim() || !password) {
       Alert.alert('Error', 'Please enter both username and password');
       return;
@@ -46,24 +41,7 @@ export default function LoginPage() {
     setErrorMsg(null);
 
     try {
-      const body = new URLSearchParams();
-      body.append('username', username.trim());
-      body.append('password', password);
-
-      const response = await fetch(`${baseUrl}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success || !data.token) {
-        throw new Error(data.error || 'Login failed');
-      }
-
-      await SecureStore.setItemAsync('authToken', data.token);
-
+      await login(username, password);
       Alert.alert('Success', 'Logged in successfully!', [
         { text: 'OK', onPress: () => navigation.replace('Dashboard') },
       ]);
