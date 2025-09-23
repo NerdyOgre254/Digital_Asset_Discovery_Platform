@@ -24,7 +24,7 @@ function Home() {
             }
 
             await response.json();
-        } catch (error) {
+        } catch {
             // Handle error silently
         }
     };

@@ -49,7 +49,7 @@ export default function ShowScan() {
 
       const devices = await response.json();
       setData(Array.isArray(devices) ? devices : []);
-    } catch (error) {
+    } catch {
       setError('Something went wrong while loading devices');
     }
 

@@ -42,7 +42,7 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
 
       const deviceCves = await response.json();
       setCves(Array.isArray(deviceCves) ? deviceCves : []);
-    } catch (error) {
+    } catch {
       setError('Something went wrong while loading CVEs');
     }
 

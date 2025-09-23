@@ -55,7 +55,7 @@ export default function FirstSetupScreen() {
       }
 
       setHealth("fail");
-    } catch (e) {
+    } catch {
       setHealth("fail");
     } finally {
       setChecking(false);

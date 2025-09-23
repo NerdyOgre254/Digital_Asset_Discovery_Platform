@@ -16,7 +16,7 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
           setValue(saved);
           if (onBaseUrlChange) onBaseUrlChange(saved);
         }
-      } catch (err) {
+      } catch {
         // Ignore errors loading saved URL
       }
     })();

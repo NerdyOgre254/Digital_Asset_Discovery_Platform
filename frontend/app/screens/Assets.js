@@ -48,7 +48,7 @@ export default function Assets() {
 
       const devicesData = await response.json();
       setDevices(Array.isArray(devicesData) ? devicesData : []);
-    } catch (err) {
+    } catch {
       setError('Failed to load devices');
     } finally {
       setLoading(false);

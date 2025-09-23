@@ -64,7 +64,7 @@ export default function DashboardPage() {
       setGeneratedPassword(data.password);
       setShowPasswordModal(true);
       setNickname('');
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Something went wrong. Please try again.');
     }
 

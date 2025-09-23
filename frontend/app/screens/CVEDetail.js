@@ -77,7 +77,7 @@ export default function CVEDetail() {
 
       const devices = await response.json();
       setAffectedDevices(devices || []);
-    } catch (err) {
+    } catch {
       setError('Failed to load affected devices');
     } finally {
       setLoading(false);

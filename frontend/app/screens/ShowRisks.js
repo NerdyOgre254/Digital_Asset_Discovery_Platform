@@ -98,7 +98,7 @@ export default function ShowRisks() {
 
       const result = await response.json();
       setData(result);
-    } catch (error) {
+    } catch {
       setError('Something went wrong while loading vulnerabilities');
     }
 
@@ -153,7 +153,7 @@ export default function ShowRisks() {
       });
 
       setCves(sorted);
-    } catch (error) {
+    } catch {
       setCveError('Something went wrong while loading CVEs');
     }
 

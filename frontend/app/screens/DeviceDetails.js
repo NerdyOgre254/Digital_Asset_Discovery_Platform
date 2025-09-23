@@ -94,7 +94,7 @@ export default function DeviceDetails() {
 
       const cvesData = await response.json();
       setCves(cvesData || []);
-    } catch (err) {
+    } catch {
       setError('Failed to load device CVEs');
     } finally {
       setLoading(false);
