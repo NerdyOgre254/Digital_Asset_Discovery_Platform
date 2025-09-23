@@ -85,27 +85,27 @@ export default function LoginPage() {
           <LoginIcon title="Login" />
 
           <Card className="w-87.5 justify-center">
-            <Text className="text-text text-body pl-2.5">Enter your username:</Text>
+            <Text className="text-text text-body pl-2.5 mb-2">Enter your username:</Text>
             <InputField
               placeholder="Username"
               value={username}
               onChangeText={setUsername}
-              className="h-10 mt-3 w-75"
+              className="w-full"
             />
 
-            <Text className="text-text text-body pl-2.5">Enter your password:</Text>
-            <View className="flex-row items-center bg-white rounded-sm border h-10 mt-3 w-75">
+            <Text className="text-text text-body pl-2.5 mb-2 mt-4">Enter your password:</Text>
+            <View className="flex-row items-center bg-white rounded-sm border h-12 w-full">
               <InputField
                 placeholder="Password"
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={setPassword}
                 onSubmitEditing={handleLogin}
-                className="flex-1 h-full px-2.5 m-0 border-0 bg-transparent"
+                className="flex-1 h-full border-0 bg-transparent m-0 p-0 pl-sm"
               />
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
-                className="px-2.5"
+                className="px-sm"
               >
                 <MaterialCommunityIcons
                   name={showPassword ? 'eye-off' : 'eye'}

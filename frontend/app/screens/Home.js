@@ -33,12 +33,12 @@ function Home() {
         <Screen className="bg-accent-green-light items-center justify-center">
             <ScrollView>
                 <Card className="mt-25 w-87.5">
-                    <Text className="pl-2.5 text-body text-text">Enter your IP address:</Text>
+                    <Text className="pl-2.5 text-body text-text mb-2">Enter your IP address:</Text>
                     <InputField
                         placeholder="IP address"
                         value={ipAddress}
                         onChangeText={setIpAddress}
-                        className="h-10 w-75 mt-3 p-2.5"
+                        className="w-full"
                     />
                     <AppButton title="Scan" onPress={handleScan} />
                 </Card>

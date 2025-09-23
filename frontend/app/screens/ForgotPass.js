@@ -30,16 +30,19 @@ className="flex-1"
                             placeholder="What is your mother's maiden name?"
                             value={maidenName}
                             onChangeText={setMaidenName}
+                            className="w-full mb-2"
                         />
                         <InputField
                             placeholder="What was the street name of the first house you lived in?"
                             value={streetName}
                             onChangeText={setStreetName}
+                            className="w-full mb-2"
                         />
                         <InputField
                             placeholder="What was the name of your childhood best friend?"
                             value={friendName}
                             onChangeText={setFriendName}
+                            className="w-full mb-2"
                         />
                         <AppButton title="Submit" onPress={() => {}} />
                     </View>
