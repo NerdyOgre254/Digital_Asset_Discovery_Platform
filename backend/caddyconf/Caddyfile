@@ -1,4 +1,16 @@
 :80 {
+  header {
+    Access-Control-Allow-Origin "*"
+    Access-Control-Allow-Credentials true
+    Access-Control-Allow-Methods "GET, POST, OPTIONS, PUT, DELETE"
+    Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
+  }
+
+  @options method OPTIONS
+  handle @options {
+    respond 200
+  }
+
   handle_path /docs* {
         root * /docs
         file_server
