@@ -165,6 +165,7 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 
 			// Process each CVE
 			for _, cve := range device.CVEs {
+				log.Printf("Processing CVE %s: BaseScore=%.1f, BaseSeverity=%s", cve.ID, cve.BaseScore, cve.BaseSeverity)
 				// Store CVE in database
 				err := s.storeCVE(c.RequestCtx(), cve)
 				if err != nil {
@@ -226,12 +227,14 @@ func (s *Server) storeCVE(ctx context.Context, cve CVE) error {
 
 	// Convert base score to pgtype.Numeric
 	baseScore := pgtype.Numeric{}
-	if cve.BaseScore > 0 {
+	if cve.BaseScore >= 0 {
 		if err := baseScore.Scan(cve.BaseScore); err != nil {
 			log.Printf("Failed to convert base score %f: %v", cve.BaseScore, err)
+			// If conversion fails, set as invalid rather than leaving in unknown state
+			baseScore = pgtype.Numeric{Valid: false}
 		}
 	} else {
-		// Set to null for zero values to avoid conversion errors
+		// Only set to null for negative values (invalid scores)
 		baseScore = pgtype.Numeric{Valid: false}
 	}
 
