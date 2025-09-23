@@ -120,7 +120,7 @@ export default function LoginPage() {
             {submitting ? (
               <ActivityIndicator />
             ) : (
-              <AppButton title="Login" onPress={handleLogin} />
+              <AppButton title="Login" onPress={handleLogin} size="large" />
             )}
           </Card>
 

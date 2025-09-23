@@ -91,7 +91,9 @@ export default function DashboardPage() {
             <Text className="text-text text-title font-bold mb-sm">ScanHouse</Text>
             <Text className="text-text text-subtitle font-medium">Network Security Dashboard</Text>
           </View>
-    
+
+          <Logout title="Logout" />
+
           <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
             <Text className="text-text text-subtitle font-medium mb-md self-start">Getting Started:</Text>
             <Text className="text-text text-body mb-sm self-stretch">1. Create an API user below</Text>
@@ -114,7 +116,6 @@ export default function DashboardPage() {
               className="mt-sm min-w-37.5"
             />
           </View>
-          <Logout title="Logout" />
         </View>
       </ScrollView>
       </KeyboardAvoidingView>

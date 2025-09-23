@@ -4,6 +4,7 @@
     "slug": "GroupProject",
     "version": "1.0.0",
     "newArchEnabled": true,
+    "userInterfaceStyle": "automatic",
     "web": {
       "favicon": "./assets/favicon.png"
     }

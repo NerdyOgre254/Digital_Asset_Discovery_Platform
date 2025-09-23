@@ -12,8 +12,8 @@ function LoginScreen() {
             <LighthouseLogo size={200} gap={0} iconColor="#3b82f6" />
             <Logo />
             <View className="bg-surface rounded-lg p-lg w-full items-center justify-center my-24">
-                <AppButton title="Login" onPress={() => navigation.navigate('Login')}/>
-                <AppButton title="First Setup" onPress={() => navigation.navigate('FirstSetup')} />
+                <AppButton title="Login" onPress={() => navigation.navigate('Login')} size="large"/>
+                <AppButton title="First Setup" onPress={() => navigation.navigate('FirstSetup')} size="large" />
             </View>
         </Screen>
     );

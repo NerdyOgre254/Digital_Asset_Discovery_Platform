@@ -1,22 +1,24 @@
-import { Text, TouchableOpacity } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
+import AppButton from './AppButton';
 
-function Logout({title, style}) {
+function Logout({title}) {
     const navigation = useNavigation();
     const logout = async () => {
         // Deletes authtoken and resets navigation to prevent the back button from taking a logged out user back into the app
         await SecureStore.deleteItemAsync('authToken');
         navigation.reset({
             index: 0,
-            routes: [{ name: 'Login' }],
+            routes: [{ name: 'Home' }],
         });
     };
 
     return (
-        <TouchableOpacity className="bg-white rounded-lg border border-primary my-sm p-md w-45" style={style} onPress={logout}>
-            <Text className="text-button-large text-primary text-center" style={style}>{title}</Text>
-        </TouchableOpacity>
+        <AppButton
+            title={title}
+            onPress={logout}
+            size="large"
+        />
     );
 }
 
