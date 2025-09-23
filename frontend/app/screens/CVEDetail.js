@@ -158,7 +158,7 @@ export default function CVEDetail() {
                 {affectedDevices.map((device, index) => (
                   <View key={index} style={styles.deviceRow}>
                     <View style={styles.deviceIcon}>
-                      <MaterialCommunityIcons name="laptop" size={16} color="#fff" />
+                      <MaterialCommunityIcons name="laptop" size={16} color={colors.white} />
                     </View>
                     <View style={styles.deviceInfo}>
                       <Text style={styles.deviceName}>{device.hostname || 'Unknown'}</Text>

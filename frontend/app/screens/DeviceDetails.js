@@ -120,7 +120,7 @@ export default function DeviceDetails() {
         <View style={styles.card}>
           <View style={styles.deviceHeader}>
             <View style={styles.deviceIcon}>
-              <MaterialCommunityIcons name="laptop" size={32} color="#fff" />
+              <MaterialCommunityIcons name="laptop" size={32} color={colors.white} />
             </View>
             <View style={styles.deviceInfo}>
               <Text style={styles.deviceName}>

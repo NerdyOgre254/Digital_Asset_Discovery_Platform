@@ -50,9 +50,9 @@ function CVERow({ item, onPress }) {
   return (
     <TouchableOpacity style={styles.cveRow} onPress={() => onPress(item)}>
       <View style={styles.cveIcon}>
-        <MaterialCommunityIcons name="alert" size={16} color="#fff" />
+        <MaterialCommunityIcons name="alert" size={16} color={colors.white} />
       </View>
-      <View style={{ flex: 1 }}>
+      <View style={styles.cveTextContainer}>
         <Text style={styles.cveTitle}>{item.id}</Text>
         {subText ? <Text style={styles.cveSub}>{subText}</Text> : null}
       </View>
@@ -195,7 +195,7 @@ export default function ShowRisks() {
               <MaterialCommunityIcons
                 name={loading || cveLoading ? 'loading' : 'refresh'}
                 size={22}
-                color="#333"
+                color={colors.text}
               />
             </TouchableOpacity>
           </View>
@@ -296,6 +296,8 @@ const styles = StyleSheet.create({
     borderRadius: spacing.xs + 2,
     marginVertical: 1,
   },
+  cveTextContainer: {
+  },
   cveIcon: {
     width: 28,
     height: 28,
@@ -322,7 +324,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.xs,
   },
   badgeText: {
-    ...typography.caption2,
+    ...typography.caption,
     color: colors.white,
     fontWeight: '600',
   },

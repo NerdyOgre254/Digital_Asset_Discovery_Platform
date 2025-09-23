@@ -115,7 +115,7 @@ export default function LoginPage() {
               <MaterialCommunityIcons
                 name={showPassword ? 'eye-off' : 'eye'}
                 size={22}
-                color="gray"
+                color={colors.textSecondary}
               />
             </TouchableOpacity>
           </View>
