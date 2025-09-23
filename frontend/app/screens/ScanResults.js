@@ -9,6 +9,7 @@ import {
 import * as SecureStore from 'expo-secure-store';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 const SCAN_RESULT_PATH = (id) => `/scan/result/${id}`;
 
@@ -102,49 +103,45 @@ export default function ScanDetailsPage({ route }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    padding: 16,
+    ...commonStyles.container,
   },
   topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
+    ...commonStyles.flexRowCenter,
+    marginBottom: spacing.sm + spacing.xs,
   },
   topTitle: {
-    color: '#fff',
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginLeft: 8,
+    ...typography.title,
+    color: colors.white,
+    marginLeft: spacing.sm,
   },
   section: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 16,
-    gap: 8,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
   meta: {
-    color: '#111',
+    color: colors.text,
   },
   heading: {
-    fontSize: 18,
+    ...typography.bodyLarge,
     fontWeight: 'bold',
   },
   card: {
-    backgroundColor: '#e9eef7',
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 10,
+    backgroundColor: colors.scanLightBackground,
+    borderRadius: borderRadius.md,
+    padding: spacing.sm + spacing.xs,
+    marginTop: spacing.sm + 2,
   },
   title: {
     fontWeight: 'bold',
   },
   sub: {
-    color: '#333',
-    marginTop: 4,
+    color: colors.text,
+    marginTop: spacing.xs,
   },
   error: {
-    color: 'maroon',
-    marginTop: 8,
+    color: colors.error,
+    marginTop: spacing.sm,
   },
 });

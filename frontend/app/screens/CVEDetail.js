@@ -13,16 +13,17 @@ import * as SecureStore from 'expo-secure-store';
 
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 const SEVERITY_COLORS = {
-  LOW:      '#4caf50',
-  MEDIUM:   '#ff9800',
-  HIGH:     '#f44336',
-  CRITICAL: '#b71c1c',
+  LOW:      colors.success,
+  MEDIUM:   colors.warning,
+  HIGH:     colors.danger,
+  CRITICAL: colors.critical,
 };
 
 function SeverityBadge({ level }) {
-  const bg = SEVERITY_COLORS[level] ?? '#607d8b';
+  const bg = SEVERITY_COLORS[level] ?? colors.lightGrey;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
       <Text style={styles.badgeText}>{level}</Text>
@@ -132,7 +133,7 @@ export default function CVEDetail() {
                 <MaterialCommunityIcons
                   name={loading ? 'loading' : 'refresh'}
                   size={20}
-                  color="#2b3338"
+                  color={colors.darkBackground}
                 />
               </TouchableOpacity>
             </View>
@@ -177,10 +178,7 @@ export default function CVEDetail() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#48585fff',
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    ...commonStyles.container,
   },
   scrollContainer: {
     flex: 1,
@@ -200,146 +198,128 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   topTitle: {
+    ...typography.titleLarge,
     flex: 1,
     textAlign: 'center',
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#fff',
   },
   card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
+    ...commonStyles.card,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 20,
+    ...commonStyles.flexRowBetween,
+    marginBottom: spacing.lg,
   },
   cveId: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1d2a33',
+    ...typography.title,
+    color: colors.textDark,
     flex: 1,
   },
   badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    marginLeft: 12,
+    paddingHorizontal: spacing.sm + spacing.xs,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: spacing.xs + 2,
+    marginLeft: spacing.sm + spacing.xs,
   },
   badgeText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 12,
+    ...typography.caption,
+    color: colors.white,
   },
   scoreSection: {
     alignItems: 'center',
-    marginBottom: 20,
-    paddingVertical: 16,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    borderRadius: 8,
+    marginBottom: spacing.lg,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.overlay,
+    borderRadius: borderRadius.md,
   },
   score: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#1d2a33',
+    color: colors.textDark,
   },
   section: {
-    marginBottom: 20,
+    marginBottom: spacing.lg,
   },
   sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
+    ...commonStyles.flexRowBetween,
+    marginBottom: spacing.sm,
   },
   sectionTitle: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: 'bold',
-    color: '#1d2a33',
-    marginBottom: 8,
+    color: colors.textDark,
+    marginBottom: spacing.sm,
     textTransform: 'uppercase',
   },
   description: {
-    fontSize: 14,
-    color: '#283a45',
+    ...typography.bodySmall,
+    color: colors.textLight,
     lineHeight: 20,
   },
   vectorString: {
-    fontSize: 12,
-    color: '#283a45',
-    fontFamily: 'monospace',
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    padding: 8,
-    borderRadius: 4,
+    ...typography.caption,
+    ...typography.monospace,
+    color: colors.textLight,
+    backgroundColor: colors.overlay,
+    padding: spacing.sm,
+    borderRadius: spacing.xs,
   },
   dateText: {
-    fontSize: 14,
-    color: '#283a45',
-    marginBottom: 4,
+    ...typography.bodySmall,
+    color: colors.textLight,
+    marginBottom: spacing.xs,
   },
   loadingWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
+    ...commonStyles.flexRowCenter,
+    gap: spacing.sm,
+    paddingVertical: spacing.sm + spacing.xs,
   },
   loadingText: {
-    color: '#283a45',
-    fontSize: 14,
+    ...typography.bodySmall,
+    color: colors.textLight,
   },
   errorText: {
-    color: '#d32f2f',
-    fontSize: 14,
+    ...typography.bodySmall,
+    color: colors.error,
     fontStyle: 'italic',
   },
   noDevicesText: {
-    color: '#666',
-    fontSize: 14,
+    ...typography.bodySmall,
+    color: colors.textSecondary,
     fontStyle: 'italic',
   },
   devicesList: {
-    gap: 8,
+    gap: spacing.sm,
   },
   deviceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    padding: 12,
-    borderRadius: 8,
+    ...commonStyles.flexRowCenter,
+    backgroundColor: colors.overlay,
+    padding: spacing.sm + spacing.xs,
+    borderRadius: borderRadius.md,
   },
   deviceIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    backgroundColor: '#2b3338',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
+    width: spacing.xl,
+    height: spacing.xl,
+    borderRadius: spacing.xs + 2,
+    backgroundColor: colors.darkBackground,
+    ...commonStyles.flexCenter,
+    marginRight: spacing.sm + spacing.xs,
   },
   deviceInfo: {
     flex: 1,
   },
   deviceName: {
-    fontSize: 14,
+    ...typography.bodySmall,
     fontWeight: '600',
-    color: '#1d2a33',
+    color: colors.textDark,
   },
   deviceIp: {
-    fontSize: 12,
-    color: '#283a45',
+    ...typography.caption,
+    color: colors.textLight,
     marginTop: 2,
   },
   deviceCpe: {
-    fontSize: 10,
-    color: '#666',
+    ...typography.caption2,
+    color: colors.textSecondary,
     marginTop: 2,
   },
 });

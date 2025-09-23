@@ -5,6 +5,7 @@ import BackButton from '../components/BackButton';
 import AppButton from '../components/AppButton';
 import InputField from '../components/InputField';
 import LoginIcon from '../components/LoginIcon';
+import { colors, spacing, typography, commonStyles } from '../theme';
 
 export default function ForgotPass() {
     const [maidenName, setMaidenName] = useState('');
@@ -51,42 +52,33 @@ export default function ForgotPass() {
 const styles = StyleSheet.create({
     back: {
         alignSelf: 'flex-start',
-        marginLeft: 20,
-        marginTop: 15
+        marginLeft: spacing.lg,
+        marginTop: spacing.md - 1
     },
     container: {
-        backgroundColor: '#f0d4d6ff',
+        backgroundColor: colors.backgroundLight,
         flex: 1,
     },
     form: {
-        alignItems: 'center',
-        backgroundColor: '#85b4e9ff',
-        borderRadius: 10,
-        padding: 20,
-        shadowColor: 'black',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.75,
-        shadowRadius: 5,
+        ...commonStyles.card,
         width: 350,
     },
     keyboardView: {
         flex: 1,
     },
     scrollContent: {
-        alignItems: 'center',
-        flexGrow: 1,
-        justifyContent: 'center',
-        paddingBottom: 20,
-        paddingTop: 20,
+        ...commonStyles.flexCenterFull,
+        paddingBottom: spacing.lg,
+        paddingTop: spacing.lg,
     },
     subtitle: {
-        marginBottom: 16,
+        ...typography.body,
+        marginBottom: spacing.md,
         textAlign: 'center',
     },
     title: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        marginBottom: 6,
+        ...typography.titleSmall,
+        marginBottom: spacing.xs + 2,
         textAlign: 'center',
     },
 });

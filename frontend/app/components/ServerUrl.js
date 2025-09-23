@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { colors, spacing, typography, commonStyles } from '../theme';
 
 export default function BaseUrlBox({ style, onBaseUrlChange }) {
   const [value, setValue] = useState("");
@@ -38,34 +39,30 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
   };
 
   return (
-    <View style={[{ gap: 6 }, style]}>
-      <Text style={{ fontWeight: "600" }}>API Base URL</Text>
+    <View style={[{ gap: spacing.xs }, style]}>
+      <Text style={[typography.body, { fontWeight: "600" }]}>API Base URL</Text>
       <TextInput
         value={value}
         onChangeText={setValue}
         placeholder="e.g. http://192.168.0.49"
         autoCapitalize="none"
         inputMode="url"
-        style={{
-          borderWidth: 1,
-          borderColor: "#ccc",
-          borderRadius: 8,
-          padding: 10,
-        }}
+        style={[commonStyles.input, { padding: spacing.sm }]}
       />
       <TouchableOpacity
         onPress={save}
-        style={{ padding: 10, backgroundColor: '#363b36ff', borderRadius: 8 }}
+        style={[commonStyles.buttonSecondary, { backgroundColor: colors.iconGrey }]}
       >
-        <Text style={{ color: "#fff", textAlign: "center" }}>
+        <Text style={[typography.buttonText, { textAlign: "center" }]}>
           Save Base URL
         </Text>
       </TouchableOpacity>
       {msg ? (
-        <Text style={{ color: msg.includes("Saved") ? "green" : "red" }}>
+        <Text style={[typography.bodySmall, { color: msg.includes("Saved") ? colors.success : colors.error }]}>
           {msg}
         </Text>
       ) : null}
     </View>
   );
 }
+

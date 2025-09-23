@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { View, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import DeviceCVEModal from './DeviceCVEModal';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 const ShowDevice = ({ id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned, cve_count = 0 }) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -32,26 +33,26 @@ const ShowDevice = ({ id, hostname, ipfour, ipsix, mac, firstscanned, lastscanne
 
   return (
     <>
-      <TouchableOpacity style={styles.container} onPress={handlePress} activeOpacity={0.7}>
-        <View style={styles.header}>
-          <Text style={styles.heading}>Device #{id}</Text>
-          <View style={[styles.cveButton, cve_count > 0 && styles.cveButtonHighlight]}>
+      <TouchableOpacity style={[commonStyles.card, { backgroundColor: colors.white, borderColor: colors.background, borderWidth: 1, marginBottom: spacing.md }]} onPress={handlePress} activeOpacity={0.7}>
+        <View style={[commonStyles.flexRowBetween, { alignItems: 'center', marginBottom: spacing.sm }]}>
+          <Text style={[typography.body, { color: colors.text, fontWeight: 'bold', marginBottom: spacing.sm }]}>Device #{id}</Text>
+          <View style={[commonStyles.flexRowCenter, { gap: spacing.xs }, cve_count > 0 && { backgroundColor: colors.overlay, padding: spacing.xs, borderRadius: borderRadius.sm }]}>
             <MaterialCommunityIcons
               name={cve_count > 0 ? "shield-alert" : "shield-search"}
               size={20}
-              color={cve_count > 0 ? "#d32f2f" : "#48585fff"}
+              color={cve_count > 0 ? colors.error : colors.background}
             />
-            <Text style={[styles.cveText, cve_count > 0 && styles.cveTextHighlight]}>
+            <Text style={[typography.bodySmall, { color: cve_count > 0 ? colors.error : colors.textSecondary, fontWeight: cve_count > 0 ? '600' : 'normal' }]}>
               {cve_count > 0 ? `${cve_count} CVEs` : 'View CVEs'}
             </Text>
           </View>
         </View>
-        {hostname && <Text style={styles.row}><Text style={styles.label}>Hostname:</Text> {hostname}</Text>}
-        {ipfour && <Text style={styles.row}><Text style={styles.label}>IPv4:</Text> {ipfour}</Text>}
-        {ipsix && <Text style={styles.row}><Text style={styles.label}>IPv6:</Text> {ipsix}</Text>}
-        {mac && <Text style={styles.row}><Text style={styles.label}>MAC:</Text> {mac}</Text>}
-        <Text style={styles.row}><Text style={styles.label}>First seen:</Text> {formatDate(firstscanned)}</Text>
-        <Text style={styles.row}><Text style={styles.label}>Last seen:</Text> {formatDate(lastscanned)}</Text>
+        {hostname && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Hostname:</Text> {hostname}</Text>}
+        {ipfour && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>IPv4:</Text> {ipfour}</Text>}
+        {ipsix && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>IPv6:</Text> {ipsix}</Text>}
+        {mac && <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>MAC:</Text> {mac}</Text>}
+        <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>First seen:</Text> {formatDate(firstscanned)}</Text>
+        <Text style={[typography.bodySmall, { marginBottom: spacing.xs }]}><Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Last seen:</Text> {formatDate(lastscanned)}</Text>
       </TouchableOpacity>
 
       <DeviceCVEModal
@@ -63,35 +64,5 @@ const ShowDevice = ({ id, hostname, ipfour, ipsix, mac, firstscanned, lastscanne
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: 'white',
-    borderColor: '#48585fff',
-    borderRadius: 6,
-    borderWidth: 1,
-    marginBottom: 12,
-    padding: 12,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  heading: {
-    color: '#333',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 8,
-  },
-  label: {
-    color: '#666',
-    fontWeight: '600',
-  },
-  row: {
-    fontSize: 14,
-    marginBottom: 4,
-  },
-});
 
 export default ShowDevice;

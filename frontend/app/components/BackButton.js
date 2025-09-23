@@ -1,6 +1,7 @@
 import { Pressable, Text, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { colors, spacing, borderRadius, typography } from '../theme';
 
 export default function BackButton({
   fallbackRoute = 'Home',
@@ -32,7 +33,7 @@ export default function BackButton({
 
   return (
     <Pressable onPress={handlePress} style={[styles.button, style]} hitSlop={10}>
-      <MaterialCommunityIcons name="arrow-left-bold-circle" size={20} color="white" />
+      <MaterialCommunityIcons name="arrow-left-bold-circle" size={20} color={colors.white} />
       <Text style={[styles.text, textStyle]}>Back</Text>
     </Pressable>
   );
@@ -41,16 +42,15 @@ export default function BackButton({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    backgroundColor: '#eb4d4b',
-    borderRadius: 5,
+    backgroundColor: colors.primary,
+    borderRadius: borderRadius.sm,
     flexDirection: 'row',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   text: {
-    color: 'white',
-    fontSize: 16,
+    ...typography.buttonText,
     fontWeight: '500',
-    paddingLeft: 5,
+    paddingLeft: spacing.xs,
   },
 });

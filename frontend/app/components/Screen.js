@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { spacing } from '../theme';
 
 function Screen({ children, style }) {
     const insets = useSafeAreaInsets();
@@ -13,7 +14,7 @@ function Screen({ children, style }) {
                 paddingBottom: insets.bottom,
                 paddingLeft: insets.left,
                 paddingRight: insets.right,
-                padding: 16,
+                padding: spacing.md,
             }
         ]}>
             {children}

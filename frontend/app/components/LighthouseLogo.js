@@ -1,5 +1,6 @@
 import {View, Image, StyleSheet, Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { spacing, borderRadius } from '../theme';
 
 export default function LighthouseLogo({
     size = 80,
@@ -14,7 +15,7 @@ export default function LighthouseLogo({
         <View style={[styles.row,]}>
             <Image
             source={require('../assets/logo-new.png')} 
-            style={{width: size, height: size, borderRadius: 8}}
+            style={{width: size, height: size, borderRadius: borderRadius.md}}
             resizeMode="contain"
             />
             <View style={{width: gap}} />
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
     },
     wrap: {
         alignSelf: 'center',
-        marginBottom: 30,
-        marginTop: 30,
+        marginBottom: spacing.xl - spacing.xs/2,
+        marginTop: spacing.xl - spacing.xs/2,
     },
 });

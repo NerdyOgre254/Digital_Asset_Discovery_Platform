@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, borderRadius, shadows } from '../theme';
+import { colors, spacing, borderRadius, shadows, typography, commonStyles } from '../theme';
 
 export default function PreviousScan({
   title,
@@ -50,20 +50,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
+    ...commonStyles.flexRowBetween,
     alignItems: 'center',
-    justifyContent: 'space-between',
     marginBottom: spacing.xs,
   },
   title: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '600',
     color: colors.textDark,
     flex: 1,
   },
   subtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
+    ...typography.captionMedium,
     lineHeight: 18,
   },
   statusBadge: {
@@ -73,7 +71,7 @@ const styles = StyleSheet.create({
     marginLeft: spacing.sm,
   },
   statusText: {
-    fontSize: 10,
+    ...typography.caption2,
     fontWeight: '600',
     color: colors.white,
   },

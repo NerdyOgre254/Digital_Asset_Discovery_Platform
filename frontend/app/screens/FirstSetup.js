@@ -20,6 +20,7 @@ import AppButton from "../components/AppButton";
 import ServerUrl from "../components/ServerUrl";
 import * as SecureStore from "expo-secure-store";
 import DatabaseIcon from "../components/DatabaseIcon";
+import { colors, spacing, typography, commonStyles, borderRadius } from '../theme';
 
 export default function FirstSetupScreen() {
   const navigation = useNavigation();
@@ -149,12 +150,12 @@ export default function FirstSetupScreen() {
   };
 
   return (
-    <Screen style={styles.container}>
+    <Screen style={commonStyles.container}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <BackButton fallbackRoute="Home" style={styles.back} />
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <DatabaseIcon title="Create Database" />
-          <View style={styles.backendForm}>
+          <View style={[commonStyles.card, { marginTop: spacing.xs, marginBottom: spacing.xl, width: 350 }]}>
             <ServerUrl />
             {/* Tiny backend status row */}
             <View style={styles.healthRow}>
@@ -174,21 +175,21 @@ export default function FirstSetupScreen() {
             </View>
           </View>
 
-          <View style={styles.form} marginRight={17}>
-            <Text style={styles.text}>Username</Text>
+          <View style={[commonStyles.card, { marginLeft: spacing.lg, width: 350 }]}>
+            <Text style={[typography.body, { paddingLeft: spacing.sm }]}>Username</Text>
             <Controller
               control={control}
               name="username"
               rules={{ required: "Username is required" }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  style={styles.input}
+                  style={[commonStyles.input, { height: 40, margin: spacing.md, width: 300 }]}
                   placeholder="Username"
                   autoCapitalize="none"
                   value={value}
                   onChangeText={onChange}
                   returnKeyType="next"
-                  backgroundColor="white"
+                  backgroundColor={colors.white}
                 />
               )}
             />
@@ -198,7 +199,7 @@ export default function FirstSetupScreen() {
               </Text>
             ) : null}
 
-            <Text style={styles.text}>Password</Text>
+            <Text style={[typography.body, { paddingLeft: spacing.sm }]}>Password</Text>
             <Controller
               control={control}
               name="password"
@@ -208,14 +209,14 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  style={styles.input}
+                  style={[commonStyles.input, { height: 40, margin: spacing.md, width: 300 }]}
                   placeholder="Password"
                   secureTextEntry
                   autoCapitalize="none"
                   value={value}
                   onChangeText={onChange}
                   returnKeyType="next"
-                  backgroundColor="white"
+                  backgroundColor={colors.white}
                 />
               )}
             />
@@ -225,7 +226,7 @@ export default function FirstSetupScreen() {
               </Text>
             ) : null}
 
-            <Text style={styles.text}>Confirm Password</Text>
+            <Text style={[typography.body, { paddingLeft: spacing.sm }]}>Confirm Password</Text>
             <Controller
               control={control}
               name="confirmPassword"
@@ -236,7 +237,7 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <TextInput
-                  style={styles.input}
+                  style={[commonStyles.input, { height: 40, margin: spacing.md, width: 300 }]}
                   placeholder="Confirm password"
                   secureTextEntry
                   autoCapitalize="none"
@@ -244,7 +245,7 @@ export default function FirstSetupScreen() {
                   onChangeText={onChange}
                   returnKeyType="done"
                   onSubmitEditing={handleSubmit(onSubmit)}
-                  backgroundColor="white"
+                  backgroundColor={colors.white}
                 />
               )}
             />
@@ -278,92 +279,49 @@ export default function FirstSetupScreen() {
 const styles = StyleSheet.create({
   back: {
     alignSelf: "flex-start",
-    marginLeft: 10,
-    marginTop: 15
-  },
-  backendForm: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    justifyContent: 'center',
-    marginTop: 5,
-    marginBottom: 40,
-    padding: 15,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-  },
-  container: {
-    alignItems: 'center',
-    backgroundColor: '#f0d4d6ff',
-    flex: 1,
-    justifyContent: 'space-between',
+    marginLeft: spacing.sm,
+    marginTop: spacing.md
   },
   dot: {
-    borderRadius: 5,
+    borderRadius: borderRadius.sm,
     height: 10,
-    marginRight: 6,
-    marginTop: 10,
+    marginRight: spacing.xs,
+    marginTop: spacing.sm,
     width: 10,
   },
   dotFail: {
-    backgroundColor: "#e74c3c"
+    backgroundColor: colors.error
   },
   dotOk: {
-    backgroundColor: "#2ecc71"
+    backgroundColor: colors.success
   },
   dotUnknown: {
-    backgroundColor: "#bdc3c7"
+    backgroundColor: colors.textSecondary
   },
   errorText: {
-    color: "red",
+    color: colors.error,
     fontSize: 12,
-    marginTop: 4
-  },
-  form: {
-    alignItems: 'center',
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    justifyContent: 'center',
-    marginLeft: 20,
-    padding: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-    width: 350,
+    marginTop: spacing.xs
   },
   healthRow: {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 8,
+    marginBottom: spacing.sm,
     width: 350,
   },
-  input: {
-    borderRadius: 5,
-    borderWidth: 1,
-    height: 40,
-    margin: 12,
-    padding: 10,
-    width: 300,
-  },
   link: {
-    marginVertical: 20
+    marginVertical: spacing.lg
   },
   linkText: {
-    color: "rgba(5, 113, 59, 1)",
-    marginTop: 10,
+    color: colors.success,
+    marginTop: spacing.sm,
     textDecorationLine: "underline",
   },
   scrollContent: {
     alignItems: "center",
     flexGrow: 1,
     justifyContent: "center",
-    paddingBottom: 20,
-  },
-  text: {
-    fontSize: 16,
-    paddingLeft: 10,
+    paddingBottom: spacing.lg,
   },
 });

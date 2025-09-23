@@ -1,14 +1,15 @@
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 const CVEItem = ({ cve }) => {
   const getSeverityColor = (severity) => {
     switch (severity?.toUpperCase()) {
-      case 'CRITICAL': return '#d32f2f';
-      case 'HIGH': return '#f57c00';
-      case 'MEDIUM': return '#fbc02d';
-      case 'LOW': return '#388e3c';
-      default: return '#666';
+      case 'CRITICAL': return colors.error;
+      case 'HIGH': return colors.orangeDark;
+      case 'MEDIUM': return colors.yellowDark;
+      case 'LOW': return colors.greenDark;
+      default: return colors.textSecondary;
     }
   };
 
@@ -61,7 +62,7 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#48585fff" />
+        <ActivityIndicator size="large" color={colors.background} />
         <Text style={styles.loadingText}>Loading CVEs...</Text>
       </View>
     );
@@ -70,7 +71,7 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
   if (error) {
     return (
       <View style={styles.errorContainer}>
-        <MaterialCommunityIcons name="alert-circle" size={48} color="#d32f2f" />
+        <MaterialCommunityIcons name="alert-circle" size={48} color={colors.error} />
         <Text style={styles.errorText}>{error}</Text>
         <TouchableOpacity style={styles.retryButton} onPress={onRefresh}>
           <Text style={styles.retryText}>Retry</Text>
@@ -83,11 +84,11 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <MaterialCommunityIcons name="shield-alert" size={24} color="#d32f2f" />
+          <MaterialCommunityIcons name="shield-alert" size={24} color={colors.error} />
           <Text style={styles.title}>CVEs for {deviceName}</Text>
         </View>
         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-          <MaterialCommunityIcons name="close" size={24} color="#666" />
+          <MaterialCommunityIcons name="close" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -101,7 +102,7 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
         />
       ) : (
         <View style={styles.emptyContainer}>
-          <MaterialCommunityIcons name="shield-check" size={48} color="#388e3c" />
+          <MaterialCommunityIcons name="shield-check" size={48} color={colors.greenDark} />
           <Text style={styles.emptyTitle}>No CVEs Found</Text>
           <Text style={styles.emptySubtitle}>This device has no known vulnerabilities</Text>
         </View>
@@ -112,141 +113,130 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'white',
-    borderRadius: 10,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
     maxHeight: '80%',
     minHeight: 300,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    ...commonStyles.flexRowBetween,
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.greyLight,
   },
   headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    ...commonStyles.flexRowCenter,
     flex: 1,
   },
   title: {
-    fontSize: 18,
+    ...typography.bodyLarge,
     fontWeight: 'bold',
-    color: '#333',
-    marginLeft: 8,
+    marginLeft: spacing.sm,
   },
   closeButton: {
-    padding: 4,
+    padding: spacing.xs,
   },
   listContent: {
-    padding: 16,
+    padding: spacing.md,
   },
   cveItem: {
-    backgroundColor: '#f9f9f9',
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: colors.greyVeryLight,
+    padding: spacing.sm + spacing.xs,
+    borderRadius: borderRadius.md,
     borderLeftWidth: 4,
-    borderLeftColor: '#48585fff',
+    borderLeftColor: colors.background,
   },
   cveHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    ...commonStyles.flexRowBetween,
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   cveId: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: 'bold',
-    color: '#333',
     flex: 1,
   },
   severityBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     borderRadius: 12,
   },
   severityText: {
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
+    ...typography.caption,
+    color: colors.white,
   },
   cveDescription: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+    marginBottom: spacing.sm,
     lineHeight: 20,
   },
   cveDetails: {
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
-    paddingTop: 8,
+    borderTopColor: colors.greyLight,
+    paddingTop: spacing.sm,
   },
   detailRow: {
-    flexDirection: 'row',
-    marginBottom: 4,
+    ...commonStyles.flexRow,
+    marginBottom: spacing.xs,
   },
   detailLabel: {
-    fontSize: 12,
+    ...typography.caption,
     fontWeight: '600',
-    color: '#888',
+    color: colors.lightGrey,
     width: 80,
   },
   detailValue: {
-    fontSize: 12,
-    color: '#555',
+    ...typography.caption,
+    color: colors.textLight,
     flex: 1,
   },
   separator: {
-    height: 12,
+    height: spacing.sm + spacing.xs,
   },
   loadingContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 40,
+    ...commonStyles.flexCenter,
+    padding: spacing.xl + spacing.sm,
   },
   loadingText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#666',
+    marginTop: spacing.sm + spacing.xs,
+    ...typography.body,
+    color: colors.textSecondary,
   },
   errorContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 40,
+    ...commonStyles.flexCenter,
+    padding: spacing.xl + spacing.sm,
   },
   errorText: {
-    fontSize: 16,
-    color: '#d32f2f',
+    ...typography.body,
+    color: colors.error,
     textAlign: 'center',
-    marginVertical: 16,
+    marginVertical: spacing.md,
   },
   retryButton: {
-    backgroundColor: '#48585fff',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.lg - spacing.xs,
+    paddingVertical: spacing.sm + spacing.xs/2,
     borderRadius: 6,
   },
   retryText: {
-    color: 'white',
-    fontWeight: 'bold',
+    ...typography.buttonText,
   },
   emptyContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 40,
+    ...commonStyles.flexCenter,
+    padding: spacing.xl + spacing.sm,
   },
   emptyTitle: {
-    fontSize: 18,
+    ...typography.bodyLarge,
     fontWeight: 'bold',
-    color: '#333',
-    marginTop: 16,
+    marginTop: spacing.md,
   },
   emptySubtitle: {
-    fontSize: 14,
-    color: '#666',
+    ...typography.bodySmall,
+    color: colors.textSecondary,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
 });
 

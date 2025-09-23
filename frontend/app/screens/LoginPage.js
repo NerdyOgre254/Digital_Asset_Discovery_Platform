@@ -21,6 +21,7 @@ import Logo from '../components/Logo';
 import LoginIcon from '../components/LoginIcon';
 import BackButton from '../components/BackButton';
 import AppButton from '../components/AppButton';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 export default function LoginPage() {
   const navigation = useNavigation();
@@ -140,71 +141,58 @@ export default function LoginPage() {
 const styles = StyleSheet.create({
   backButton: {
     alignSelf: 'flex-start',
-    marginLeft: 20,
-    marginTop: 15,
+    marginLeft: spacing.lg,
+    marginTop: spacing.md - 1,
   },
   container: {
     alignItems: 'center',
-    backgroundColor: '#f0d4d6ff',
+    backgroundColor: colors.backgroundLight,
     flex: 1,
   },
   errorText: {
-    color: 'red',
-    fontSize: 12,
-    marginTop: 8,
+    color: colors.error,
+    ...typography.caption,
+    marginTop: spacing.sm,
   },
   eyeIcon: {
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.sm + 2,
   },
   form: {
-    alignItems: 'center',
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    justifyContent: 'center',
-    padding: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
+    ...commonStyles.card,
     width: 350,
+    justifyContent: 'center',
   },
   input: {
-    backgroundColor: 'white',
-    borderRadius: 5,
-    borderWidth: 1,
+    ...commonStyles.input,
     height: 40,
-    margin: 12,
-    padding: 10,
+    margin: spacing.sm + spacing.xs,
     width: 300,
   },
   inputPassword: {
     flex: 1,
     height: '100%',
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.sm + 2,
   },
   link: {
-    marginVertical: 20,
+    marginVertical: spacing.lg,
   },
   passwordContainer: {
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 5,
+    ...commonStyles.flexRowCenter,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.sm,
     borderWidth: 1,
-    flexDirection: 'row',
     height: 40,
-    margin: 12,
+    margin: spacing.sm + spacing.xs,
     width: 300,
   },
   scrollContent: {
-    alignItems: 'center',
-    flexGrow: 1,
-    justifyContent: 'center',
+    ...commonStyles.flexCenterFull,
     paddingBottom: 40,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.lg,
     minHeight: '100%',
   },
   text: {
-    fontSize: 16,
-    paddingLeft: 10,
+    ...typography.body,
+    paddingLeft: spacing.sm + 2,
   },
 });

@@ -14,6 +14,7 @@ import TopBar from '../components/TopBar';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import ShowDevice from '../components/ShowDevice';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 
 export default function Assets() {
@@ -61,25 +62,25 @@ export default function Assets() {
   );
 
   return (
-    <Screen style={styles.container}>
+    <Screen style={commonStyles.container}>
       <TopBar
         title="Devices"
         onBack={() => navigation.goBack()}
         onNotifications={() => {}}
         onSettings={() => {}}
       />
-      <View style={styles.card}>
+      <View style={[commonStyles.cardFull, { flex: 1, marginLeft: spacing.lg, marginRight: spacing.lg }]}>
         <View style={styles.cardHead}>
-          <Text style={styles.heading}>Discovered Devices</Text>
+          <Text style={[typography.subtitle, { fontSize: 22 }]}>Discovered Devices</Text>
           <TouchableOpacity style={styles.actionBtn} onPress={loadDevices}>
-            <MaterialCommunityIcons name="refresh" size={20} color="#fff" />
+            <MaterialCommunityIcons name="refresh" size={20} color={colors.white} />
             <Text style={styles.actionText}>Refresh</Text>
           </TouchableOpacity>
         </View>
 
         {error && (
           <View style={styles.errorWrap}>
-            <MaterialCommunityIcons name="alert-circle" size={28} color="#d32f2f" />
+            <MaterialCommunityIcons name="alert-circle" size={28} color={colors.error} />
             <Text style={styles.errorText}>{error}</Text>
           </View>
         )}
@@ -90,7 +91,7 @@ export default function Assets() {
           renderItem={({ item }) => <ShowDevice {...item} />}
           ListEmptyComponent={
             loading ? (
-              <ActivityIndicator size="large" color="#48585fff" style={styles.spinner} />
+              <ActivityIndicator size="large" color={colors.background} style={styles.spinner} />
             ) : (
               <Text style={styles.placeholder}>No devices found</Text>
             )
@@ -109,68 +110,44 @@ export default function Assets() {
 const styles = StyleSheet.create({
   actionBtn: {
     alignItems: 'center',
-    backgroundColor: '#2b3338',
-    borderRadius: 8,
+    backgroundColor: colors.textDark,
+    borderRadius: borderRadius.md,
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    gap: spacing.xs,
+    marginBottom: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   actionText: {
-    color: '#fff',
+    ...typography.buttonText,
     fontWeight: '700'
   },
-  card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    flex: 1,
-    marginLeft: 20,
-    marginRight: 20,
-    padding: 16,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-  },
   cardHead: {
+    ...commonStyles.flexRowBetween,
     alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between'
-  },
-  container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    paddingBottom: 64,
-    paddingHorizontal: 16,
-    paddingTop: 12,
   },
   errorWrap: {
     alignItems: 'center',
-    gap: 6,
-    paddingVertical: 18,
+    gap: spacing.xs,
+    paddingVertical: spacing.lg,
   },
   errorText: {
-    color: '#d32f2f',
+    color: colors.error,
     fontSize: 14,
     textAlign: 'center',
   },
-  heading: {
-    fontSize: 22,
-    fontWeight: 'bold'
-  },
   list: {
     flexGrow: 1,
-    paddingBottom: 40,
+    paddingBottom: spacing.xl * 2,
   },
   placeholder: {
-    color: '#666',
-    fontSize: 16,
+    ...typography.body,
+    color: colors.textSecondary,
     fontStyle: 'italic',
-    marginVertical: 20,
+    marginVertical: spacing.lg,
     textAlign: 'center',
   },
   spinner: {
-    marginVertical: 20,
+    marginVertical: spacing.lg,
   },
 });

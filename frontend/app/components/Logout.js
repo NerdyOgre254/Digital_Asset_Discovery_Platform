@@ -1,6 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
+import { colors, spacing, typography, commonStyles } from '../theme';
 
 function Logout({title, style}) {
     const navigation = useNavigation();
@@ -21,21 +22,15 @@ function Logout({title, style}) {
 }
 const styles = StyleSheet.create({
     button: {
-        alignItems: 'center',
-        backgroundColor: '#eb4d4b',
-        borderColor: '#eb4d4b',
-        borderRadius: 5,
+        ...commonStyles.button,
+        borderColor: colors.primary,
         borderWidth: 1,
-        display: 'block',
-        justifyContent: 'center',
-        marginVertical: 10, 
-        padding: 15,
+        marginVertical: spacing.sm,
+        padding: spacing.md,
         width: 180,
     },
     text: {
-        color: 'white',
-        fontSize: 18, 
-        fontWeight: 'bold'
+        ...typography.buttonTextLarge,
     }
 })
 export default Logout;

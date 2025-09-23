@@ -1,6 +1,7 @@
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import BackButton from './BackButton';
+import { colors, spacing, typography } from '../theme';
 
 export default function TopBar({ title = 'Screen', onBack, onNotifications, onSettings }) {
   return (
@@ -9,10 +10,10 @@ export default function TopBar({ title = 'Screen', onBack, onNotifications, onSe
       <Text style={styles.title}>{title}</Text>
       <View style={styles.icons}>
         <TouchableOpacity onPress={onNotifications} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <MaterialCommunityIcons name="bell-outline" size={28} color="#fff" />
+          <MaterialCommunityIcons name="bell-outline" size={28} color={colors.white} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={onSettings} style={{ marginLeft: 20 }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <MaterialCommunityIcons name="cog-outline" size={28} color="#fff" />
+        <TouchableOpacity onPress={onSettings} style={{ marginLeft: spacing.lg }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <MaterialCommunityIcons name="cog-outline" size={28} color={colors.white} />
         </TouchableOpacity>
       </View>
     </View>
@@ -27,18 +28,16 @@ const styles = StyleSheet.create({
     width: 100,
   },
   title: {
-    color: '#fff',
+    ...typography.titleLarge,
     flex: 1,
-    fontSize: 26,
-    fontWeight: 'bold',
     textAlign: 'center',
   },
   topBar: {
     alignItems: 'center',
     flexDirection: 'row',
-    marginBottom: 16,
+    marginBottom: spacing.md,
     minHeight: 48,
-    marginLeft: 20,
-    marginRight: 10,
+    marginLeft: spacing.lg,
+    marginRight: spacing.sm,
   },
 });

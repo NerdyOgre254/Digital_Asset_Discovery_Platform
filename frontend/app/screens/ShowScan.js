@@ -14,6 +14,7 @@ import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import ShowDevice from '../components/ShowDevice';
 import TopBar from '../components/TopBar';
+import { colors, spacing, typography, commonStyles } from '../theme';
 
 export default function ShowScan() {
   const navigation = useNavigation();
@@ -80,7 +81,7 @@ export default function ShowScan() {
               <MaterialCommunityIcons
                 name={loading ? 'loading' : 'refresh'}
                 size={22}
-                color="#333"
+                color={colors.text}
               />
             </TouchableOpacity>
           </View>
@@ -95,7 +96,7 @@ export default function ShowScan() {
             renderItem={({ item }) => <ShowDevice {...item} />}
             ListEmptyComponent={
               loading ? (
-                <ActivityIndicator size="large" color="#48585fff" style={styles.spinner} />
+                <ActivityIndicator size="large" color="colors.background" style={styles.spinner} />
               ) : (
                 <Text style={styles.placeholder}>No devices found</Text>
               )
@@ -112,56 +113,41 @@ export default function ShowScan() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
+    ...commonStyles.cardFull,
     flex: 1,
-    padding: 20,
-    marginBottom: 20,
-    maxWidth: 370,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-    width: '100%',
   },
   container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    ...commonStyles.container,
   },
   content: {
-    alignItems: 'center',
+    ...commonStyles.flexCenter,
     flex: 1,
   },
   error: {
-    color: '#d32f2f',
-    fontSize: 16,
-    marginBottom: 16,
+    color: colors.error,
+    ...typography.body,
+    marginBottom: spacing.md,
     textAlign: 'center',
   },
   header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
+    ...commonStyles.flexRowBetween,
+    marginBottom: spacing.md,
   },
   list: {
     flexGrow: 1,
   },
   placeholder: {
-    color: '#666',
-    fontSize: 16,
+    color: colors.textSecondary,
+    ...typography.body,
     fontStyle: 'italic',
-    marginVertical: 20,
+    marginVertical: spacing.lg,
     textAlign: 'center',
   },
   spinner: {
-    marginVertical: 20,
+    marginVertical: spacing.lg,
   },
   title: {
-    color: '#333',
-    fontSize: 20,
-    fontWeight: 'bold',
+    ...typography.titleSmall,
+    color: colors.text,
   },
 });

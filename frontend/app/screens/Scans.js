@@ -17,6 +17,7 @@ import InputField from '../components/InputField';
 import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 import TopBar from '../components/TopBar';
+import { colors, spacing, typography, commonStyles } from '../theme';
 const API_PATHS = {
   start: '/scan/start',
   history: '/scan/history',
@@ -180,83 +181,66 @@ export default function Scans() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    ...commonStyles.container,
   },
   base: {
     alignItems: 'center',
   },
   form: {
-    alignItems: 'center',
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-    width: '100%',
-    maxWidth: 370,
-    gap: 10,
+    ...commonStyles.cardFull,
+    gap: spacing.sm + 2,
   },
   modeRow: {
     alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    ...commonStyles.flexRowCenter,
+    gap: spacing.sm + 2,
   },
   modeLabel: {
     fontWeight: 'bold',
   },
   segment: {
-    flexDirection: 'row',
-    backgroundColor: '#d9e6f7',
+    ...commonStyles.flexRow,
+    backgroundColor: colors.scanBackground,
     borderRadius: 20,
-    padding: 4,
+    padding: spacing.xs,
   },
   segmentBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderRadius: 16,
+    paddingVertical: spacing.xs + 2,
+    paddingHorizontal: spacing.sm + spacing.xs + 2,
+    borderRadius: spacing.md,
   },
   segmentBtnActive: {
-    backgroundColor: '#2f7bdc',
+    backgroundColor: colors.scanActive,
   },
   segmentText: {
-    color: '#245',
+    color: colors.textDark,
     fontWeight: '600',
   },
   segmentTextActive: {
-    color: 'white',
+    color: colors.white,
   },
   modeHint: {
-    fontSize: 12,
-    color: '#333',
+    ...typography.caption,
+    color: colors.text,
     alignSelf: 'flex-start',
   },
   headerRow: {
     alignSelf: 'stretch',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    ...commonStyles.flexRowBetween,
   },
   heading: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
+    ...typography.titleSmall,
+    marginBottom: spacing.sm + 2,
   },
   subheading: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginBottom: spacing.sm + 2,
     textAlign: 'center',
   },
   errorText: {
-    color: '#d32f2f',
-    marginTop: 8,
+    color: colors.error,
+    marginTop: spacing.sm,
     alignSelf: 'flex-start',
   },
   historyList: {

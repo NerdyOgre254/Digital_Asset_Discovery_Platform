@@ -1,6 +1,7 @@
 import { View, TouchableOpacity, Text, StyleSheet, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { colors, spacing, typography, shadows } from '../theme';
 
 const tabs = [
   { name: 'Dashboard', label: 'Dashboard', icon: 'home' },
@@ -26,7 +27,7 @@ export default function TaskBar({ active }) {
     <View style={styles.container}>
       {tabs.map(tab => {
         const isActive = currentTab === tab.name;
-        const color = isActive ? '#4F9CFF' : '#E6EEF2';
+        const color = isActive ? colors.taskbarActive : colors.taskbarInactive;
 
         return (
           <TouchableOpacity
@@ -53,9 +54,7 @@ export default function TaskBar({ active }) {
 const styles = StyleSheet.create({
   activeIcon: {
     marginBottom: 2,
-    textShadowColor: 'rgba(79,156,255,0.8)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
+    ...shadows.textShadow,
   },
   button: {
     alignItems: 'center',
@@ -64,22 +63,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: {
-    letterSpacing: 0.3,
-    fontSize: 12,
-    fontWeight: '700',
+    ...typography.caption,
   },
   container: {
     alignItems: 'center',
-    backgroundColor: '#222',
+    backgroundColor: colors.taskbarBackground,
     bottom: 0,
-    borderTopColor: '#444',
+    borderTopColor: colors.taskbarBorder,
     borderTopWidth: 1,
     flexDirection: 'row',
     height: 80,
     justifyContent: 'space-around',
     left: 0,
-    padding: 5,
-    paddingBottom: Platform.OS === 'ios' ? 8 : 4,
+    padding: spacing.xs,
+    paddingBottom: Platform.OS === 'ios' ? spacing.sm : spacing.xs,
     position: 'absolute',
     right: 0,
   },

@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import TopBar from '../components/TopBar';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 export default function Map() {
   const navigation = useNavigation();
@@ -24,7 +25,7 @@ export default function Map() {
         </Text>
 
         <View style={styles.placeholder}>
-          <MaterialCommunityIcons name="map" size={42} color="#2b3338" />
+          <MaterialCommunityIcons name="map" size={42} color={colors.darkBackground} />
           <Text style={styles.placeholderText}>(Map visualisation)</Text>
         </View>
       </View>
@@ -36,44 +37,33 @@ export default function Map() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    marginLeft: 20,
-    marginRight: 20, 
-    padding: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
+    ...commonStyles.card,
+    marginLeft: spacing.lg,
+    marginRight: spacing.lg,
   },
   container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
+    ...commonStyles.container,
     paddingBottom: 64,
-    paddingHorizontal: 16,
-    paddingTop: 12,
   },
-  heading: { 
-    fontSize: 22, 
-    fontWeight: 'bold', 
-    marginBottom: 10 
+  heading: {
+    ...typography.titleMedium,
+    marginBottom: spacing.sm + 2,
   },
   placeholder: {
-    alignItems: 'center',
-    borderColor: '#2b3338',
-    borderRadius: 8,
+    ...commonStyles.flexCenter,
+    borderColor: colors.darkBackground,
+    borderRadius: borderRadius.md,
     borderStyle: 'dashed',
     borderWidth: 2,
-    gap: 8,
+    gap: spacing.sm,
     height: 220,
-    justifyContent: 'center',
   },
-  placeholderText: { 
-    color: '#2b3338', 
-    fontWeight: '700' 
+  placeholderText: {
+    color: colors.darkBackground,
+    fontWeight: '700',
   },
-  sub: { 
-    fontSize: 16, 
-    marginBottom: 16 
+  sub: {
+    ...typography.body,
+    marginBottom: spacing.md,
   },
 });

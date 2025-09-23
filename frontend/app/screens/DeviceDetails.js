@@ -14,16 +14,17 @@ import * as SecureStore from 'expo-secure-store';
 
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
+import { colors, spacing, borderRadius, typography, commonStyles } from '../theme';
 
 const SEVERITY_COLORS = {
-  LOW: '#4caf50',
-  MEDIUM: '#ff9800',
-  HIGH: '#f44336',
-  CRITICAL: '#b71c1c',
+  LOW: colors.success,
+  MEDIUM: colors.warning,
+  HIGH: colors.danger,
+  CRITICAL: colors.critical,
 };
 
 function SeverityBadge({ level }) {
-  const bg = SEVERITY_COLORS[level] ?? '#607d8b';
+  const bg = SEVERITY_COLORS[level] ?? colors.lightGrey;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
       <Text style={styles.badgeText}>{level}</Text>
@@ -42,7 +43,7 @@ function CVERow({ item, onPress }) {
         <Text style={styles.cveScore}>Score: {item.base_score}/10</Text>
       </View>
       <SeverityBadge level={item.base_severity} />
-      <MaterialCommunityIcons name="chevron-right" size={20} color="#666" />
+      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
     </TouchableOpacity>
   );
 }
@@ -150,7 +151,7 @@ export default function DeviceDetails() {
                 <MaterialCommunityIcons
                   name={loading ? 'loading' : 'refresh'}
                   size={20}
-                  color="#2b3338"
+                  color={colors.darkBackground}
                 />
               </TouchableOpacity>
             </View>
@@ -190,10 +191,7 @@ export default function DeviceDetails() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#48585fff',
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    ...commonStyles.container,
   },
   scrollContainer: {
     flex: 1,
@@ -213,136 +211,120 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   topTitle: {
+    ...typography.titleLarge,
     flex: 1,
     textAlign: 'center',
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#fff',
   },
   card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
+    ...commonStyles.card,
   },
   deviceHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
+    ...commonStyles.flexRowCenter,
+    marginBottom: spacing.lg,
   },
   deviceIcon: {
     width: 64,
     height: 64,
-    borderRadius: 12,
-    backgroundColor: '#2b3338',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
+    borderRadius: spacing.sm + spacing.xs + 4,
+    backgroundColor: colors.darkBackground,
+    ...commonStyles.flexCenter,
+    marginRight: spacing.md,
   },
   deviceInfo: {
     flex: 1,
   },
   deviceName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1d2a33',
-    marginBottom: 4,
+    ...typography.titleSmall,
+    color: colors.textDark,
+    marginBottom: spacing.xs,
   },
   deviceIp: {
-    fontSize: 16,
-    color: '#283a45',
+    ...typography.body,
+    color: colors.textLight,
     marginBottom: 2,
   },
   deviceOs: {
-    fontSize: 14,
-    color: '#666',
+    ...typography.bodySmall,
+    color: colors.textSecondary,
   },
   section: {
-    marginBottom: 20,
+    marginBottom: spacing.lg,
   },
   sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
+    ...commonStyles.flexRowBetween,
+    marginBottom: spacing.sm,
   },
   sectionTitle: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: 'bold',
-    color: '#1d2a33',
-    marginBottom: 8,
+    color: colors.textDark,
+    marginBottom: spacing.sm,
     textTransform: 'uppercase',
   },
   portsList: {
-    fontSize: 14,
-    color: '#283a45',
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    padding: 8,
-    borderRadius: 4,
-    fontFamily: 'monospace',
+    ...typography.bodySmall,
+    ...typography.monospace,
+    color: colors.textLight,
+    backgroundColor: colors.overlay,
+    padding: spacing.sm,
+    borderRadius: spacing.xs,
   },
   loadingWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
+    ...commonStyles.flexRowCenter,
+    gap: spacing.sm,
+    paddingVertical: spacing.sm + spacing.xs,
   },
   loadingText: {
-    color: '#283a45',
-    fontSize: 14,
+    ...typography.bodySmall,
+    color: colors.textLight,
   },
   errorText: {
-    color: '#d32f2f',
-    fontSize: 14,
+    ...typography.bodySmall,
+    color: colors.error,
     fontStyle: 'italic',
   },
   noCVEsText: {
-    color: '#666',
-    fontSize: 14,
+    ...typography.bodySmall,
+    color: colors.textSecondary,
     fontStyle: 'italic',
   },
   cveRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    padding: 12,
-    borderRadius: 8,
+    ...commonStyles.flexRowCenter,
+    backgroundColor: colors.overlay,
+    padding: spacing.sm + spacing.xs,
+    borderRadius: borderRadius.md,
   },
   cveInfo: {
     flex: 1,
-    marginRight: 12,
+    marginRight: spacing.sm + spacing.xs,
   },
   cveId: {
-    fontSize: 14,
+    ...typography.bodySmall,
     fontWeight: 'bold',
-    color: '#1d2a33',
-    marginBottom: 4,
+    color: colors.textDark,
+    marginBottom: spacing.xs,
   },
   cveDescription: {
-    fontSize: 12,
-    color: '#283a45',
-    marginBottom: 4,
+    ...typography.caption,
+    color: colors.textLight,
+    marginBottom: spacing.xs,
   },
   cveScore: {
-    fontSize: 12,
-    color: '#666',
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    marginRight: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: spacing.xs,
+    marginRight: spacing.sm,
   },
   badgeText: {
-    color: '#fff',
+    ...typography.caption2,
+    color: colors.white,
     fontWeight: '700',
-    fontSize: 10,
   },
   separator: {
-    height: 8,
+    height: spacing.sm,
   },
 });

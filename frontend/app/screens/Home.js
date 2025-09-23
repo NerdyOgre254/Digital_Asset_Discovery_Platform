@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, View, StyleSheet, Text, TextInput } from "react-native";
 import AppButton from "../components/AppButton";
 import Screen from "../components/Screen";
+import { colors, spacing, borderRadius, typography, commonStyles, shadows } from '../theme';
 
 function Home() {
     const [ipAddress, setIpAddress] = useState('');
@@ -47,35 +48,30 @@ function Home() {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: '#afd7ad',
+        backgroundColor: colors.greenLight,
         flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
+        ...commonStyles.flexCenter,
     },
     form: {
-        backgroundColor: "white",
-        padding: 20,
+        backgroundColor: colors.white,
+        padding: spacing.lg,
         marginTop: 100,
         width: 350,
-        borderRadius: 10,
-        shadowColor: "black",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.75,
-        shadowRadius: 5,
-        justifyContent: 'center',
-        alignItems: 'center',
+        borderRadius: borderRadius.lg,
+        ...shadows.default,
+        ...commonStyles.flexCenter,
     },
     input: {
         height: 40,
         width: 300,
-        margin: 12,
-        padding: 10,
+        margin: spacing.sm + spacing.xs,
+        padding: spacing.sm + 2,
         borderWidth: 1,
-        borderRadius: 5,
+        borderRadius: borderRadius.sm,
     },
     text: {
-        paddingLeft: 10,
-        fontSize: 16,
+        paddingLeft: spacing.sm + 2,
+        ...typography.body,
     }
 })
 

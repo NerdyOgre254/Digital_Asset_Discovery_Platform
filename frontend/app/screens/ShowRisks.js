@@ -14,17 +14,18 @@ import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
+import { colors, spacing, typography, commonStyles } from '../theme';
 
 const SEVERITY_COLORS = {
-  LOW: '#4caf50',
-  MEDIUM: '#ff9800',
-  HIGH: '#f44336',
-  CRITICAL: '#b71c1c',
+  LOW: colors.success,
+  MEDIUM: colors.warning,
+  HIGH: colors.danger,
+  CRITICAL: colors.critical,
 };
 
 function SeverityBadge({ level }) {
   if (!level) return null;
-  const bg = SEVERITY_COLORS[level] ?? '#607d8b';
+  const bg = SEVERITY_COLORS[level] ?? colors.lightGrey;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
       <Text style={styles.badgeText}>{level}</Text>
@@ -56,7 +57,7 @@ function CVERow({ item, onPress }) {
         {subText ? <Text style={styles.cveSub}>{subText}</Text> : null}
       </View>
       {hasSeverity && <SeverityBadge level={item.base_severity} />}
-      <MaterialCommunityIcons name="chevron-right" size={20} color="#666" />
+      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
     </TouchableOpacity>
   );
 }
@@ -200,7 +201,7 @@ export default function ShowRisks() {
           </View>
 
           {loading && (
-            <ActivityIndicator size="large" color="#48585fff" style={styles.spinner} />
+            <ActivityIndicator size="large" color={colors.background} style={styles.spinner} />
           )}
 
           {error && (
@@ -222,7 +223,7 @@ export default function ShowRisks() {
           </View>
 
           {cveLoading && (
-            <ActivityIndicator size="large" color="#48585fff" style={styles.spinner} />
+            <ActivityIndicator size="large" color={colors.background} style={styles.spinner} />
           )}
 
           {cveError && (
@@ -249,22 +250,10 @@ export default function ShowRisks() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#85b4e9ff',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    maxWidth: 370,
-    shadowColor: 'black',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.75,
-    shadowRadius: 5,
-    width: '100%',
+    ...commonStyles.cardFull,
   },
   container: {
-    backgroundColor: '#48585fff',
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    ...commonStyles.container,
   },
   scrollView: {
     flex: 1,
@@ -273,74 +262,69 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   error: {
-    color: '#d32f2f',
-    fontSize: 16,
-    marginVertical: 20,
+    color: colors.error,
+    ...typography.body,
+    marginVertical: spacing.lg,
     textAlign: 'center',
   },
   header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
+    ...commonStyles.flexRowBetween,
+    marginBottom: spacing.md,
   },
   placeholder: {
-    color: '#666',
-    fontSize: 16,
+    color: colors.textSecondary,
+    ...typography.body,
     fontStyle: 'italic',
-    marginVertical: 20,
+    marginVertical: spacing.lg,
     textAlign: 'center',
   },
   spinner: {
-    marginVertical: 20,
+    marginVertical: spacing.lg,
   },
   title: {
-    color: '#333',
-    fontSize: 20,
-    fontWeight: 'bold',
+    ...typography.titleSmall,
+    color: colors.text,
   },
   cveList: {
     gap: 1,
   },
   cveRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    borderRadius: 6,
+    ...commonStyles.flexRowCenter,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
+    backgroundColor: colors.overlay,
+    borderRadius: spacing.xs + 2,
     marginVertical: 1,
   },
   cveIcon: {
     width: 28,
     height: 28,
-    borderRadius: 6,
-    backgroundColor: '#2b3338',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
+    borderRadius: spacing.xs + 2,
+    backgroundColor: colors.darkBackground,
+    ...commonStyles.flexCenter,
+    marginRight: spacing.sm + 2,
   },
   cveTitle: {
+    ...typography.bodySmall,
     fontWeight: '600',
-    fontSize: 14,
-    color: '#1d2a33',
+    color: colors.textDark,
   },
   cveSub: {
     fontSize: 11,
-    color: '#283a45',
+    color: colors.textLight,
     marginTop: 1,
   },
   badge: {
-    paddingHorizontal: 8,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 3,
-    borderRadius: 4,
-    marginLeft: 8,
-    marginRight: 4,
+    borderRadius: spacing.xs,
+    marginLeft: spacing.sm,
+    marginRight: spacing.xs,
   },
   badgeText: {
-    color: '#fff',
+    ...typography.caption2,
+    color: colors.white,
     fontWeight: '600',
-    fontSize: 10,
   },
 });
 
