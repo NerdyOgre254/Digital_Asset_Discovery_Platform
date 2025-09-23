@@ -5,8 +5,10 @@ import {
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import TopBar from '../components/TopBar';
@@ -17,6 +19,7 @@ import ShowDevice from '../components/ShowDevice';
 
 export default function Assets() {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const [devices, setDevices] = useState([]);
   const [error, setError] = useState(null);
@@ -94,7 +97,10 @@ export default function Assets() {
               <Text className="text-text-secondary text-body italic my-lg text-center">No devices found</Text>
             )
           }
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 80 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+          }}
           removeClippedSubviews={true}
           maxToRenderPerBatch={10}
           windowSize={10}

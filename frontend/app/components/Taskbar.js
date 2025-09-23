@@ -1,5 +1,6 @@
 import { View, TouchableOpacity, Text, Platform } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const tabs = [
@@ -13,6 +14,7 @@ const tabs = [
 export default function TaskBar({ active }) {
   const navigation = useNavigation();
   const route = useRoute();
+  const insets = useSafeAreaInsets();
 
   const currentTab = active || route?.name;
 
@@ -23,7 +25,14 @@ export default function TaskBar({ active }) {
   };
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 items-center bg-taskbar-background border-t border-taskbar-border flex-row h-20 justify-around px-xs" style={{ paddingBottom: Platform.OS === 'ios' ? 8 : 4 }}>
+    <View
+      className="absolute bottom-0 left-0 right-0 items-center bg-taskbar-background border-t border-taskbar-border flex-row justify-around px-xs"
+      style={{
+        paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
+        paddingTop: 12,
+        minHeight: 80
+      }}
+    >
       {tabs.map(tab => {
         const isActive = currentTab === tab.name;
         const color = isActive ? '#4F9CFF' : '#E6EEF2';

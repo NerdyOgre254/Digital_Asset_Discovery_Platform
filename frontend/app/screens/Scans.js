@@ -6,7 +6,9 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
+  Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import Screen from '../components/Screen';
 import { useNavigation } from '@react-navigation/native';
@@ -41,6 +43,7 @@ const fetchAPI = async (path) => {
 
 export default function Scans() {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const [firstIP, setFirstIP] = useState('');
   const [lastIP, setLastIP] = useState('');
   const [scanMode, setScanMode] = useState('quick');
@@ -141,6 +144,9 @@ export default function Scans() {
               className="max-h-75 self-stretch"
               data={history}
               keyExtractor={(item) => String(item.id)}
+              contentContainerStyle={{
+                paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+              }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
               renderItem={({ item }) => {
                 const started = new Date(item.started_at);

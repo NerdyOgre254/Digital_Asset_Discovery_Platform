@@ -9,6 +9,7 @@ import {
   Platform,
   Modal
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
@@ -22,6 +23,7 @@ import AppButton from '../components/AppButton';
 
 export default function DashboardPage() {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const [nickname, setNickname] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -84,7 +86,10 @@ export default function DashboardPage() {
         onSettings={() => {}}
       />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{
+        flexGrow: 1,
+        paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+      }}>
         <View className="items-center">
           <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
             <LighthouseLogo iconColor="red" />

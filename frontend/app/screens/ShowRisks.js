@@ -5,7 +5,9 @@ import {
   Text,
   ActivityIndicator,
   ScrollView,
+  Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -62,6 +64,7 @@ function CVERow({ item, onPress }) {
 
 export default function ShowRisks() {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const [data, setData] = useState(null);
   const [cves, setCves] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -181,7 +184,14 @@ export default function ShowRisks() {
         onSettings={() => {}}
       />
 
-      <ScrollView className="flex-1" contentContainerStyle={{ alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          alignItems: 'center',
+          paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+        }}
+        showsVerticalScrollIndicator={false}
+      >
         <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
           <View className="flex-row justify-between items-center mb-md w-full">
             <Text className="text-text text-title-small font-bold">Vulnerability Overview</Text>
