@@ -2,6 +2,8 @@ const js = require('@eslint/js');
 const react = require('eslint-plugin-react');
 const reactHooks = require('eslint-plugin-react-hooks');
 const reactNative = require('eslint-plugin-react-native');
+const prettier = require('eslint-plugin-prettier');
+const prettierConfig = require('eslint-config-prettier');
 const babelParser = require('@babel/eslint-parser');
 
 module.exports = [
@@ -45,6 +47,7 @@ module.exports = [
       react,
       'react-hooks': reactHooks,
       'react-native': reactNative,
+      prettier,
     },
     settings: {
       react: {
@@ -54,6 +57,8 @@ module.exports = [
     rules: {
       ...react.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
+      ...prettierConfig.rules,
+      'prettier/prettier': 'error',
       'react-native/no-unused-styles': 'warn',
       'react-native/split-platform-components': 'warn',
       'react-native/no-inline-styles': 'off',

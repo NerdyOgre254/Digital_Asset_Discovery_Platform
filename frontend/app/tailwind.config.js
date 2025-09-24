@@ -1,40 +1,44 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./App.{js,jsx,ts,tsx}", "./screens/**/*.{js,jsx,ts,tsx}", "./components/**/*.{js,jsx,ts,tsx}"],
-  presets: [require("nativewind/preset")],
+  content: [
+    './App.{js,jsx,ts,tsx}',
+    './screens/**/*.{js,jsx,ts,tsx}',
+    './components/**/*.{js,jsx,ts,tsx}',
+  ],
+  presets: [require('nativewind/preset')],
   theme: {
     extend: {
       colors: {
         // RNR CSS variables for components
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        foreground: "hsl(var(--foreground))",
+        border: 'hsl(var(--border))',
+        input: 'hsl(var(--input))',
+        ring: 'hsl(var(--ring))',
+        foreground: 'hsl(var(--foreground))',
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          DEFAULT: 'hsl(var(--secondary))',
+          foreground: 'hsl(var(--secondary-foreground))',
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: 'hsl(var(--destructive))',
+          foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: 'hsl(var(--muted))',
+          foreground: 'hsl(var(--muted-foreground))',
         },
         popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: 'hsl(var(--popover))',
+          foreground: 'hsl(var(--popover-foreground))',
         },
         card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+          DEFAULT: 'hsl(var(--card))',
+          foreground: 'hsl(var(--card-foreground))',
         },
         // Original theme colors restored
         primary: {
           DEFAULT: '#eb4d4b',
           light: '#85b4e9ff',
-          foreground: "hsl(var(--primary-foreground))", // Keep for RNR
+          foreground: 'hsl(var(--primary-foreground))', // Keep for RNR
         },
         background: {
           DEFAULT: '#48585fff',
@@ -67,8 +71,8 @@ module.exports = {
           light: '#e9eef7',
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))", // Keep for RNR
-          foreground: "hsl(var(--accent-foreground))", // Keep for RNR
+          DEFAULT: 'hsl(var(--accent))', // Keep for RNR
+          foreground: 'hsl(var(--accent-foreground))', // Keep for RNR
           green: {
             light: '#afd7ad',
             dark: '#388e3c',
@@ -110,32 +114,32 @@ module.exports = {
         'title-large': '26px',
         'title-medium': '22px',
         'title-small': '20px',
-        'title': '24px',
-        'subtitle': '18px',
+        title: '24px',
+        subtitle: '18px',
         'body-large': '18px',
-        'body': '16px',
+        body: '16px',
         'body-secondary': '15px',
         'body-small': '14px',
         'button-large': '18px',
-        'button': '16px',
+        button: '16px',
         'caption-medium': '13px',
-        'caption': '12px',
+        caption: '12px',
         'caption-small': '10px',
       },
       fontWeight: {
-        'bold': '700',
+        bold: '700',
       },
       letterSpacing: {
-        'caption': '0.3px',
-        'monospace': '1px',
+        caption: '0.3px',
+        monospace: '1px',
       },
       boxShadow: {
-        'default': '0px 2px 5px rgba(0,0,0,0.75)',
+        default: '0px 2px 5px rgba(0,0,0,0.75)',
       },
       textShadow: {
-        'glow': '0px 0px 8px rgba(79,156,255,0.8)',
+        glow: '0px 0px 8px rgba(79,156,255,0.8)',
       },
     },
   },
   plugins: [],
-}
+};

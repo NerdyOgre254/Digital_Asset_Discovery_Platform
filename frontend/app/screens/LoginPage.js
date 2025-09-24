@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import {
-  View,
-  ActivityIndicator,
-  Alert,
-  TouchableOpacity,
-} from 'react-native';
+import { View, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -64,7 +59,7 @@ export default function LoginPage() {
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: 24,
-          paddingBottom: 40
+          paddingBottom: 40,
         }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -73,7 +68,11 @@ export default function LoginPage() {
         extraScrollHeight={20}
         resetScrollToCoords={{ x: 0, y: 0 }}
       >
-        <BackButton label="< Back" fallbackRoute="Home" className="self-start ml-lg mt-3" />
+        <BackButton
+          label="< Back"
+          fallbackRoute="Home"
+          className="self-start ml-lg mt-3"
+        />
 
         <View className="flex-1 justify-center items-center px-lg">
           <LoginIcon title="Login" />
@@ -114,7 +113,9 @@ export default function LoginPage() {
                 </TouchableOpacity>
               </View>
 
-              {errorMsg && <UIText className="text-status-error">{errorMsg}</UIText>}
+              {errorMsg && (
+                <UIText className="text-status-error">{errorMsg}</UIText>
+              )}
 
               {submitting ? (
                 <ActivityIndicator size="large" />
@@ -124,7 +125,10 @@ export default function LoginPage() {
                 </Button>
               )}
 
-              <TouchableOpacity onPress={() => navigation.navigate('ForgotPass')} className="items-center py-md">
+              <TouchableOpacity
+                onPress={() => navigation.navigate('ForgotPass')}
+                className="items-center py-md"
+              >
                 <UIText className="text-primary">FORGOT PASSWORD?</UIText>
               </TouchableOpacity>
             </CardContent>
@@ -134,4 +138,3 @@ export default function LoginPage() {
     </Screen>
   );
 }
-

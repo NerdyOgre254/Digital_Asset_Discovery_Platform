@@ -1,5 +1,5 @@
-import { useState } from "react";
-import Screen from "../components/Screen";
+import { useState } from 'react';
+import Screen from '../components/Screen';
 import {
   KeyboardAvoidingView,
   ScrollView,
@@ -9,16 +9,16 @@ import {
   Alert,
   Button,
   TouchableOpacity,
-} from "react-native";
-import { Input } from "../components/ui/input";
-import { useForm, Controller } from "react-hook-form";
-import { useNavigation } from "@react-navigation/native";
-import BackButton from "../components/BackButton";
-import { Button as UIButton } from "../components/ui/button";
-import { Text as UIText } from "../components/ui/text";
-import ServerUrl from "../components/ServerUrl";
-import DatabaseIcon from "../components/DatabaseIcon";
-import { checkBackendHealth, createDatabase, login } from "../hooks/useApi";
+} from 'react-native';
+import { Input } from '../components/ui/input';
+import { useForm, Controller } from 'react-hook-form';
+import { useNavigation } from '@react-navigation/native';
+import BackButton from '../components/BackButton';
+import { Button as UIButton } from '../components/ui/button';
+import { Text as UIText } from '../components/ui/text';
+import ServerUrl from '../components/ServerUrl';
+import DatabaseIcon from '../components/DatabaseIcon';
+import { checkBackendHealth, createDatabase, login } from '../hooks/useApi';
 
 export default function FirstSetupScreen() {
   const navigation = useNavigation();
@@ -29,20 +29,20 @@ export default function FirstSetupScreen() {
     formState: { errors, isSubmitting },
     reset,
   } = useForm({
-    defaultValues: { username: "", password: "", confirmPassword: "" },
+    defaultValues: { username: '', password: '', confirmPassword: '' },
   });
 
   const [errorMsg, setErrorMsg] = useState(null);
-  const [health, setHealth] = useState("unknown");
+  const [health, setHealth] = useState('unknown');
   const [checking, setChecking] = useState(false);
 
   const checkBackend = async () => {
     try {
       setChecking(true);
       await checkBackendHealth();
-      setHealth("ok");
+      setHealth('ok');
     } catch {
-      setHealth("fail");
+      setHealth('fail');
     } finally {
       setChecking(false);
     }
@@ -61,63 +61,75 @@ export default function FirstSetupScreen() {
     }
   };
 
-
   const onSubmit = async ({ username, password, confirmPassword }) => {
     setErrorMsg(null);
 
     if (!username?.trim() || !password) {
-      Alert.alert("Error", "Username and password are required");
+      Alert.alert('Error', 'Username and password are required');
       return;
     }
     if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match");
+      Alert.alert('Error', 'Passwords do not match');
       return;
     }
 
     try {
       await createDatabase(username, password);
-      Alert.alert("Success", "User created successfully!", [
-        { text: "OK", onPress: () => getToken({ username, password }) },
+      Alert.alert('Success', 'User created successfully!', [
+        { text: 'OK', onPress: () => getToken({ username, password }) },
       ]);
       reset();
     } catch (e) {
-      const msg = e?.message || "Registration failed";
+      const msg = e?.message || 'Registration failed';
       setErrorMsg(msg);
-      Alert.alert("Registration failed", msg);
+      Alert.alert('Registration failed', msg);
     }
   };
 
   return (
     <Screen className="bg-background flex-1">
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
         <BackButton fallbackRoute="Home" className="self-start ml-sm mt-md" />
-        <ScrollView contentContainerStyle={{ alignItems: 'center', flexGrow: 1, justifyContent: 'center', paddingBottom: 24 }}>
+        <ScrollView
+          contentContainerStyle={{
+            alignItems: 'center',
+            flexGrow: 1,
+            justifyContent: 'center',
+            paddingBottom: 24,
+          }}
+        >
           <DatabaseIcon title="Create Database" />
           <View className="bg-surface rounded-lg p-lg mb-xl mt-xs mx-lg items-center">
             <ServerUrl />
             {/* Tiny backend status row */}
             <View className="flex-row items-center justify-between mb-sm w-full">
               <TouchableOpacity onPress={checkBackend} disabled={checking}>
-                <UIText className="text-status-success mt-sm underline">{checking ? "Checking server…" : "Check backend status"}</UIText>
+                <UIText className="text-status-success mt-sm underline">
+                  {checking ? 'Checking server…' : 'Check backend status'}
+                </UIText>
               </TouchableOpacity>
               <View
                 className={`w-2.5 h-2.5 rounded-sm mr-xs mt-sm ${
-                  health === "ok"
-                    ? "bg-status-success"
-                    : health === "fail"
-                      ? "bg-status-error"
-                      : "bg-text-secondary"
+                  health === 'ok'
+                    ? 'bg-status-success'
+                    : health === 'fail'
+                      ? 'bg-status-error'
+                      : 'bg-text-secondary'
                 }`}
               />
             </View>
           </View>
 
           <View className="bg-surface rounded-lg p-lg mx-lg items-center">
-            <UIText className="text-text text-body pl-sm self-start">Username</UIText>
+            <UIText className="text-text text-body pl-sm self-start">
+              Username
+            </UIText>
             <Controller
               control={control}
               name="username"
-              rules={{ required: "Username is required" }}
+              rules={{ required: 'Username is required' }}
               render={({ field: { onChange, value } }) => (
                 <Input
                   className="w-80 m-md"
@@ -135,13 +147,15 @@ export default function FirstSetupScreen() {
               </UIText>
             ) : null}
 
-            <UIText className="text-text text-body pl-sm self-start">Password</UIText>
+            <UIText className="text-text text-body pl-sm self-start">
+              Password
+            </UIText>
             <Controller
               control={control}
               name="password"
               rules={{
-                required: "Password is required",
-                minLength: { value: 6, message: "Min 6 characters" },
+                required: 'Password is required',
+                minLength: { value: 6, message: 'Min 6 characters' },
               }}
               render={({ field: { onChange, value } }) => (
                 <Input
@@ -161,14 +175,16 @@ export default function FirstSetupScreen() {
               </UIText>
             ) : null}
 
-            <UIText className="text-text text-body pl-sm self-start">Confirm Password</UIText>
+            <UIText className="text-text text-body pl-sm self-start">
+              Confirm Password
+            </UIText>
             <Controller
               control={control}
               name="confirmPassword"
               rules={{
-                required: "Confirm your password",
+                required: 'Confirm your password',
                 validate: (v) =>
-                  v === getValues("password") || "Passwords do not match",
+                  v === getValues('password') || 'Passwords do not match',
               }}
               render={({ field: { onChange, value } }) => (
                 <Input
@@ -189,7 +205,11 @@ export default function FirstSetupScreen() {
               </UIText>
             ) : null}
 
-            {errorMsg ? <UIText className="text-status-error text-xs mt-xs">{errorMsg}</UIText> : null}
+            {errorMsg ? (
+              <UIText className="text-status-error text-xs mt-xs">
+                {errorMsg}
+              </UIText>
+            ) : null}
 
             {isSubmitting ? (
               <ActivityIndicator />
@@ -201,10 +221,7 @@ export default function FirstSetupScreen() {
           </View>
 
           <View className="my-lg">
-            <Button
-              size="lg"
-              onPress={() => navigation.replace("Login")}
-            >
+            <Button size="lg" onPress={() => navigation.replace('Login')}>
               <UIText>Go to Login</UIText>
             </Button>
           </View>
@@ -213,4 +230,3 @@ export default function FirstSetupScreen() {
     </Screen>
   );
 }
-

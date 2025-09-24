@@ -36,7 +36,11 @@ export default function BackButton({
       className={`items-center bg-primary rounded-sm flex-row px-sm py-xs ${className}`}
       hitSlop={10}
     >
-      <MaterialCommunityIcons name="arrow-left-bold-circle" size={20} color="white" />
+      <MaterialCommunityIcons
+        name="arrow-left-bold-circle"
+        size={20}
+        color="white"
+      />
       <UIText className="text-white text-button font-medium pl-xs">Back</UIText>
     </Pressable>
   );

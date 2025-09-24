@@ -29,7 +29,9 @@ export default function ShowScan() {
       <View className="items-center justify-center flex-1">
         <View className="bg-surface rounded-lg p-lg m-lg w-full items-center flex-1">
           <View className="flex-row justify-between items-center mb-md w-full">
-            <UIText className="text-text text-title-small font-bold">Discovered Devices</UIText>
+            <UIText className="text-text text-title-small font-bold">
+              Discovered Devices
+            </UIText>
             <TouchableOpacity
               onPress={() => mutate()}
               disabled={isLoading}
@@ -44,7 +46,9 @@ export default function ShowScan() {
           </View>
 
           {error && (
-            <UIText className="text-status-error text-body mb-md text-center">Error: {error.message}</UIText>
+            <UIText className="text-status-error text-body mb-md text-center">
+              Error: {error.message}
+            </UIText>
           )}
 
           <FlatList
@@ -53,9 +57,15 @@ export default function ShowScan() {
             renderItem={({ item }) => <ShowDevice {...item} />}
             ListEmptyComponent={
               isLoading ? (
-                <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
+                <ActivityIndicator
+                  size="large"
+                  color="#f9fafb"
+                  className="my-lg"
+                />
               ) : (
-                <UIText className="text-text-secondary text-body italic my-lg text-center">No devices found</UIText>
+                <UIText className="text-text-secondary text-body italic my-lg text-center">
+                  No devices found
+                </UIText>
               )
             }
             contentContainerStyle={{ flexGrow: 1 }}
@@ -67,4 +77,3 @@ export default function ShowScan() {
     </Screen>
   );
 }
-

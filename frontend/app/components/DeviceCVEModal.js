@@ -3,9 +3,13 @@ import DeviceCVEs from './DeviceCVEs';
 import { useDeviceCVEs } from '../hooks/useApi';
 
 const DeviceCVEModal = ({ visible, onClose, device }) => {
-  const { data: cves, error, isLoading: loading, mutate: refreshCVEs } = useDeviceCVEs(visible && device?.id ? device.id : null);
+  const {
+    data: cves,
+    error,
+    isLoading: loading,
+    mutate: refreshCVEs,
+  } = useDeviceCVEs(visible && device?.id ? device.id : null);
   const cvesArray = Array.isArray(cves) ? cves : [];
-
 
   const getDeviceName = () => {
     if (device?.hostname) return device.hostname;
@@ -35,6 +39,5 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
     </Modal>
   );
 };
-
 
 export default DeviceCVEModal;

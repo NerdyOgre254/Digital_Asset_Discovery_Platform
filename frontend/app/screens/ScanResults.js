@@ -1,9 +1,4 @@
-import {
-  View,
-  Text,
-  ActivityIndicator,
-  FlatList,
-} from 'react-native';
+import { View, Text, ActivityIndicator, FlatList } from 'react-native';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
 import { useScanResult } from '../hooks/useApi';
@@ -17,17 +12,21 @@ export default function ScanDetailsPage({ route }) {
       {/* 🔹 Header bar with back button and title */}
       <View className="flex-row items-center mb-sm">
         <BackButton fallbackRoute="Scans" />
-        <Text className="text-white text-title font-bold ml-sm">Scan #{id}</Text>
+        <Text className="text-white text-title font-bold ml-sm">
+          Scan #{id}
+        </Text>
       </View>
 
       {isLoading && <ActivityIndicator size="large" />}
 
-      {error ? <Text className="text-status-error mt-sm">{error.message}</Text> : null}
+      {error ? (
+        <Text className="text-status-error mt-sm">{error.message}</Text>
+      ) : null}
 
       {scan && (
         <View className="bg-surface rounded-lg p-md gap-sm">
           <Text className="text-text">
-            Target: {scan.target || '—'}   {'  '} Mode: {scan.mode || '—'}
+            Target: {scan.target || '—'} {'  '} Mode: {scan.mode || '—'}
           </Text>
           <Text className="text-text">
             Started:{' '}
@@ -54,7 +53,8 @@ export default function ScanDetailsPage({ route }) {
               return (
                 <View className="bg-scan-light-background rounded-md p-sm mt-sm">
                   <Text className="font-bold">
-                    Device {index + 1} — {item?.hostname || item?.ipv4 || 'unknown'}
+                    Device {index + 1} —{' '}
+                    {item?.hostname || item?.ipv4 || 'unknown'}
                   </Text>
                   <Text className="text-text mt-xs">
                     {parts.join('  |  ') || 'No details'}
@@ -69,4 +69,3 @@ export default function ScanDetailsPage({ route }) {
     </Screen>
   );
 }
-

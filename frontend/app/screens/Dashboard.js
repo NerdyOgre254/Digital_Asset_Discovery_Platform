@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import {
-  View,
-  Alert,
-  Platform,
-  Modal
-} from 'react-native';
+import { View, Alert, Platform, Modal } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -51,7 +46,10 @@ export default function DashboardPage() {
       setShowPasswordModal(true);
       setNickname('');
     } catch (error) {
-      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
+      Alert.alert(
+        'Error',
+        error.message || 'Something went wrong. Please try again.'
+      );
     }
 
     setLoading(false);
@@ -73,8 +71,9 @@ export default function DashboardPage() {
       <KeyboardAwareScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingBottom: 24 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
-          paddingHorizontal: 16
+          paddingBottom:
+            24 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
+          paddingHorizontal: 16,
         }}
         keyboardShouldPersistTaps="handled"
         enableOnAndroid={true}
@@ -85,7 +84,9 @@ export default function DashboardPage() {
         <View className="bg-surface rounded-lg p-lg mb-lg items-center">
           <LighthouseLogo iconColor="red" />
           <UIText className="text-title font-bold mb-sm">ScanHouse</UIText>
-          <UIText className="text-subtitle font-medium">Network Security Dashboard</UIText>
+          <UIText className="text-subtitle font-medium">
+            Network Security Dashboard
+          </UIText>
         </View>
 
         <View className="items-center mb-lg">
@@ -93,11 +94,21 @@ export default function DashboardPage() {
         </View>
 
         <View className="bg-surface rounded-lg p-lg mb-lg">
-          <UIText className="text-subtitle font-medium mb-md">Getting Started:</UIText>
-          <UIText className="text-body mb-sm">1. Create an API user below</UIText>
-          <UIText className="text-body mb-sm">2. Save the generated password</UIText>
-          <UIText className="text-body mb-sm">3. Configure the scanner with this password</UIText>
-          <UIText className="text-body mb-sm">4. Start scanning and view results in the Scans tab</UIText>
+          <UIText className="text-subtitle font-medium mb-md">
+            Getting Started:
+          </UIText>
+          <UIText className="text-body mb-sm">
+            1. Create an API user below
+          </UIText>
+          <UIText className="text-body mb-sm">
+            2. Save the generated password
+          </UIText>
+          <UIText className="text-body mb-sm">
+            3. Configure the scanner with this password
+          </UIText>
+          <UIText className="text-body mb-sm">
+            4. Start scanning and view results in the Scans tab
+          </UIText>
 
           <Input
             placeholder="Enter API user nickname"
@@ -128,13 +139,17 @@ export default function DashboardPage() {
       >
         <View className="flex-1 bg-black/50 items-center justify-center px-lg">
           <View className="bg-surface rounded-lg p-lg w-full max-w-md">
-            <UIText className="text-subtitle font-semibold text-xl mb-sm text-center">API User Created!</UIText>
+            <UIText className="text-subtitle font-semibold text-xl mb-sm text-center">
+              API User Created!
+            </UIText>
             <UIText className="text-body text-center mb-md">
               Save this password - you&apos;ll need it to configure the scanner:
             </UIText>
 
             <View className="bg-text-dark rounded-md p-md mb-md">
-              <UIText className="text-white text-body font-mono text-center">{generatedPassword}</UIText>
+              <UIText className="text-white text-body font-mono text-center">
+                {generatedPassword}
+              </UIText>
             </View>
 
             <View className="flex-row gap-sm">
@@ -159,4 +174,3 @@ export default function DashboardPage() {
     </Screen>
   );
 }
-

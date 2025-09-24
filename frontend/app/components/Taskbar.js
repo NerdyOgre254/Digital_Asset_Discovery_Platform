@@ -31,10 +31,10 @@ export default function TaskBar({ active }) {
       style={{
         paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
         paddingTop: 12,
-        minHeight: 80
+        minHeight: 80,
       }}
     >
-      {tabs.map(tab => {
+      {tabs.map((tab) => {
         const isActive = currentTab === tab.name;
         const color = isActive ? '#4F9CFF' : '#E6EEF2';
 
@@ -59,4 +59,3 @@ export default function TaskBar({ active }) {
     </View>
   );
 }
-

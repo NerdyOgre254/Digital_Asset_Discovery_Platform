@@ -27,7 +27,10 @@ function SeverityBadge({ level }) {
   if (!level) return null;
   const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
   return (
-    <View className="px-sm py-0.5 rounded-xs ml-sm mr-xs" style={{ backgroundColor: bg }}>
+    <View
+      className="px-sm py-0.5 rounded-xs ml-sm mr-xs"
+      style={{ backgroundColor: bg }}
+    >
       <UIText className="text-white text-caption font-semibold">{level}</UIText>
     </View>
   );
@@ -48,13 +51,20 @@ function CVERow({ item, onPress }) {
   }
 
   return (
-    <TouchableOpacity className="flex-row items-center py-sm px-xs bg-overlay rounded-xs my-px" onPress={() => onPress(item)}>
+    <TouchableOpacity
+      className="flex-row items-center py-sm px-xs bg-overlay rounded-xs my-px"
+      onPress={() => onPress(item)}
+    >
       <View className="w-7 h-7 rounded-xs bg-text-dark items-center justify-center mr-sm">
         <MaterialCommunityIcons name="alert" size={16} color="white" />
       </View>
       <View className="flex-1">
-        <UIText className="text-text-dark text-body-small font-semibold">{item.id}</UIText>
-        {subText ? <UIText className="text-text-light text-xs mt-px">{subText}</UIText> : null}
+        <UIText className="text-text-dark text-body-small font-semibold">
+          {item.id}
+        </UIText>
+        {subText ? (
+          <UIText className="text-text-light text-xs mt-px">{subText}</UIText>
+        ) : null}
       </View>
       {hasSeverity && <SeverityBadge level={item.base_severity} />}
       <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
@@ -67,7 +77,12 @@ export default function ShowRisks() {
   const insets = useSafeAreaInsets();
 
   const { data, error, isLoading: loading, mutate: refreshRisks } = useRisks();
-  const { data: cveData, error: cveError, isLoading: cveLoading, mutate: refreshCVEs } = useActiveCVEs();
+  const {
+    data: cveData,
+    error: cveError,
+    isLoading: cveLoading,
+    mutate: refreshCVEs,
+  } = useActiveCVEs();
 
   // Sort CVEs by severity, score, and date
   const sortedCVEs = (cveData || []).sort((a, b) => {
@@ -108,13 +123,16 @@ export default function ShowRisks() {
         className="flex-1"
         contentContainerStyle={{
           paddingHorizontal: 16,
-          paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+          paddingBottom:
+            Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24,
         }}
         showsVerticalScrollIndicator={false}
       >
         <View className="bg-surface rounded-lg p-lg mb-lg">
           <View className="flex-row justify-between items-center mb-md">
-            <UIText className="text-title-small font-bold">Vulnerability Overview</UIText>
+            <UIText className="text-title-small font-bold">
+              Vulnerability Overview
+            </UIText>
             <Button
               variant="ghost"
               size="icon"
@@ -136,15 +154,17 @@ export default function ShowRisks() {
           )}
 
           {error && (
-            <UIText className="text-status-error text-body my-lg text-center">Error: {error.message || error}</UIText>
+            <UIText className="text-status-error text-body my-lg text-center">
+              Error: {error.message || error}
+            </UIText>
           )}
 
-          {data && !loading && (
-            <VulnerableDevices {...data} />
-          )}
+          {data && !loading && <VulnerableDevices {...data} />}
 
           {!data && !loading && !error && (
-            <UIText className="text-text-secondary text-body italic my-lg text-center">No vulnerability data available</UIText>
+            <UIText className="text-text-secondary text-body italic my-lg text-center">
+              No vulnerability data available
+            </UIText>
           )}
         </View>
 
@@ -160,7 +180,9 @@ export default function ShowRisks() {
           )}
 
           {cveError && (
-            <UIText className="text-status-error text-body my-lg text-center">Error: {cveError.message || cveError}</UIText>
+            <UIText className="text-status-error text-body my-lg text-center">
+              Error: {cveError.message || cveError}
+            </UIText>
           )}
 
           {sortedCVEs.length > 0 && !cveLoading && (
@@ -172,7 +194,9 @@ export default function ShowRisks() {
           )}
 
           {sortedCVEs.length === 0 && !cveLoading && !cveError && (
-            <UIText className="text-text-secondary text-body italic my-lg text-center">No active CVEs found</UIText>
+            <UIText className="text-text-secondary text-body italic my-lg text-center">
+              No active CVEs found
+            </UIText>
           )}
         </View>
       </ScrollView>
@@ -180,5 +204,3 @@ export default function ShowRisks() {
     </Screen>
   );
 }
-
-

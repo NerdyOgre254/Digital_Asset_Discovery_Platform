@@ -34,9 +34,9 @@ const postWithAuth = async (url, data) => {
     method: 'POST',
     headers: {
       Cookie: `auth=${token}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
 
   if (!response.ok) {
@@ -66,31 +66,22 @@ export const useScanHistory = () => {
 };
 
 export const useScanDetails = (scanId) => {
-  return useSWR(
-    scanId ? `/scan/details/${scanId}` : null,
-    fetcherWithAuth,
-    {
-      refreshInterval: 10000,
-      revalidateOnFocus: true,
-      errorRetryCount: 3,
-      errorRetryInterval: 5000,
-    }
-  );
+  return useSWR(scanId ? `/scan/details/${scanId}` : null, fetcherWithAuth, {
+    refreshInterval: 10000,
+    revalidateOnFocus: true,
+    errorRetryCount: 3,
+    errorRetryInterval: 5000,
+  });
 };
 
 export const useScanResult = (scanId) => {
-  return useSWR(
-    scanId ? `/scan/result/${scanId}` : null,
-    fetcherWithAuth,
-    {
-      refreshInterval: 0,
-      revalidateOnFocus: false,
-      errorRetryCount: 3,
-      errorRetryInterval: 5000,
-    }
-  );
+  return useSWR(scanId ? `/scan/result/${scanId}` : null, fetcherWithAuth, {
+    refreshInterval: 0,
+    revalidateOnFocus: false,
+    errorRetryCount: 3,
+    errorRetryInterval: 5000,
+  });
 };
-
 
 export const useDeviceCVEs = (deviceId) => {
   return useSWR(
@@ -106,16 +97,12 @@ export const useDeviceCVEs = (deviceId) => {
 };
 
 export const useCVEDetail = (cveId) => {
-  return useSWR(
-    cveId ? `/access/cve/${cveId}` : null,
-    fetcherWithAuth,
-    {
-      refreshInterval: 0,
-      revalidateOnFocus: false,
-      errorRetryCount: 3,
-      errorRetryInterval: 5000,
-    }
-  );
+  return useSWR(cveId ? `/access/cve/${cveId}` : null, fetcherWithAuth, {
+    refreshInterval: 0,
+    revalidateOnFocus: false,
+    errorRetryCount: 3,
+    errorRetryInterval: 5000,
+  });
 };
 
 export const useRisks = () => {
@@ -150,7 +137,9 @@ export const useAffectedDevices = (cveId) => {
 };
 
 export const createApiUser = async (nickname) => {
-  return postWithAuth(`/setup/createapiuser?nickname=${encodeURIComponent(nickname)}`);
+  return postWithAuth(
+    `/setup/createapiuser?nickname=${encodeURIComponent(nickname)}`
+  );
 };
 
 export const login = async (username, password) => {

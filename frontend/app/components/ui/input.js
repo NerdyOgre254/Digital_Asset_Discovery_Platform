@@ -1,10 +1,7 @@
 import { cn } from '@/lib/utils';
 import { Platform, TextInput } from 'react-native';
 
-function Input({
-  className,
-  ...props
-}) {
+function Input({ className, ...props }) {
   return (
     <TextInput
       autoCapitalize="none"
@@ -14,7 +11,9 @@ function Input({
         props.editable === false &&
           cn(
             'opacity-50',
-            Platform.select({ web: 'disabled:pointer-events-none disabled:cursor-not-allowed' })
+            Platform.select({
+              web: 'disabled:pointer-events-none disabled:cursor-not-allowed',
+            })
           ),
         Platform.select({
           web: cn(
@@ -26,7 +25,8 @@ function Input({
         }),
         className
       )}
-      {...props} />
+      {...props}
+    />
   );
 }
 

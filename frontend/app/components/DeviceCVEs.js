@@ -6,11 +6,16 @@ import { Button } from './ui/button';
 const CVEItem = ({ cve }) => {
   const getSeverityColor = (severity) => {
     switch (severity?.toUpperCase()) {
-      case 'CRITICAL': return '#d32f2f';
-      case 'HIGH': return '#f57c00';
-      case 'MEDIUM': return '#fbc02d';
-      case 'LOW': return '#388e3c';
-      default: return '#666';
+      case 'CRITICAL':
+        return '#d32f2f';
+      case 'HIGH':
+        return '#f57c00';
+      case 'MEDIUM':
+        return '#fbc02d';
+      case 'LOW':
+        return '#388e3c';
+      default:
+        return '#666';
     }
   };
 
@@ -29,42 +34,74 @@ const CVEItem = ({ cve }) => {
       <View className="flex-row justify-between items-center mb-sm">
         <UIText className="text-body font-bold flex-1">{cve.cve_id}</UIText>
         {cve.base_severity && (
-          <View className="px-sm py-xs rounded-xl" style={{ backgroundColor: getSeverityColor(cve.base_severity) }}>
-            <UIText className="text-caption text-white">{cve.base_severity}</UIText>
+          <View
+            className="px-sm py-xs rounded-xl"
+            style={{ backgroundColor: getSeverityColor(cve.base_severity) }}
+          >
+            <UIText className="text-caption text-white">
+              {cve.base_severity}
+            </UIText>
           </View>
         )}
       </View>
 
-      <UIText className="text-body-small text-text-secondary mb-sm leading-5" numberOfLines={3}>
+      <UIText
+        className="text-body-small text-text-secondary mb-sm leading-5"
+        numberOfLines={3}
+      >
         {cve.description || 'No description available'}
       </UIText>
 
       <View className="border-t border-grey-light pt-sm gap-xs">
         <View className="flex-row">
-          <UIText className="text-caption font-semibold text-grey-light w-20">Score:</UIText>
-          <UIText className="text-caption text-text-light flex-1">{formatScore(cve.base_score)}</UIText>
+          <UIText className="text-caption font-semibold text-grey-light w-20">
+            Score:
+          </UIText>
+          <UIText className="text-caption text-text-light flex-1">
+            {formatScore(cve.base_score)}
+          </UIText>
         </View>
         {cve.matched_cpe && (
           <View className="flex-row">
-            <UIText className="text-caption font-semibold text-grey-light w-20">CPE:</UIText>
-            <UIText className="text-caption text-text-light flex-1" numberOfLines={1}>{cve.matched_cpe}</UIText>
+            <UIText className="text-caption font-semibold text-grey-light w-20">
+              CPE:
+            </UIText>
+            <UIText
+              className="text-caption text-text-light flex-1"
+              numberOfLines={1}
+            >
+              {cve.matched_cpe}
+            </UIText>
           </View>
         )}
         <View className="flex-row">
-          <UIText className="text-caption font-semibold text-grey-light w-20">Published:</UIText>
-          <UIText className="text-caption text-text-light flex-1">{formatDate(cve.published_date)}</UIText>
+          <UIText className="text-caption font-semibold text-grey-light w-20">
+            Published:
+          </UIText>
+          <UIText className="text-caption text-text-light flex-1">
+            {formatDate(cve.published_date)}
+          </UIText>
         </View>
       </View>
     </View>
   );
 };
 
-const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) => {
+const DeviceCVEs = ({
+  deviceName,
+  cves,
+  loading,
+  error,
+  onRefresh,
+  onClose,
+}) => {
   if (loading) {
     return (
       <View className="flex-1 justify-center items-center p-10">
         <ActivityIndicator size="large" color="#48585fff" />
-        <UIText className="mt-3 text-body text-text-secondary">Loading CVEs...</UIText>
+        <UIText className="mt-3 text-body text-text-secondary">
+          Loading CVEs...
+        </UIText>
       </View>
     );
   }
@@ -73,7 +110,9 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
     return (
       <View className="flex-1 justify-center items-center p-10">
         <MaterialCommunityIcons name="alert-circle" size={48} color="#d32f2f" />
-        <UIText className="text-body text-status-error text-center my-md">{error}</UIText>
+        <UIText className="text-body text-status-error text-center my-md">
+          {error}
+        </UIText>
         <Button className="bg-background" onPress={onRefresh}>
           <UIText className="text-button text-white">Retry</UIText>
         </Button>
@@ -85,8 +124,14 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
     <View className="bg-white rounded-lg max-h-4/5 min-h-[300px]">
       <View className="flex-row justify-between items-center p-md border-b border-grey-light">
         <View className="flex-row items-center flex-1">
-          <MaterialCommunityIcons name="shield-alert" size={24} color="#d32f2f" />
-          <UIText className="text-body-large font-bold ml-sm">CVEs for {deviceName}</UIText>
+          <MaterialCommunityIcons
+            name="shield-alert"
+            size={24}
+            color="#d32f2f"
+          />
+          <UIText className="text-body-large font-bold ml-sm">
+            CVEs for {deviceName}
+          </UIText>
         </View>
         <Button variant="ghost" size="icon" onPress={onClose} className="p-xs">
           <MaterialCommunityIcons name="close" size={24} color="#666" />
@@ -103,14 +148,21 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
         />
       ) : (
         <View className="flex-1 justify-center items-center p-10">
-          <MaterialCommunityIcons name="shield-check" size={48} color="#388e3c" />
-          <UIText className="text-body-large font-bold mt-md">No CVEs Found</UIText>
-          <UIText className="text-body-small text-text-secondary text-center mt-sm">This device has no known vulnerabilities</UIText>
+          <MaterialCommunityIcons
+            name="shield-check"
+            size={48}
+            color="#388e3c"
+          />
+          <UIText className="text-body-large font-bold mt-md">
+            No CVEs Found
+          </UIText>
+          <UIText className="text-body-small text-text-secondary text-center mt-sm">
+            This device has no known vulnerabilities
+          </UIText>
         </View>
       )}
     </View>
   );
 };
-
 
 export default DeviceCVEs;

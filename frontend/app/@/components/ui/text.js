@@ -25,7 +25,10 @@ const textVariants = cva('text-base text-foreground', {
         'text-xl font-semibold tracking-tight',
         Platform.select({ web: 'scroll-m-20' })
       ),
-      p: cn('leading-7', Platform.select({ web: '[&:not(:first-child)]:mt-6' })),
+      p: cn(
+        'leading-7',
+        Platform.select({ web: '[&:not(:first-child)]:mt-6' })
+      ),
       blockquote: cn(
         'mt-6 border-l-2 pl-6 italic',
         Platform.select({ web: 'border-border' })
