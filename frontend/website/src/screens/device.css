@@ -25,4 +25,5 @@ body {
   order: 2;
   background-color: rgb(25, 30, 32);
   flex-grow: 6;
+  color: white;
 }
