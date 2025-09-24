@@ -76,10 +76,10 @@ export default function DashboardPage() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={{
         flexGrow: 1,
-        paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+        paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4)
       }}>
         <View className="items-center">
-          <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+          <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center">
             <LighthouseLogo iconColor="red" />
             <Text className="text-text text-title font-bold mb-sm">ScanHouse</Text>
             <Text className="text-text text-subtitle font-medium">Network Security Dashboard</Text>
@@ -87,7 +87,7 @@ export default function DashboardPage() {
 
           <Logout title="Logout" />
 
-          <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+          <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center">
             <Text className="text-text text-subtitle font-medium mb-md self-start">Getting Started:</Text>
             <Text className="text-text text-body mb-sm self-stretch">1. Create an API user below</Text>
             <Text className="text-text text-body mb-sm self-stretch">2. Save the generated password</Text>
