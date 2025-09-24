@@ -1,8 +1,8 @@
-import { Text } from 'react-native';
+import { Text as UIText } from './ui/text';
 
 function Logo(props) {
     return (
-        <Text className="self-center bg-white border border-border-light rounded-sm text-grey-icon text-display-medium mx-lg p-sm" style={props.style}>Scan House</Text>
+        <UIText className="self-center bg-white border border-border-light rounded-sm text-grey-icon text-display-medium mx-lg p-sm" style={props.style}>Scan House</UIText>
     );
 }
 
