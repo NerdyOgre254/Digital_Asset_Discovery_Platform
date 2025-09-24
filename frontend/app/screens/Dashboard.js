@@ -7,12 +7,12 @@ import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
-import { Input } from '../components/ui/input';
+import { Input } from '../@/components/ui/input';
 import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
 import TopBar from '../components/TopBar';
-import { Button } from '../components/ui/button';
-import { Text as UIText } from '../components/ui/text';
+import { Button } from '../@/components/ui/button';
+import { Text as UIText } from '../@/components/ui/text';
 import { createApiUser } from '../hooks/useApi';
 
 export default function DashboardPage() {

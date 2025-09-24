@@ -1,4 +1,4 @@
-import { Text as UIText } from './ui/text';
+import { Text as UIText } from '../@/components/ui/text';
 
 function Logo(props) {
   return (

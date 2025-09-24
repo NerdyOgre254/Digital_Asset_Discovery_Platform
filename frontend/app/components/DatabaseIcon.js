@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Platform, View } from 'react-native';
-import { Text as UIText } from './ui/text';
+import { Text as UIText } from '../@/components/ui/text';
 
 export default function DatabaseIcon({ title }) {
   return (

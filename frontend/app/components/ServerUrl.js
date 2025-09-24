@@ -1,9 +1,9 @@
 // ServerUrl.js
 import { useState, useEffect } from 'react';
 import { View } from 'react-native';
-import { Text as UIText } from './ui/text';
-import { Input } from './ui/input';
-import { Button } from './ui/button';
+import { Text as UIText } from '../@/components/ui/text';
+import { Input } from '../@/components/ui/input';
+import { Button } from '../@/components/ui/button';
 import * as SecureStore from 'expo-secure-store';
 
 export default function BaseUrlBox({ style, onBaseUrlChange }) {

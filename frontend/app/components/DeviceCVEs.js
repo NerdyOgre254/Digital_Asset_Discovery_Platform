@@ -1,7 +1,7 @@
 import { View, FlatList, ActivityIndicator } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Text as UIText } from './ui/text';
-import { Button } from './ui/button';
+import { Text as UIText } from '../@/components/ui/text';
+import { Button } from '../@/components/ui/button';
 
 const CVEItem = ({ cve }) => {
   const getSeverityColor = (severity) => {

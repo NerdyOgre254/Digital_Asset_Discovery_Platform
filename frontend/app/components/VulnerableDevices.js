@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Text as UIText } from './ui/text';
+import { Text as UIText } from '../@/components/ui/text';
 
 const VulnerableDevices = ({
   vulnerable_devices = 0,

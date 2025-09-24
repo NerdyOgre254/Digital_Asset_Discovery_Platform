@@ -1,5 +1,5 @@
-import { Card as UICard } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { Card as UICard } from '../@/components/ui/card';
+import { cn } from '../@/lib/utils';
 
 function Card({ children, className = '', variant = 'default' }) {
   const variantClasses = {

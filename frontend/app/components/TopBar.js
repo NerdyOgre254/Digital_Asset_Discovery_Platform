@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { Text as UIText } from './ui/text';
-import { Button } from './ui/button';
+import { Text as UIText } from '../@/components/ui/text';
+import { Button } from '../@/components/ui/button';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import BackButton from './BackButton';
 

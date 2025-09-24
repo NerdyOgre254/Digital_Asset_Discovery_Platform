@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
-import { Button } from '../components/ui/button';
-import { Text as UIText } from '../components/ui/text';
+import { Button } from '../@/components/ui/button';
+import { Text as UIText } from '../@/components/ui/text';
 import Screen from '../components/Screen';
-import { Input } from '../components/ui/input';
-import { Card, CardContent } from '../components/ui/card';
+import { Input } from '../@/components/ui/input';
+import { Card, CardContent } from '../@/components/ui/card';
 
 function Home() {
   const [ipAddress, setIpAddress] = useState('');
