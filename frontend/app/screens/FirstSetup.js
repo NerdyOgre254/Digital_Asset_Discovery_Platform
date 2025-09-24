@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   Platform,
   Alert,
-  Button,
   TouchableOpacity,
 } from 'react-native';
 import { Input } from '../components/ui/input';
@@ -221,9 +220,9 @@ export default function FirstSetupScreen() {
           </View>
 
           <View className="my-lg">
-            <Button size="lg" onPress={() => navigation.replace('Login')}>
+            <UIButton size="lg" onPress={() => navigation.replace('Login')}>
               <UIText>Go to Login</UIText>
-            </Button>
+            </UIButton>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
