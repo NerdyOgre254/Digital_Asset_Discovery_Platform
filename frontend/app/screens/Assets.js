@@ -34,7 +34,7 @@ export default function Assets() {
       <View className="bg-surface rounded-lg mx-lg flex-1 p-lg">
         <View className="flex-row justify-between items-center mb-lg">
           <UIText className="text-title font-semibold text-xl">Discovered Devices</UIText>
-          <TouchableOpacity className="bg-text-dark rounded-md px-md py-sm flex-row items-center gap-xs" onPress={refreshDevices}>
+          <TouchableOpacity className="bg-primary rounded-md px-md py-sm flex-row items-center gap-xs ml-xs" onPress={refreshDevices}>
             <MaterialCommunityIcons name="refresh" size={20} color="white" />
             <UIText className="text-white text-button font-bold">Refresh</UIText>
           </TouchableOpacity>
@@ -51,6 +51,7 @@ export default function Assets() {
           data={devicesArray}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => <ShowDevice {...item} />}
+          showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             loading ? (
               <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
@@ -60,7 +61,7 @@ export default function Assets() {
           }
           contentContainerStyle={{
             flexGrow: 1,
-            paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+            paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4)
           }}
           removeClippedSubviews={true}
           maxToRenderPerBatch={10}
