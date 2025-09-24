@@ -9,12 +9,12 @@ import {
   Alert,
   TouchableOpacity,
 } from 'react-native';
-import { Input } from '../components/ui/input';
+import { Input } from '../@/components/ui/input';
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigation } from '@react-navigation/native';
 import BackButton from '../components/BackButton';
-import { Button as UIButton } from '../components/ui/button';
-import { Text as UIText } from '../components/ui/text';
+import { Button as UIButton } from '../@/components/ui/button';
+import { Text as UIText } from '../@/components/ui/text';
 import ServerUrl from '../components/ServerUrl';
 import DatabaseIcon from '../components/DatabaseIcon';
 import { checkBackendHealth, createDatabase, login } from '../hooks/useApi';

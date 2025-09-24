@@ -1,5 +1,5 @@
 import { View, FlatList, ActivityIndicator, Platform } from 'react-native';
-import { Button } from '../components/ui/button';
+import { Button } from '../@/components/ui/button';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -7,7 +7,7 @@ import TopBar from '../components/TopBar';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import ShowDevice from '../components/ShowDevice';
-import { Text as UIText } from '../components/ui/text';
+import { Text as UIText } from '../@/components/ui/text';
 import { useDevices } from '../hooks/useApi';
 
 export default function Assets() {
