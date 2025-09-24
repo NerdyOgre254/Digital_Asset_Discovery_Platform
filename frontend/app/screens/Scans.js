@@ -40,7 +40,7 @@ export default function Scans() {
 
       <View className="items-center">
 
-        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center gap-sm">
+        <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center gap-sm">
           <Text className="text-text text-body font-bold mb-sm text-center">Enter your IP address or IP address range</Text>
 
           <Input
@@ -82,7 +82,7 @@ export default function Scans() {
         </View>
 
 
-        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center gap-sm">
+        <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center gap-sm">
           <View className="self-stretch flex-row justify-between items-center">
             <Text className="text-text text-title-small font-bold mb-sm">Previous Scans</Text>
             <TouchableOpacity onPress={refreshHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>

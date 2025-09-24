@@ -107,11 +107,11 @@ export default function ShowRisks() {
         className="flex-1"
         contentContainerStyle={{
           alignItems: 'center',
-          paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+          paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+        <View className="bg-surface rounded-lg p-sm m-lg w-11/12 items-center">
           <View className="flex-row justify-between items-center mb-md w-full">
             <Text className="text-text text-title-small font-bold">Vulnerability Overview</Text>
             <TouchableOpacity
@@ -144,7 +144,7 @@ export default function ShowRisks() {
           )}
         </View>
 
-        <View className="bg-surface rounded-lg p-lg m-lg w-full items-center">
+        <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center">
           <View className="flex-row justify-between items-center mb-md w-full">
             <Text className="text-text text-title-small font-bold">Active CVEs</Text>
           </View>
