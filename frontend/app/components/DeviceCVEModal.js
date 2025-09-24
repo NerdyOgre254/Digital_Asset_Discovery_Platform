@@ -6,9 +6,6 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
   const { data: cves, error, isLoading: loading, mutate: refreshCVEs } = useDeviceCVEs(visible && device?.id ? device.id : null);
   const cvesArray = Array.isArray(cves) ? cves : [];
 
-  const handleClose = () => {
-    onClose();
-  };
 
   const getDeviceName = () => {
     if (device?.hostname) return device.hostname;
@@ -21,7 +18,7 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
       visible={visible}
       transparent={true}
       animationType="slide"
-      onRequestClose={handleClose}
+      onRequestClose={onClose}
     >
       <View className="flex-1 justify-center items-center bg-modal-overlay">
         <View className="bg-background-light rounded-lg p-lg m-lg max-w-full max-h-full">
@@ -31,7 +28,7 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
             loading={loading}
             error={error?.message || error}
             onRefresh={refreshCVEs}
-            onClose={handleClose}
+            onClose={onClose}
           />
         </View>
       </View>

@@ -1,14 +1,11 @@
 import { useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   Alert,
-  Text,
-  ScrollView,
-  KeyboardAvoidingView,
   Platform,
   Modal
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import * as SecureStore from 'expo-secure-store';
@@ -73,48 +70,54 @@ export default function DashboardPage() {
         onNotifications={() => {}}
         onSettings={() => {}}
       />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={{
-        flexGrow: 1,
-        paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4)
-      }}>
-        <View className="items-center">
-          <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center">
-            <LighthouseLogo iconColor="red" />
-            <Text className="text-text text-title font-bold mb-sm">ScanHouse</Text>
-            <Text className="text-text text-subtitle font-medium">Network Security Dashboard</Text>
-          </View>
-
-          <Logout title="Logout" />
-
-          <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center">
-            <Text className="text-text text-subtitle font-medium mb-md self-start">Getting Started:</Text>
-            <Text className="text-text text-body mb-sm self-stretch">1. Create an API user below</Text>
-            <Text className="text-text text-body mb-sm self-stretch">2. Save the generated password</Text>
-            <Text className="text-text text-body mb-sm self-stretch">3. Configure the scanner with this password</Text>
-            <Text className="text-text text-body mb-sm self-stretch">4. Start scanning and view results in the Scans tab</Text>
-
-            <Input
-              placeholder="Enter API user nickname"
-              value={nickname}
-              onChangeText={setNickname}
-              editable={!loading}
-              className="w-full"
-            />
-
-            <Button
-              onPress={handleCreateApiUser}
-              disabled={loading}
-              variant="secondary"
-              size="lg"
-              className="mt-sm min-w-37.5"
-            >
-              <UIText>{loading ? 'Creating...' : 'Create API User'}</UIText>
-            </Button>
-          </View>
+      <KeyboardAwareScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          paddingBottom: 24 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
+          paddingHorizontal: 16
+        }}
+        keyboardShouldPersistTaps="handled"
+        enableOnAndroid={true}
+        enableAutomaticScroll={true}
+        extraScrollHeight={20}
+        resetScrollToCoords={{ x: 0, y: 0 }}
+      >
+        <View className="bg-surface rounded-lg p-lg mb-lg items-center">
+          <LighthouseLogo iconColor="red" />
+          <UIText className="text-title font-bold mb-sm">ScanHouse</UIText>
+          <UIText className="text-subtitle font-medium">Network Security Dashboard</UIText>
         </View>
-      </ScrollView>
-      </KeyboardAvoidingView>
+
+        <View className="items-center mb-lg">
+          <Logout title="Logout" />
+        </View>
+
+        <View className="bg-surface rounded-lg p-lg mb-lg">
+          <UIText className="text-subtitle font-medium mb-md">Getting Started:</UIText>
+          <UIText className="text-body mb-sm">1. Create an API user below</UIText>
+          <UIText className="text-body mb-sm">2. Save the generated password</UIText>
+          <UIText className="text-body mb-sm">3. Configure the scanner with this password</UIText>
+          <UIText className="text-body mb-sm">4. Start scanning and view results in the Scans tab</UIText>
+
+          <Input
+            placeholder="Enter API user nickname"
+            value={nickname}
+            onChangeText={setNickname}
+            editable={!loading}
+            className="mb-sm"
+          />
+
+          <Button
+            onPress={handleCreateApiUser}
+            disabled={loading}
+            variant="secondary"
+            size="lg"
+            className="self-center min-w-37.5"
+          >
+            <UIText>{loading ? 'Creating...' : 'Create API User'}</UIText>
+          </Button>
+        </View>
+      </KeyboardAwareScrollView>
       <Taskbar />
 
       <Modal
@@ -123,28 +126,32 @@ export default function DashboardPage() {
         animationType="fade"
         onRequestClose={() => setShowPasswordModal(false)}
       >
-        <View className="flex-1 bg-black bg-opacity-50 items-center justify-center">
-          <View className="bg-surface rounded-lg p-lg m-lg w-4/5 max-w-md items-center">
-            <Text className="text-text text-subtitle font-semibold text-xl mb-sm">API User Created!</Text>
-            <Text className="text-text text-body text-center mb-md">
+        <View className="flex-1 bg-black/50 items-center justify-center px-lg">
+          <View className="bg-surface rounded-lg p-lg w-full max-w-md">
+            <UIText className="text-subtitle font-semibold text-xl mb-sm text-center">API User Created!</UIText>
+            <UIText className="text-body text-center mb-md">
               Save this password - you&apos;ll need it to configure the scanner:
-            </Text>
+            </UIText>
 
-            <View className="bg-text-dark rounded-md p-md mb-md w-full">
-              <Text className="text-white text-body font-mono text-center">{generatedPassword}</Text>
+            <View className="bg-text-dark rounded-md p-md mb-md">
+              <UIText className="text-white text-body font-mono text-center">{generatedPassword}</UIText>
             </View>
 
-            <View className="flex-row justify-between w-full gap-sm">
-              <TouchableOpacity className="bg-status-success border border-status-success rounded-sm px-md py-md flex-1 items-center justify-center" onPress={copyPassword}>
-                <Text className="text-white text-button font-bold">Copy Password</Text>
-              </TouchableOpacity>
+            <View className="flex-row gap-sm">
+              <Button
+                className="flex-1 bg-status-success"
+                onPress={copyPassword}
+              >
+                <UIText className="text-white font-bold">Copy Password</UIText>
+              </Button>
 
-              <TouchableOpacity
-                className="bg-background border border-background rounded-sm px-md py-md flex-1 items-center justify-center"
+              <Button
+                className="flex-1"
+                variant="outline"
                 onPress={() => setShowPasswordModal(false)}
               >
-                <Text className="text-white text-button font-bold">Close</Text>
-              </TouchableOpacity>
+                <UIText className="font-bold">Close</UIText>
+              </Button>
             </View>
           </View>
         </View>

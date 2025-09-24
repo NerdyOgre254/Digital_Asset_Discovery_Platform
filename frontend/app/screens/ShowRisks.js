@@ -1,11 +1,11 @@
 import {
   View,
   TouchableOpacity,
-  Text,
   ActivityIndicator,
   ScrollView,
   Platform,
 } from 'react-native';
+import { Button } from '../components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
+import { Text as UIText } from '../components/ui/text';
 import { useRisks, useActiveCVEs } from '../hooks/useApi';
 
 const SEVERITY_COLORS = {
@@ -27,7 +28,7 @@ function SeverityBadge({ level }) {
   const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
   return (
     <View className="px-sm py-0.5 rounded-xs ml-sm mr-xs" style={{ backgroundColor: bg }}>
-      <Text className="text-white text-caption font-semibold">{level}</Text>
+      <UIText className="text-white text-caption font-semibold">{level}</UIText>
     </View>
   );
 }
@@ -52,8 +53,8 @@ function CVERow({ item, onPress }) {
         <MaterialCommunityIcons name="alert" size={16} color="white" />
       </View>
       <View className="flex-1">
-        <Text className="text-text-dark text-body-small font-semibold">{item.id}</Text>
-        {subText ? <Text className="text-text-light text-xs mt-px">{subText}</Text> : null}
+        <UIText className="text-text-dark text-body-small font-semibold">{item.id}</UIText>
+        {subText ? <UIText className="text-text-light text-xs mt-px">{subText}</UIText> : null}
       </View>
       {hasSeverity && <SeverityBadge level={item.base_severity} />}
       <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
@@ -106,33 +107,36 @@ export default function ShowRisks() {
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          alignItems: 'center',
+          paddingHorizontal: 16,
           paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="bg-surface rounded-lg p-sm m-lg w-11/12 items-center">
-          <View className="flex-row justify-between items-center mb-md w-full">
-            <Text className="text-text text-title-small font-bold">Vulnerability Overview</Text>
-            <TouchableOpacity
+        <View className="bg-surface rounded-lg p-lg mb-lg">
+          <View className="flex-row justify-between items-center mb-md">
+            <UIText className="text-title-small font-bold">Vulnerability Overview</UIText>
+            <Button
+              variant="ghost"
+              size="icon"
               onPress={refreshAll}
               disabled={loading || cveLoading}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <MaterialCommunityIcons
                 name={loading || cveLoading ? 'loading' : 'refresh'}
                 size={22}
                 color="#6b7280"
               />
-            </TouchableOpacity>
+            </Button>
           </View>
 
           {loading && (
-            <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
+            <View className="items-center py-lg">
+              <ActivityIndicator size="large" color="#f9fafb" />
+            </View>
           )}
 
           {error && (
-            <Text className="text-status-error text-body my-lg text-center">Error: {error.message || error}</Text>
+            <UIText className="text-status-error text-body my-lg text-center">Error: {error.message || error}</UIText>
           )}
 
           {data && !loading && (
@@ -140,25 +144,27 @@ export default function ShowRisks() {
           )}
 
           {!data && !loading && !error && (
-            <Text className="text-text-secondary text-body italic my-lg text-center">No vulnerability data available</Text>
+            <UIText className="text-text-secondary text-body italic my-lg text-center">No vulnerability data available</UIText>
           )}
         </View>
 
-        <View className="bg-surface rounded-lg p-lg m-lg w-11/12 items-center">
-          <View className="flex-row justify-between items-center mb-md w-full">
-            <Text className="text-text text-title-small font-bold">Active CVEs</Text>
+        <View className="bg-surface rounded-lg p-lg mb-lg">
+          <View className="flex-row justify-between items-center mb-md">
+            <UIText className="text-title-small font-bold">Active CVEs</UIText>
           </View>
 
           {cveLoading && (
-            <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
+            <View className="items-center py-lg">
+              <ActivityIndicator size="large" color="#f9fafb" />
+            </View>
           )}
 
           {cveError && (
-            <Text className="text-status-error text-body my-lg text-center">Error: {cveError.message || cveError}</Text>
+            <UIText className="text-status-error text-body my-lg text-center">Error: {cveError.message || cveError}</UIText>
           )}
 
           {sortedCVEs.length > 0 && !cveLoading && (
-            <View className="gap-px w-full">
+            <View className="gap-px">
               {sortedCVEs.slice(0, 10).map((cve, index) => (
                 <CVERow key={cve.id || index} item={cve} onPress={onCVEPress} />
               ))}
@@ -166,7 +172,7 @@ export default function ShowRisks() {
           )}
 
           {sortedCVEs.length === 0 && !cveLoading && !cveError && (
-            <Text className="text-text-secondary text-body italic my-lg text-center">No active CVEs found</Text>
+            <UIText className="text-text-secondary text-body italic my-lg text-center">No active CVEs found</UIText>
           )}
         </View>
       </ScrollView>

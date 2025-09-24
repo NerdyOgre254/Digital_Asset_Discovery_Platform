@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text as UIText } from './ui/text';
 
 export default function PreviousScan({
   title,
@@ -19,14 +20,14 @@ export default function PreviousScan({
     <View className="bg-white rounded-lg flex-row items-center px-md py-md mb-sm shadow-default" style={[{ shadowOpacity: 0.1, elevation: 3 }, style]}>
       <View className="flex-1">
         <View className="flex-row justify-between items-center mb-xs">
-          <Text className="text-body font-semibold text-text-dark flex-1">{title}</Text>
+          <UIText className="text-body font-semibold text-text-dark flex-1">{title}</UIText>
           {status && (
             <View className="px-sm py-xs rounded-lg ml-sm" style={{ backgroundColor: getStatusColor(status) }}>
-              <Text className="text-caption-small font-semibold text-white">{status.toUpperCase()}</Text>
+              <UIText className="text-caption-small font-semibold text-white">{status.toUpperCase()}</UIText>
             </View>
           )}
         </View>
-        {!!subtitle && <Text className="text-caption-medium leading-[18px] text-text-secondary">{subtitle}</Text>}
+        {!!subtitle && <UIText className="text-caption-medium leading-[18px] text-text-secondary">{subtitle}</UIText>}
       </View>
     </View>
   );

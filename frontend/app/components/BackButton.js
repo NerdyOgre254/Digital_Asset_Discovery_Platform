@@ -1,4 +1,5 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text as UIText } from './ui/text';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -36,7 +37,7 @@ export default function BackButton({
       hitSlop={10}
     >
       <MaterialCommunityIcons name="arrow-left-bold-circle" size={20} color="white" />
-      <Text className="text-white text-button font-medium pl-xs">Back</Text>
+      <UIText className="text-white text-button font-medium pl-xs">Back</UIText>
     </Pressable>
   );
 }

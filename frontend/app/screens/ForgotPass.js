@@ -1,4 +1,4 @@
-import {View, Text, ScrollView, KeyboardAvoidingView, Platform} from 'react-native';
+import {View, ScrollView, KeyboardAvoidingView, Platform} from 'react-native';
 import { useState } from 'react';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
@@ -25,8 +25,8 @@ className="flex-1"
                 >
                     <LoginIcon title="Reset Password"/>
                     <View className="bg-surface rounded-lg p-lg items-center w-87.5">
-                        <Text className="text-text text-title-small font-bold mb-xs text-center">Forgot password?</Text>
-                        <Text className="text-text text-body mb-md text-center">Answer the following security questions to reset your password.</Text>
+                        <UIText className="text-text text-title-small font-bold mb-xs text-center">Forgot password?</UIText>
+                        <UIText className="text-text text-body mb-md text-center">Answer the following security questions to reset your password.</UIText>
                         <Input
                             placeholder="What is your mother's maiden name?"
                             value={maidenName}

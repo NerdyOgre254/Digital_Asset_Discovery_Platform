@@ -1,17 +1,16 @@
 import { useState } from "react";
 import Screen from "../components/Screen";
 import {
-  Text,
   KeyboardAvoidingView,
   ScrollView,
   View,
-  TextInput,
   ActivityIndicator,
   Platform,
   Alert,
   Button,
   TouchableOpacity,
 } from "react-native";
+import { Input } from "../components/ui/input";
 import { useForm, Controller } from "react-hook-form";
 import { useNavigation } from "@react-navigation/native";
 import BackButton from "../components/BackButton";
@@ -99,7 +98,7 @@ export default function FirstSetupScreen() {
             {/* Tiny backend status row */}
             <View className="flex-row items-center justify-between mb-sm w-full">
               <TouchableOpacity onPress={checkBackend} disabled={checking}>
-                <Text className="text-status-success mt-sm underline">{checking ? "Checking server…" : "Check backend status"}</Text>
+                <UIText className="text-status-success mt-sm underline">{checking ? "Checking server…" : "Check backend status"}</UIText>
               </TouchableOpacity>
               <View
                 className={`w-2.5 h-2.5 rounded-sm mr-xs mt-sm ${
@@ -114,14 +113,14 @@ export default function FirstSetupScreen() {
           </View>
 
           <View className="bg-surface rounded-lg p-lg mx-lg items-center">
-            <Text className="text-text text-body pl-sm self-start">Username</Text>
+            <UIText className="text-text text-body pl-sm self-start">Username</UIText>
             <Controller
               control={control}
               name="username"
               rules={{ required: "Username is required" }}
               render={({ field: { onChange, value } }) => (
-                <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
+                <Input
+                  className="w-80 m-md"
                   placeholder="Enter username"
                   autoCapitalize="none"
                   value={value}
@@ -131,12 +130,12 @@ export default function FirstSetupScreen() {
               )}
             />
             {errors.username ? (
-              <Text className="text-status-error text-xs mt-xs">
+              <UIText className="text-status-error text-xs mt-xs">
                 {String(errors.username.message)}
-              </Text>
+              </UIText>
             ) : null}
 
-            <Text className="text-text text-body pl-sm self-start">Password</Text>
+            <UIText className="text-text text-body pl-sm self-start">Password</UIText>
             <Controller
               control={control}
               name="password"
@@ -145,8 +144,8 @@ export default function FirstSetupScreen() {
                 minLength: { value: 6, message: "Min 6 characters" },
               }}
               render={({ field: { onChange, value } }) => (
-                <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
+                <Input
+                  className="w-80 m-md"
                   placeholder="Enter password"
                   secureTextEntry
                   autoCapitalize="none"
@@ -157,12 +156,12 @@ export default function FirstSetupScreen() {
               )}
             />
             {errors.password ? (
-              <Text className="text-status-error text-xs mt-xs">
+              <UIText className="text-status-error text-xs mt-xs">
                 {String(errors.password.message)}
-              </Text>
+              </UIText>
             ) : null}
 
-            <Text className="text-text text-body pl-sm self-start">Confirm Password</Text>
+            <UIText className="text-text text-body pl-sm self-start">Confirm Password</UIText>
             <Controller
               control={control}
               name="confirmPassword"
@@ -172,8 +171,8 @@ export default function FirstSetupScreen() {
                   v === getValues("password") || "Passwords do not match",
               }}
               render={({ field: { onChange, value } }) => (
-                <TextInput
-                  className="bg-white border border-border rounded-sm p-sm h-10 m-md w-80"
+                <Input
+                  className="w-80 m-md"
                   placeholder="Confirm password"
                   secureTextEntry
                   autoCapitalize="none"
@@ -185,12 +184,12 @@ export default function FirstSetupScreen() {
               )}
             />
             {errors.confirmPassword ? (
-              <Text className="text-status-error text-xs mt-xs">
+              <UIText className="text-status-error text-xs mt-xs">
                 {String(errors.confirmPassword.message)}
-              </Text>
+              </UIText>
             ) : null}
 
-            {errorMsg ? <Text className="text-status-error text-xs mt-xs">{errorMsg}</Text> : null}
+            {errorMsg ? <UIText className="text-status-error text-xs mt-xs">{errorMsg}</UIText> : null}
 
             {isSubmitting ? (
               <ActivityIndicator />

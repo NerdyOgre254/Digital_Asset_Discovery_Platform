@@ -1,11 +1,10 @@
 import {
   View,
-  Text,
-  TouchableOpacity,
   FlatList,
   ActivityIndicator,
   Platform,
 } from 'react-native';
+import { Button } from '../components/ui/button';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,6 +12,7 @@ import TopBar from '../components/TopBar';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import ShowDevice from '../components/ShowDevice';
+import { Text as UIText } from '../components/ui/text';
 import { useDevices } from '../hooks/useApi';
 
 
@@ -32,18 +32,18 @@ export default function Assets() {
         onSettings={() => {}}
       />
       <View className="bg-surface rounded-lg mx-lg flex-1 p-lg">
-        <View className="flex-row justify-between items-center">
-          <Text className="text-text text-title font-semibold text-xl">Discovered Devices</Text>
-          <TouchableOpacity className="bg-text-dark rounded-md px-md py-sm flex-row items-center gap-xs mb-xs" onPress={refreshDevices}>
+        <View className="flex-row justify-between items-center mb-lg">
+          <UIText className="text-title font-semibold text-xl">Discovered Devices</UIText>
+          <Button className="bg-primary rounded-md px-md py-sm flex-row items-center gap-xs ml-xs" onPress={refreshDevices}>
             <MaterialCommunityIcons name="refresh" size={20} color="white" />
-            <Text className="text-white text-button font-bold">Refresh</Text>
-          </TouchableOpacity>
+            <UIText className="text-white text-button font-bold">Refresh</UIText>
+          </Button>
         </View>
 
         {error && (
           <View className="items-center gap-xs py-lg">
             <MaterialCommunityIcons name="alert-circle" size={28} color="#ef4444" />
-            <Text className="text-status-error text-sm text-center">{error.message || error}</Text>
+            <UIText className="text-status-error text-sm text-center">{error.message || error}</UIText>
           </View>
         )}
 
@@ -51,16 +51,17 @@ export default function Assets() {
           data={devicesArray}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => <ShowDevice {...item} />}
+          showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             loading ? (
               <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
             ) : (
-              <Text className="text-text-secondary text-body italic my-lg text-center">No devices found</Text>
+              <UIText className="text-text-secondary text-body italic my-lg text-center">No devices found</UIText>
             )
           }
           contentContainerStyle={{
             flexGrow: 1,
-            paddingBottom: 80 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24
+            paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4)
           }}
           removeClippedSubviews={true}
           maxToRenderPerBatch={10}

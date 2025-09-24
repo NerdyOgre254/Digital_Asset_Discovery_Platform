@@ -12,6 +12,7 @@ import Toast from 'react-native-toast-message';
 
 import { login } from '../hooks/useApi';
 
+import Screen from '../components/Screen';
 import LoginIcon from '../components/LoginIcon';
 import BackButton from '../components/BackButton';
 import { Button } from '../components/ui/button';
@@ -57,7 +58,7 @@ export default function LoginPage() {
   };
 
   return (
-    <View className="flex-1 bg-background-light">
+    <Screen className="bg-background-light">
       <KeyboardAwareScrollView
         className="flex-1"
         contentContainerStyle={{
@@ -130,7 +131,7 @@ export default function LoginPage() {
           </Card>
         </View>
       </KeyboardAwareScrollView>
-    </View>
+    </Screen>
   );
 }
 

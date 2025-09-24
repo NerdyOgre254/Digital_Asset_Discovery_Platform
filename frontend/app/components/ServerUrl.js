@@ -1,6 +1,9 @@
 // ServerUrl.js
 import { useState, useEffect } from "react";
-import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import { View } from "react-native";
+import { Text as UIText } from "./ui/text";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
 import * as SecureStore from "expo-secure-store";
 
 export default function BaseUrlBox({ style, onBaseUrlChange }) {
@@ -39,27 +42,27 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
 
   return (
     <View className="gap-xs" style={style}>
-      <Text className="text-body font-semibold">API Base URL</Text>
-      <TextInput
+      <UIText className="text-body font-semibold">API Base URL</UIText>
+      <Input
         value={value}
         onChangeText={setValue}
         placeholder="e.g. http://192.168.0.49"
         autoCapitalize="none"
         inputMode="url"
-        className="border border-grey-light rounded-md bg-white text-text px-md py-sm w-80"
+        className="w-80"
       />
-      <TouchableOpacity
+      <Button
         onPress={save}
-        className="bg-grey-icon rounded-md py-sm px-md"
+        className="bg-grey-icon"
       >
-        <Text className="text-button text-white text-center">
+        <UIText className="text-button text-white">
           Save Base URL
-        </Text>
-      </TouchableOpacity>
+        </UIText>
+      </Button>
       {msg ? (
-        <Text className="text-body-small" style={{ color: msg.includes("Saved") ? "#4caf50" : "#d32f2f" }}>
+        <UIText className="text-body-small" style={{ color: msg.includes("Saved") ? "#4caf50" : "#d32f2f" }}>
           {msg}
-        </Text>
+        </UIText>
       ) : null}
     </View>
   );

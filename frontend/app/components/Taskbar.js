@@ -1,4 +1,5 @@
-import { View, TouchableOpacity, Text, Platform } from 'react-native';
+import { View, TouchableOpacity, Platform } from 'react-native';
+import { Text as UIText } from './ui/text';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -49,9 +50,9 @@ export default function TaskBar({ active }) {
               color={color}
               className={`mb-0.5 ${isActive ? 'shadow-text-glow' : ''}`}
             />
-            <Text className="text-caption" style={{ color }}>
+            <UIText className="text-caption" style={{ color }}>
               {tab.label}
-            </Text>
+            </UIText>
           </TouchableOpacity>
         );
       })}

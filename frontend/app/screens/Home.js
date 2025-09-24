@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text } from "react-native";
+import { ScrollView } from "react-native";
 import { Button } from "../components/ui/button";
 import { Text as UIText } from "../components/ui/text";
 import Screen from "../components/Screen";
@@ -20,7 +20,7 @@ function Home() {
             <ScrollView>
                 <Card className="mt-25 w-87.5">
                     <CardContent>
-                    <Text className="pl-2.5 text-body text-text mb-2">Enter your IP address:</Text>
+                    <UIText className="pl-2.5 text-body text-text mb-2">Enter your IP address:</UIText>
                     <Input
                         placeholder="IP address"
                         value={ipAddress}
