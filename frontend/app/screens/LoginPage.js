@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  Button,
+  Button as RNButton,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -20,9 +20,10 @@ import Screen from '../components/Screen';
 import Logo from '../components/Logo';
 import LoginIcon from '../components/LoginIcon';
 import BackButton from '../components/BackButton';
-import AppButton from '../components/AppButton';
-import InputField from '../components/InputField';
-import Card from '../components/Card';
+import { Button } from '../components/ui/button';
+import { Text as UIText } from '../components/ui/text';
+import { Input } from '../components/ui/input';
+import { Card, CardContent } from '../components/ui/card';
 
 export default function LoginPage() {
   const navigation = useNavigation();
@@ -70,8 +71,9 @@ export default function LoginPage() {
           <LoginIcon title="Login" />
 
           <Card className="w-87.5 justify-center">
+            <CardContent>
             <Text className="text-text text-body pl-2.5 mb-2">Enter your username:</Text>
-            <InputField
+            <Input
               placeholder="Username"
               value={username}
               onChangeText={setUsername}
@@ -80,7 +82,7 @@ export default function LoginPage() {
 
             <Text className="text-text text-body pl-2.5 mb-2 mt-4">Enter your password:</Text>
             <View className="flex-row items-center bg-white rounded-sm border h-12 w-full">
-              <InputField
+              <Input
                 placeholder="Password"
                 secureTextEntry={!showPassword}
                 value={password}
@@ -105,12 +107,15 @@ export default function LoginPage() {
             {submitting ? (
               <ActivityIndicator />
             ) : (
-              <AppButton title="Login" onPress={handleLogin} size="large" />
+              <Button onPress={handleLogin} size="lg">
+                <UIText>Login</UIText>
+              </Button>
             )}
+            </CardContent>
           </Card>
 
           <View className="my-lg">
-            <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
+            <RNButton title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

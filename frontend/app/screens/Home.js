@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, Text } from "react-native";
-import AppButton from "../components/AppButton";
+import { Button } from "../components/ui/button";
+import { Text as UIText } from "../components/ui/text";
 import Screen from "../components/Screen";
-import InputField from "../components/InputField";
-import Card from "../components/Card";
+import { Input } from "../components/ui/input";
+import { Card, CardContent } from "../components/ui/card";
 
 function Home() {
     const [ipAddress, setIpAddress] = useState('');
@@ -18,14 +19,18 @@ function Home() {
         <Screen className="bg-accent-green-light items-center justify-center">
             <ScrollView>
                 <Card className="mt-25 w-87.5">
+                    <CardContent>
                     <Text className="pl-2.5 text-body text-text mb-2">Enter your IP address:</Text>
-                    <InputField
+                    <Input
                         placeholder="IP address"
                         value={ipAddress}
                         onChangeText={setIpAddress}
                         className="w-full"
                     />
-                    <AppButton title="Scan" onPress={handleScan} />
+                    <Button size="lg" onPress={handleScan}>
+                        <UIText>Scan</UIText>
+                    </Button>
+                    </CardContent>
                 </Card>
             </ScrollView>
         </Screen>

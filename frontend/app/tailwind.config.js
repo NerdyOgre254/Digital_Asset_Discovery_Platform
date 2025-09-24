@@ -5,9 +5,36 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // RNR CSS variables for components
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        foreground: "hsl(var(--foreground))",
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        // Original theme colors restored
         primary: {
           DEFAULT: '#eb4d4b',
           light: '#85b4e9ff',
+          foreground: "hsl(var(--primary-foreground))", // Keep for RNR
         },
         background: {
           DEFAULT: '#48585fff',
@@ -20,10 +47,6 @@ module.exports = {
           secondary: '#666',
           dark: '#1d2a33',
           light: '#283a45',
-        },
-        border: {
-          DEFAULT: '#3b3636',
-          light: '#da5e5eff',
         },
         status: {
           error: '#d32f2f',
@@ -44,6 +67,8 @@ module.exports = {
           light: '#e9eef7',
         },
         accent: {
+          DEFAULT: "hsl(var(--accent))", // Keep for RNR
+          foreground: "hsl(var(--accent-foreground))", // Keep for RNR
           green: {
             light: '#afd7ad',
             dark: '#388e3c',
