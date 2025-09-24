@@ -15,11 +15,12 @@ import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
 import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
-import InputField from '../components/InputField';
+import { Input } from '../components/ui/input';
 import LighthouseLogo from '../components/LighthouseLogo';
 import Logout from '../components/Logout';
 import TopBar from '../components/TopBar';
-import AppButton from '../components/AppButton';
+import { Button } from '../components/ui/button';
+import { Text as UIText } from '../components/ui/text';
 import { createApiUser } from '../hooks/useApi';
 
 export default function DashboardPage() {
@@ -93,7 +94,7 @@ export default function DashboardPage() {
             <Text className="text-text text-body mb-sm self-stretch">3. Configure the scanner with this password</Text>
             <Text className="text-text text-body mb-sm self-stretch">4. Start scanning and view results in the Scans tab</Text>
 
-            <InputField
+            <Input
               placeholder="Enter API user nickname"
               value={nickname}
               onChangeText={setNickname}
@@ -101,13 +102,15 @@ export default function DashboardPage() {
               className="w-full"
             />
 
-            <AppButton
-              title={loading ? 'Creating...' : 'Create API User'}
+            <Button
               onPress={handleCreateApiUser}
               disabled={loading}
               variant="secondary"
+              size="lg"
               className="mt-sm min-w-37.5"
-            />
+            >
+              <UIText>{loading ? 'Creating...' : 'Create API User'}</UIText>
+            </Button>
           </View>
         </View>
       </ScrollView>

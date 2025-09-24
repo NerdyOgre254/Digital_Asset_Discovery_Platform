@@ -13,7 +13,7 @@ import Screen from '../components/Screen';
 import { useNavigation } from '@react-navigation/native';
 import Taskbar from '../components/Taskbar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import InputField from '../components/InputField';
+import { Input } from '../components/ui/input';
 import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 import TopBar from '../components/TopBar';
@@ -43,12 +43,12 @@ export default function Scans() {
         <View className="bg-surface rounded-lg p-lg m-lg w-full items-center gap-sm">
           <Text className="text-text text-body font-bold mb-sm text-center">Enter your IP address or IP address range</Text>
 
-          <InputField
+          <Input
             placeholder="Enter the first IP address"
             value={firstIP}
             onChangeText={setFirstIP}
           />
-          <InputField
+          <Input
             placeholder="Enter the last IP address (optional)"
             value={lastIP}
             onChangeText={setLastIP}

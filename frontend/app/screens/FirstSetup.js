@@ -15,7 +15,8 @@ import {
 import { useForm, Controller } from "react-hook-form";
 import { useNavigation } from "@react-navigation/native";
 import BackButton from "../components/BackButton";
-import AppButton from "../components/AppButton";
+import { Button as UIButton } from "../components/ui/button";
+import { Text as UIText } from "../components/ui/text";
 import ServerUrl from "../components/ServerUrl";
 import DatabaseIcon from "../components/DatabaseIcon";
 import { checkBackendHealth, createDatabase, login } from "../hooks/useApi";
@@ -194,15 +195,19 @@ export default function FirstSetupScreen() {
             {isSubmitting ? (
               <ActivityIndicator />
             ) : (
-              <AppButton title="Create DB" onPress={handleSubmit(onSubmit)} />
+              <UIButton onPress={handleSubmit(onSubmit)}>
+                <UIText>Create DB</UIText>
+              </UIButton>
             )}
           </View>
 
           <View className="my-lg">
             <Button
-              title="Go to Login"
+              size="lg"
               onPress={() => navigation.replace("Login")}
-            />
+            >
+              <UIText>Go to Login</UIText>
+            </Button>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

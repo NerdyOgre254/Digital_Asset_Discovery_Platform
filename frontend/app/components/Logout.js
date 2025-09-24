@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
-import AppButton from './AppButton';
+import { Button } from './ui/button';
+import { Text as UIText } from './ui/text';
 
 function Logout({title}) {
     const navigation = useNavigation();
@@ -14,11 +15,12 @@ function Logout({title}) {
     };
 
     return (
-        <AppButton
-            title={title}
+        <Button
             onPress={logout}
-            size="large"
-        />
+            size="lg"
+        >
+            <UIText>{title}</UIText>
+        </Button>
     );
 }
 

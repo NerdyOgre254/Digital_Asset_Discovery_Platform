@@ -2,8 +2,9 @@ import {View, Text, ScrollView, KeyboardAvoidingView, Platform} from 'react-nati
 import { useState } from 'react';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
-import AppButton from '../components/AppButton';
-import InputField from '../components/InputField';
+import { Button } from '../components/ui/button';
+import { Text as UIText } from '../components/ui/text';
+import { Input } from '../components/ui/input';
 import LoginIcon from '../components/LoginIcon';
 
 export default function ForgotPass() {
@@ -26,25 +27,27 @@ className="flex-1"
                     <View className="bg-surface rounded-lg p-lg items-center w-87.5">
                         <Text className="text-text text-title-small font-bold mb-xs text-center">Forgot password?</Text>
                         <Text className="text-text text-body mb-md text-center">Answer the following security questions to reset your password.</Text>
-                        <InputField
+                        <Input
                             placeholder="What is your mother's maiden name?"
                             value={maidenName}
                             onChangeText={setMaidenName}
                             className="w-full mb-2"
                         />
-                        <InputField
+                        <Input
                             placeholder="What was the street name of the first house you lived in?"
                             value={streetName}
                             onChangeText={setStreetName}
                             className="w-full mb-2"
                         />
-                        <InputField
+                        <Input
                             placeholder="What was the name of your childhood best friend?"
                             value={friendName}
                             onChangeText={setFriendName}
                             className="w-full mb-2"
                         />
-                        <AppButton title="Submit" onPress={() => {}} />
+                        <Button size="lg" onPress={() => {}}>
+                            <UIText>Submit</UIText>
+                        </Button>
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
