@@ -1,4 +1,5 @@
-import { TextInput } from 'react-native';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 function InputField({
   value,
@@ -9,16 +10,12 @@ function InputField({
   onSubmitEditing,
   ...props
 }) {
-  const inputClasses = `bg-white border border-border rounded-sm px-sm py-sm h-12 w-80 ${className}`;
-
   return (
-    <TextInput
-      className={inputClasses}
+    <Input
+      className={cn('bg-white h-12 w-80 rounded-sm', className)}
       placeholder={placeholder}
       value={value}
       onChangeText={onChangeText}
-      autoCapitalize="none"
-      autoCorrect={false}
       secureTextEntry={secureTextEntry}
       onSubmitEditing={onSubmitEditing}
       {...props}
