@@ -1,10 +1,10 @@
 import {
   View,
   TouchableOpacity,
-  Text,
   FlatList,
   ActivityIndicator,
 } from 'react-native';
+import { Text as UIText } from '../components/ui/text';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Screen from '../components/Screen';
@@ -29,7 +29,7 @@ export default function ShowScan() {
       <View className="items-center justify-center flex-1">
         <View className="bg-surface rounded-lg p-lg m-lg w-full items-center flex-1">
           <View className="flex-row justify-between items-center mb-md w-full">
-            <Text className="text-text text-title-small font-bold">Discovered Devices</Text>
+            <UIText className="text-text text-title-small font-bold">Discovered Devices</UIText>
             <TouchableOpacity
               onPress={() => mutate()}
               disabled={isLoading}
@@ -44,7 +44,7 @@ export default function ShowScan() {
           </View>
 
           {error && (
-            <Text className="text-status-error text-body mb-md text-center">Error: {error.message}</Text>
+            <UIText className="text-status-error text-body mb-md text-center">Error: {error.message}</UIText>
           )}
 
           <FlatList
@@ -55,7 +55,7 @@ export default function ShowScan() {
               isLoading ? (
                 <ActivityIndicator size="large" color="#f9fafb" className="my-lg" />
               ) : (
-                <Text className="text-text-secondary text-body italic my-lg text-center">No devices found</Text>
+                <UIText className="text-text-secondary text-body italic my-lg text-center">No devices found</UIText>
               )
             }
             contentContainerStyle={{ flexGrow: 1 }}

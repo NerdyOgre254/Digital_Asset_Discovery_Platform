@@ -5,6 +5,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
+import { Button } from '../components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -114,17 +115,18 @@ export default function ShowRisks() {
         <View className="bg-surface rounded-lg p-lg mb-lg">
           <View className="flex-row justify-between items-center mb-md">
             <UIText className="text-title-small font-bold">Vulnerability Overview</UIText>
-            <TouchableOpacity
+            <Button
+              variant="ghost"
+              size="icon"
               onPress={refreshAll}
               disabled={loading || cveLoading}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <MaterialCommunityIcons
                 name={loading || cveLoading ? 'loading' : 'refresh'}
                 size={22}
                 color="#6b7280"
               />
-            </TouchableOpacity>
+            </Button>
           </View>
 
           {loading && (

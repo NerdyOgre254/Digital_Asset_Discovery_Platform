@@ -1,6 +1,7 @@
-import { View, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, FlatList, ActivityIndicator } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Text as UIText } from './ui/text';
+import { Button } from './ui/button';
 
 const CVEItem = ({ cve }) => {
   const getSeverityColor = (severity) => {
@@ -73,9 +74,9 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
       <View className="flex-1 justify-center items-center p-10">
         <MaterialCommunityIcons name="alert-circle" size={48} color="#d32f2f" />
         <UIText className="text-body text-status-error text-center my-md">{error}</UIText>
-        <TouchableOpacity className="bg-background px-5 py-3 rounded" onPress={onRefresh}>
+        <Button className="bg-background" onPress={onRefresh}>
           <UIText className="text-button text-white">Retry</UIText>
-        </TouchableOpacity>
+        </Button>
       </View>
     );
   }
@@ -87,9 +88,9 @@ const DeviceCVEs = ({ deviceName, cves, loading, error, onRefresh, onClose }) =>
           <MaterialCommunityIcons name="shield-alert" size={24} color="#d32f2f" />
           <UIText className="text-body-large font-bold ml-sm">CVEs for {deviceName}</UIText>
         </View>
-        <TouchableOpacity onPress={onClose} className="p-xs">
+        <Button variant="ghost" size="icon" onPress={onClose} className="p-xs">
           <MaterialCommunityIcons name="close" size={24} color="#666" />
-        </TouchableOpacity>
+        </Button>
       </View>
 
       {cves && cves.length > 0 ? (

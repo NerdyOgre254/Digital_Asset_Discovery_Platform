@@ -1,10 +1,10 @@
 import {
   View,
-  TouchableOpacity,
   FlatList,
   ActivityIndicator,
   Platform,
 } from 'react-native';
+import { Button } from '../components/ui/button';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -34,10 +34,10 @@ export default function Assets() {
       <View className="bg-surface rounded-lg mx-lg flex-1 p-lg">
         <View className="flex-row justify-between items-center mb-lg">
           <UIText className="text-title font-semibold text-xl">Discovered Devices</UIText>
-          <TouchableOpacity className="bg-primary rounded-md px-md py-sm flex-row items-center gap-xs ml-xs" onPress={refreshDevices}>
+          <Button className="bg-primary rounded-md px-md py-sm flex-row items-center gap-xs ml-xs" onPress={refreshDevices}>
             <MaterialCommunityIcons name="refresh" size={20} color="white" />
             <UIText className="text-white text-button font-bold">Refresh</UIText>
-          </TouchableOpacity>
+          </Button>
         </View>
 
         {error && (

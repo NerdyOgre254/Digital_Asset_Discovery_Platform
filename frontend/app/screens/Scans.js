@@ -7,6 +7,7 @@ import {
   RefreshControl,
   Platform,
 } from 'react-native';
+import { Button } from '../components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Screen from '../components/Screen';
 import { useNavigation } from '@react-navigation/native';
@@ -84,9 +85,9 @@ export default function Scans() {
         <View className="bg-surface rounded-lg p-lg mb-lg gap-sm">
           <View className="flex-row justify-between items-center">
             <UIText className="text-title-small font-bold mb-sm">Previous Scans</UIText>
-            <TouchableOpacity onPress={refreshHistory} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Button variant="ghost" size="icon" onPress={refreshHistory}>
               <MaterialCommunityIcons name="refresh" size={22} />
-            </TouchableOpacity>
+            </Button>
           </View>
 
           {loading && <ActivityIndicator size="large" />}
