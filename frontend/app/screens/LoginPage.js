@@ -1,23 +1,17 @@
 import { useState } from 'react';
 import {
-  Text,
-  ScrollView,
   View,
   ActivityIndicator,
   Alert,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Button as RNButton,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 
 import { login } from '../hooks/useApi';
 
-import Screen from '../components/Screen';
-import Logo from '../components/Logo';
 import LoginIcon from '../components/LoginIcon';
 import BackButton from '../components/BackButton';
 import { Button } from '../components/ui/button';
@@ -63,63 +57,80 @@ export default function LoginPage() {
   };
 
   return (
-    <Screen className="items-center bg-background-light">
-      <BackButton label="< Back" fallbackRoute="Home" className="self-start ml-lg mt-3" />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={{ alignItems: 'center', justifyContent: 'center', flex: 1, paddingBottom: 40, paddingHorizontal: 24, minHeight: '100%' }}>
-          <Logo />
+    <View className="flex-1 bg-background-light">
+      <KeyboardAwareScrollView
+        className="flex-1"
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 24,
+          paddingBottom: 40
+        }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        enableOnAndroid={true}
+        enableAutomaticScroll={true}
+        extraScrollHeight={20}
+        resetScrollToCoords={{ x: 0, y: 0 }}
+      >
+        <BackButton label="< Back" fallbackRoute="Home" className="self-start ml-lg mt-3" />
+
+        <View className="flex-1 justify-center items-center px-lg">
           <LoginIcon title="Login" />
 
-          <Card className="w-87.5 justify-center">
-            <CardContent>
-            <Text className="text-text text-body pl-2.5 mb-2">Enter your username:</Text>
-            <Input
-              placeholder="Username"
-              value={username}
-              onChangeText={setUsername}
-              className="w-full"
-            />
-
-            <Text className="text-text text-body pl-2.5 mb-2 mt-4">Enter your password:</Text>
-            <View className="flex-row items-center bg-white rounded-sm border h-12 w-full">
+          <Card className="w-full max-w-87.5 mt-lg">
+            <CardContent className="gap-lg">
+              <UIText>Enter your username:</UIText>
               <Input
-                placeholder="Password"
-                secureTextEntry={!showPassword}
-                value={password}
-                onChangeText={setPassword}
-                onSubmitEditing={handleLogin}
-                className="flex-1 h-full border-0 bg-transparent m-0 p-0 pl-sm"
+                placeholder="Username"
+                value={username}
+                onChangeText={setUsername}
+                className="h-12 w-full"
+                autoCapitalize="none"
+                autoCorrect={false}
               />
-              <TouchableOpacity
-                onPress={() => setShowPassword(!showPassword)}
-                className="px-sm"
-              >
-                <MaterialCommunityIcons
-                  name={showPassword ? 'eye-off' : 'eye'}
-                  size={22}
-                  color="#666"
+
+              <UIText>Enter your password:</UIText>
+              <View className="relative w-full">
+                <Input
+                  placeholder="Password"
+                  secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={setPassword}
+                  onSubmitEditing={handleLogin}
+                  className="h-12 pr-12 w-full"
+                  autoCapitalize="none"
+                  autoCorrect={false}
                 />
+                <TouchableOpacity
+                  onPress={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3"
+                >
+                  <MaterialCommunityIcons
+                    name={showPassword ? 'eye-off' : 'eye'}
+                    size={22}
+                    color="#666"
+                  />
+                </TouchableOpacity>
+              </View>
+
+              {errorMsg && <UIText className="text-status-error">{errorMsg}</UIText>}
+
+              {submitting ? (
+                <ActivityIndicator size="large" />
+              ) : (
+                <Button onPress={handleLogin} className="h-12">
+                  <UIText>Login</UIText>
+                </Button>
+              )}
+
+              <TouchableOpacity onPress={() => navigation.navigate('ForgotPass')} className="items-center py-md">
+                <UIText className="text-primary">FORGOT PASSWORD?</UIText>
               </TouchableOpacity>
-            </View>
-
-            {errorMsg && <Text className="text-status-error text-caption font-bold tracking-caption mt-sm">{errorMsg}</Text>}
-
-            {submitting ? (
-              <ActivityIndicator />
-            ) : (
-              <Button onPress={handleLogin} size="lg">
-                <UIText>Login</UIText>
-              </Button>
-            )}
             </CardContent>
           </Card>
-
-          <View className="my-lg">
-            <RNButton title="Forgot Password?" onPress={() => navigation.navigate('ForgotPass')} />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+        </View>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 
