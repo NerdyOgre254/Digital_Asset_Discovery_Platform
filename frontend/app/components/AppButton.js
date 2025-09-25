@@ -1,6 +1,6 @@
-import { Button } from '../@/components/ui/button';
-import { Text } from '../@/components/ui/text';
-import { cn } from '../@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 
 function AppButton({
   title,

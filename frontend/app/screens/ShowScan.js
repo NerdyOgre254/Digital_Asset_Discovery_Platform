@@ -4,7 +4,7 @@ import {
   FlatList,
   ActivityIndicator,
 } from 'react-native';
-import { Text as UIText } from '../@/components/ui/text';
+import { Text as UIText } from '@/components/ui/text';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Screen from '../components/Screen';

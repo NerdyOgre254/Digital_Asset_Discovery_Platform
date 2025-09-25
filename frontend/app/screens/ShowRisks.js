@@ -5,7 +5,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import { Button } from '../@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,7 +13,7 @@ import Screen from '../components/Screen';
 import Taskbar from '../components/Taskbar';
 import VulnerableDevices from '../components/VulnerableDevices';
 import TopBar from '../components/TopBar';
-import { Text as UIText } from '../@/components/ui/text';
+import { Text as UIText } from '@/components/ui/text';
 import { useRisks, useActiveCVEs } from '../hooks/useApi';
 
 const SEVERITY_COLORS = {

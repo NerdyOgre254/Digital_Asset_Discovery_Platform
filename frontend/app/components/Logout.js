@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { useNavigation } from '@react-navigation/native';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 
 function Logout({ title }) {
   const navigation = useNavigation();

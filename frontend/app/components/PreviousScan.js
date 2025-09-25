@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Text as UIText } from '../@/components/ui/text';
+import { Text as UIText } from '@/components/ui/text';
 
 export default function PreviousScan({ title, subtitle, status, style }) {
   const getStatusColor = (status) => {

@@ -1,5 +1,5 @@
 import { View, TouchableOpacity, Platform } from 'react-native';
-import { Text as UIText } from '../@/components/ui/text';
+import { Text as UIText } from '@/components/ui/text';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';

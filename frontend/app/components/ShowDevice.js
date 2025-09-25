@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Text as UIText } from '../@/components/ui/text';
+import { Text as UIText } from '@/components/ui/text';
 import DeviceCVEModal from './DeviceCVEModal';
 
 const ShowDevice = ({

@@ -2,9 +2,9 @@ import { View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useState } from 'react';
 import Screen from '../components/Screen';
 import BackButton from '../components/BackButton';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
-import { Input } from '../@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
+import { Input } from '@/components/ui/input';
 import LoginIcon from '../components/LoginIcon';
 
 export default function ForgotPass() {

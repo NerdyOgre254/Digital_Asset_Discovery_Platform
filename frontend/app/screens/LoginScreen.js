@@ -1,8 +1,8 @@
 import Screen from '../components/Screen';
 import { View } from 'react-native';
 import Logo from '../components/Logo';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 import { useNavigation } from '@react-navigation/native';
 import LighthouseLogo from '../components/LighthouseLogo';
 

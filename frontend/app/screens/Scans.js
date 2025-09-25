@@ -7,14 +7,14 @@ import {
   RefreshControl,
   Platform,
 } from 'react-native';
-import { Button } from '../@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Screen from '../components/Screen';
 import { useNavigation } from '@react-navigation/native';
 import Taskbar from '../components/Taskbar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Input } from '../@/components/ui/input';
-import { Text as UIText } from '../@/components/ui/text';
+import { Input } from '@/components/ui/input';
+import { Text as UIText } from '@/components/ui/text';
 import ScanButton from '../components/ScanButton';
 import PreviousScan from '../components/PreviousScan';
 import TopBar from '../components/TopBar';

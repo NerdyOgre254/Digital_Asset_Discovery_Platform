@@ -10,10 +10,10 @@ import { login } from '../hooks/useApi';
 import Screen from '../components/Screen';
 import LoginIcon from '../components/LoginIcon';
 import BackButton from '../components/BackButton';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
-import { Input } from '../@/components/ui/input';
-import { Card, CardContent } from '../@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function LoginPage() {
   const navigation = useNavigation();
