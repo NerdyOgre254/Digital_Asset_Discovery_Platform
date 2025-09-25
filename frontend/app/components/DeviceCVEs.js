@@ -1,31 +1,31 @@
-import { View, FlatList, ActivityIndicator } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Text as UIText } from '@/components/ui/text';
-import { Button } from '@/components/ui/button';
+import { View, FlatList, ActivityIndicator } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Text as UIText } from "@/components/ui/text";
+import { Button } from "@/components/ui/button";
 
 const CVEItem = ({ cve }) => {
   const getSeverityColor = (severity) => {
     switch (severity?.toUpperCase()) {
-      case 'CRITICAL':
-        return '#d32f2f';
-      case 'HIGH':
-        return '#f57c00';
-      case 'MEDIUM':
-        return '#fbc02d';
-      case 'LOW':
-        return '#388e3c';
+      case "CRITICAL":
+        return "#d32f2f";
+      case "HIGH":
+        return "#f57c00";
+      case "MEDIUM":
+        return "#fbc02d";
+      case "LOW":
+        return "#388e3c";
       default:
-        return '#666';
+        return "#666";
     }
   };
 
   const formatDate = (dateStr) => {
-    if (!dateStr) return 'N/A';
+    if (!dateStr) return "N/A";
     return new Date(dateStr).toLocaleDateString();
   };
 
   const formatScore = (score) => {
-    if (!score || score === 'NaN') return 'N/A';
+    if (!score || score === "NaN") return "N/A";
     return parseFloat(score).toFixed(1);
   };
 
@@ -49,7 +49,7 @@ const CVEItem = ({ cve }) => {
         className="text-body-small text-text-secondary mb-sm leading-5"
         numberOfLines={3}
       >
-        {cve.description || 'No description available'}
+        {cve.description || "No description available"}
       </UIText>
 
       <View className="border-t border-grey-light pt-sm gap-xs">

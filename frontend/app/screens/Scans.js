@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   View,
   TouchableOpacity,
@@ -6,25 +6,25 @@ import {
   FlatList,
   RefreshControl,
   Platform,
-} from 'react-native';
-import { Button } from '@/components/ui/button';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Screen from '../components/Screen';
-import { useNavigation } from '@react-navigation/native';
-import Taskbar from '../components/Taskbar';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Input } from '@/components/ui/input';
-import { Text as UIText } from '@/components/ui/text';
-import ScanButton from '../components/ScanButton';
-import PreviousScan from '../components/PreviousScan';
-import TopBar from '../components/TopBar';
-import { useScanHistory } from '../hooks/useApi';
+} from "react-native";
+import { Button } from "@/components/ui/button";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Screen from "../components/Screen";
+import { useNavigation } from "@react-navigation/native";
+import Taskbar from "../components/Taskbar";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Input } from "@/components/ui/input";
+import { Text as UIText } from "@/components/ui/text";
+import ScanButton from "../components/ScanButton";
+import PreviousScan from "../components/PreviousScan";
+import TopBar from "../components/TopBar";
+import { useScanHistory } from "../hooks/useApi";
 export default function Scans() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const [firstIP, setFirstIP] = useState('');
-  const [lastIP, setLastIP] = useState('');
-  const [scanMode, setScanMode] = useState('quick');
+  const [firstIP, setFirstIP] = useState("");
+  const [lastIP, setLastIP] = useState("");
+  const [scanMode, setScanMode] = useState("quick");
 
   const {
     data: history,
@@ -64,17 +64,17 @@ export default function Scans() {
           <View className="flex-row items-center gap-sm">
             <UIText className="font-bold">Scan Mode:</UIText>
             <View className="flex-row bg-scan-background rounded-2xl p-xs">
-              {['quick', 'full'].map((mode) => (
+              {["quick", "full"].map((mode) => (
                 <TouchableOpacity
                   key={mode}
                   className={`py-xs px-sm rounded-md ${
-                    scanMode === mode ? 'bg-scan-active' : ''
+                    scanMode === mode ? "bg-scan-active" : ""
                   }`}
                   onPress={() => setScanMode(mode)}
                 >
                   <UIText
                     className={`font-semibold ${
-                      scanMode === mode ? 'text-white' : 'text-text-dark'
+                      scanMode === mode ? "text-white" : "text-text-dark"
                     }`}
                   >
                     {mode.charAt(0).toUpperCase() + mode.slice(1)}
@@ -114,7 +114,7 @@ export default function Scans() {
               contentContainerStyle={{
                 paddingBottom:
                   80 +
-                  Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) +
+                  Math.max(insets.bottom, Platform.OS === "ios" ? 8 : 4) +
                   24,
               }}
               refreshControl={
@@ -136,7 +136,7 @@ export default function Scans() {
                 // Extract metadata for display
                 const metadata = item.scan_metadata || {};
                 const target =
-                  metadata.target || metadata.ip_range || 'Unknown';
+                  metadata.target || metadata.ip_range || "Unknown";
 
                 const subtitle = [
                   `${item.scanner_source}`,
@@ -148,7 +148,7 @@ export default function Scans() {
                   item.total_cves > 0 && `${item.total_cves} CVEs`,
                 ]
                   .filter(Boolean)
-                  .join(' • ');
+                  .join(" • ");
 
                 return (
                   <PreviousScan

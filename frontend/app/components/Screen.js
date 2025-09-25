@@ -1,7 +1,7 @@
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function Screen({ children, className = '' }) {
+function Screen({ children, className = "" }) {
   const insets = useSafeAreaInsets();
 
   return (

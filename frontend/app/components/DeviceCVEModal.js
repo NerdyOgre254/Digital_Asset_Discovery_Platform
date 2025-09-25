@@ -1,6 +1,6 @@
-import { Modal, View } from 'react-native';
-import DeviceCVEs from './DeviceCVEs';
-import { useDeviceCVEs } from '../hooks/useApi';
+import { Modal, View } from "react-native";
+import DeviceCVEs from "./DeviceCVEs";
+import { useDeviceCVEs } from "../hooks/useApi";
 
 const DeviceCVEModal = ({ visible, onClose, device }) => {
   const {
@@ -14,7 +14,7 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
   const getDeviceName = () => {
     if (device?.hostname) return device.hostname;
     if (device?.ipfour) return device.ipfour;
-    return `Device #${device?.id || 'Unknown'}`;
+    return `Device #${device?.id || "Unknown"}`;
   };
 
   return (

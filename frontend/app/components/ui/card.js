@@ -1,13 +1,13 @@
-import { Text, TextClassContext } from './text';
-import { cn } from '@/lib/utils';
-import { View } from 'react-native';
+import { Text, TextClassContext } from "./text";
+import { cn } from "@/lib/utils";
+import { View } from "react-native";
 
 function Card({ className, ...props }) {
   return (
     <TextClassContext.Provider value="text-card-foreground">
       <View
         className={cn(
-          'bg-card border-border flex flex-col gap-6 rounded-xl border py-6 shadow-sm shadow-black/5',
+          "bg-card border-border flex flex-col gap-6 rounded-xl border py-6 shadow-sm shadow-black/5",
           className
         )}
         {...props}
@@ -18,7 +18,7 @@ function Card({ className, ...props }) {
 
 function CardHeader({ className, ...props }) {
   return (
-    <View className={cn('flex flex-col gap-1.5 px-6', className)} {...props} />
+    <View className={cn("flex flex-col gap-1.5 px-6", className)} {...props} />
   );
 }
 
@@ -27,7 +27,7 @@ function CardTitle({ className, ...props }) {
     <Text
       role="heading"
       aria-level={3}
-      className={cn('font-semibold leading-none', className)}
+      className={cn("font-semibold leading-none", className)}
       {...props}
     />
   );
@@ -36,20 +36,20 @@ function CardTitle({ className, ...props }) {
 function CardDescription({ className, ...props }) {
   return (
     <Text
-      className={cn('text-muted-foreground text-sm', className)}
+      className={cn("text-muted-foreground text-sm", className)}
       {...props}
     />
   );
 }
 
 function CardContent({ className, ...props }) {
-  return <View className={cn('px-6', className)} {...props} />;
+  return <View className={cn("px-6", className)} {...props} />;
 }
 
 function CardFooter({ className, ...props }) {
   return (
     <View
-      className={cn('flex flex-row items-center px-6', className)}
+      className={cn("flex flex-row items-center px-6", className)}
       {...props}
     />
   );

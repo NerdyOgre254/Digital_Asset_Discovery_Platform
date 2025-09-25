@@ -4,28 +4,28 @@ import {
   ActivityIndicator,
   ScrollView,
   Platform,
-} from 'react-native';
-import { Button } from '@/components/ui/button';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Screen from '../components/Screen';
-import Taskbar from '../components/Taskbar';
-import VulnerableDevices from '../components/VulnerableDevices';
-import TopBar from '../components/TopBar';
-import { Text as UIText } from '@/components/ui/text';
-import { useRisks, useActiveCVEs } from '../hooks/useApi';
+} from "react-native";
+import { Button } from "@/components/ui/button";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Screen from "../components/Screen";
+import Taskbar from "../components/Taskbar";
+import VulnerableDevices from "../components/VulnerableDevices";
+import TopBar from "../components/TopBar";
+import { Text as UIText } from "@/components/ui/text";
+import { useRisks, useActiveCVEs } from "../hooks/useApi";
 
 const SEVERITY_COLORS = {
-  LOW: '#22c55e',
-  MEDIUM: '#f59e0b',
-  HIGH: '#ef4444',
-  CRITICAL: '#dc2626',
+  LOW: "#22c55e",
+  MEDIUM: "#f59e0b",
+  HIGH: "#ef4444",
+  CRITICAL: "#dc2626",
 };
 
 function SeverityBadge({ level }) {
   if (!level) return null;
-  const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
+  const bg = SEVERITY_COLORS[level] ?? "#d1d5db";
   return (
     <View
       className="px-sm py-0.5 rounded-xs ml-sm mr-xs"
@@ -37,16 +37,16 @@ function SeverityBadge({ level }) {
 }
 
 function CVERow({ item, onPress }) {
-  const hasScore = item.base_score != null && item.base_score !== '';
+  const hasScore = item.base_score != null && item.base_score !== "";
   const hasDate = item.published_date;
-  const hasSeverity = item.base_severity && item.base_severity !== '';
+  const hasSeverity = item.base_severity && item.base_severity !== "";
 
-  let subText = '';
+  let subText = "";
   if (hasScore) {
     subText += `Score: ${item.base_score}`;
   }
   if (hasDate) {
-    if (subText) subText += ' · ';
+    if (subText) subText += " · ";
     subText += `Published: ${new Date(item.published_date).toLocaleDateString()}`;
   }
 
@@ -107,7 +107,7 @@ export default function ShowRisks() {
   };
 
   const onCVEPress = (cve) => {
-    navigation.navigate('CVEDetail', { cve });
+    navigation.navigate("CVEDetail", { cve });
   };
 
   return (
@@ -124,7 +124,7 @@ export default function ShowRisks() {
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingBottom:
-            Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4) + 24,
+            Math.max(insets.bottom, Platform.OS === "ios" ? 8 : 4) + 24,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -140,7 +140,7 @@ export default function ShowRisks() {
               disabled={loading || cveLoading}
             >
               <MaterialCommunityIcons
-                name={loading || cveLoading ? 'loading' : 'refresh'}
+                name={loading || cveLoading ? "loading" : "refresh"}
                 size={22}
                 color="#6b7280"
               />

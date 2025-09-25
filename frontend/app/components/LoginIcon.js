@@ -1,6 +1,6 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Platform, View } from 'react-native';
-import { Text as UIText } from '@/components/ui/text';
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Platform, View } from "react-native";
+import { Text as UIText } from "@/components/ui/text";
 
 export default function LoginIcon({ title }) {
   return (
@@ -13,7 +13,7 @@ export default function LoginIcon({ title }) {
       <UIText
         className="text-5xl mt-5 text-grey-icon"
         style={{
-          fontFamily: Platform.OS === 'android' ? 'Roboto' : 'Avenir',
+          fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
         }}
       >
         {title}

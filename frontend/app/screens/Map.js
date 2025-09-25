@@ -1,10 +1,10 @@
-import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import TopBar from '../components/TopBar';
-import Screen from '../components/Screen';
-import Taskbar from '../components/Taskbar';
-import { Text as UIText } from '@/components/ui/text';
+import { View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import TopBar from "../components/TopBar";
+import Screen from "../components/Screen";
+import Taskbar from "../components/Taskbar";
+import { Text as UIText } from "@/components/ui/text";
 
 export default function Map() {
   const navigation = useNavigation();

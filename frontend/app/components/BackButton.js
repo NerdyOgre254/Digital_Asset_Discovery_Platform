@@ -1,11 +1,11 @@
-import { Pressable } from 'react-native';
-import { Text as UIText } from '@/components/ui/text';
-import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Pressable } from "react-native";
+import { Text as UIText } from "@/components/ui/text";
+import { useNavigation } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 export default function BackButton({
-  fallbackRoute = 'Home',
-  className = '',
+  fallbackRoute = "Home",
+  className = "",
   onPress,
 }) {
   const navigation = useNavigation();
@@ -41,7 +41,12 @@ export default function BackButton({
         size={20}
         color="white"
       />
-      <UIText style={{color: 'white'}} className= "text-button font-medium pl-xs">Back</UIText>
+      <UIText
+        style={{ color: "white" }}
+        className="text-button font-medium pl-xs"
+      >
+        Back
+      </UIText>
     </Pressable>
   );
 }

@@ -1,15 +1,15 @@
-import { View, TouchableOpacity, Platform } from 'react-native';
-import { Text as UIText } from '@/components/ui/text';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { View, TouchableOpacity, Platform } from "react-native";
+import { Text as UIText } from "@/components/ui/text";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 
 const tabs = [
-  { name: 'Dashboard', label: 'Dashboard', icon: 'home' },
-  { name: 'Assets', label: 'Assets', icon: 'cube-scan' },
-  { name: 'Risks', label: 'Risks', icon: 'alert-outline' },
-  { name: 'Scans', label: 'Scans', icon: 'radar' },
-  { name: 'Map', label: 'Map', icon: 'map' },
+  { name: "Dashboard", label: "Dashboard", icon: "home" },
+  { name: "Assets", label: "Assets", icon: "cube-scan" },
+  { name: "Risks", label: "Risks", icon: "alert-outline" },
+  { name: "Scans", label: "Scans", icon: "radar" },
+  { name: "Map", label: "Map", icon: "map" },
 ];
 
 export default function TaskBar({ active }) {
@@ -29,14 +29,14 @@ export default function TaskBar({ active }) {
     <View
       className="absolute bottom-0 left-0 right-0 items-center bg-taskbar-background border-t border-taskbar-border flex-row justify-around px-xs"
       style={{
-        paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
+        paddingBottom: Math.max(insets.bottom, Platform.OS === "ios" ? 8 : 4),
         paddingTop: 12,
         minHeight: 80,
       }}
     >
       {tabs.map((tab) => {
         const isActive = currentTab === tab.name;
-        const color = isActive ? '#4F9CFF' : '#E6EEF2';
+        const color = isActive ? "#4F9CFF" : "#E6EEF2";
 
         return (
           <TouchableOpacity
@@ -48,7 +48,7 @@ export default function TaskBar({ active }) {
               name={tab.icon}
               size={24}
               color={color}
-              className={`mb-0.5 ${isActive ? 'shadow-text-glow' : ''}`}
+              className={`mb-0.5 ${isActive ? "shadow-text-glow" : ""}`}
             />
             <UIText className="text-caption" style={{ color }}>
               {tab.label}

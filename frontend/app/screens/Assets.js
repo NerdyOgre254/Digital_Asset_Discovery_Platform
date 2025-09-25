@@ -1,14 +1,14 @@
-import { View, FlatList, ActivityIndicator, Platform } from 'react-native';
-import { Button } from '@/components/ui/button';
-import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import TopBar from '../components/TopBar';
-import Screen from '../components/Screen';
-import Taskbar from '../components/Taskbar';
-import ShowDevice from '../components/ShowDevice';
-import { Text as UIText } from '@/components/ui/text';
-import { useDevices } from '../hooks/useApi';
+import { View, FlatList, ActivityIndicator, Platform } from "react-native";
+import { Button } from "@/components/ui/button";
+import { useNavigation } from "@react-navigation/native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import TopBar from "../components/TopBar";
+import Screen from "../components/Screen";
+import Taskbar from "../components/Taskbar";
+import ShowDevice from "../components/ShowDevice";
+import { Text as UIText } from "@/components/ui/text";
+import { useDevices } from "../hooks/useApi";
 
 export default function Assets() {
   const navigation = useNavigation();
@@ -41,7 +41,7 @@ export default function Assets() {
           >
             <MaterialCommunityIcons name="refresh" size={20} color="white" />
             <UIText
-              style={{ color: 'white' }}
+              style={{ color: "white" }}
               className="text-button font-bold"
             >
               Refresh
@@ -84,7 +84,7 @@ export default function Assets() {
             flexGrow: 1,
             paddingBottom: Math.max(
               insets.bottom,
-              Platform.OS === 'ios' ? 8 : 4
+              Platform.OS === "ios" ? 8 : 4
             ),
           }}
           removeClippedSubviews={true}

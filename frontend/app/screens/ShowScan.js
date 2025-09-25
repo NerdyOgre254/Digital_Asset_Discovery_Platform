@@ -3,15 +3,15 @@ import {
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
-} from 'react-native';
-import { Text as UIText } from '@/components/ui/text';
-import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Screen from '../components/Screen';
-import Taskbar from '../components/Taskbar';
-import ShowDevice from '../components/ShowDevice';
-import TopBar from '../components/TopBar';
-import { useDevices } from '../hooks/useApi';
+} from "react-native";
+import { Text as UIText } from "@/components/ui/text";
+import { useNavigation } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Screen from "../components/Screen";
+import Taskbar from "../components/Taskbar";
+import ShowDevice from "../components/ShowDevice";
+import TopBar from "../components/TopBar";
+import { useDevices } from "../hooks/useApi";
 
 export default function ShowScan() {
   const navigation = useNavigation();
@@ -38,7 +38,7 @@ export default function ShowScan() {
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
               <MaterialCommunityIcons
-                name={isLoading ? 'loading' : 'refresh'}
+                name={isLoading ? "loading" : "refresh"}
                 size={22}
                 color="#6b7280"
               />

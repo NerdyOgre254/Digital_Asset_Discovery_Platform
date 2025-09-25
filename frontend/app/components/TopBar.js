@@ -1,11 +1,11 @@
-import { View } from 'react-native';
-import { Text as UIText } from '@/components/ui/text';
-import { Button } from '@/components/ui/button';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import BackButton from './BackButton';
+import { View } from "react-native";
+import { Text as UIText } from "@/components/ui/text";
+import { Button } from "@/components/ui/button";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import BackButton from "./BackButton";
 
 export default function TopBar({
-  title = 'Screen',
+  title = "Screen",
   onBack,
   onNotifications,
   onSettings,
