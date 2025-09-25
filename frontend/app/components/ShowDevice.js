@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Text as UIText } from '../@/components/ui/text';
-import DeviceCVEModal from './DeviceCVEModal';
+import { useState } from "react";
+import { View, TouchableOpacity } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Text as UIText } from "@/components/ui/text";
+import DeviceCVEModal from "./DeviceCVEModal";
 
 const ShowDevice = ({
   id,
@@ -17,7 +17,7 @@ const ShowDevice = ({
   const [modalVisible, setModalVisible] = useState(false);
 
   const formatDate = (dateStr) => {
-    if (!dateStr) return 'N/A';
+    if (!dateStr) return "N/A";
     return new Date(dateStr).toLocaleString();
   };
 
@@ -52,17 +52,17 @@ const ShowDevice = ({
             Device #{id}
           </UIText>
           <View
-            className={`flex-row items-center gap-xs ${cve_count > 0 ? 'bg-overlay p-xs rounded-sm' : ''}`}
+            className={`flex-row items-center gap-xs ${cve_count > 0 ? "bg-overlay p-xs rounded-sm" : ""}`}
           >
             <MaterialCommunityIcons
-              name={cve_count > 0 ? 'shield-alert' : 'shield-search'}
+              name={cve_count > 0 ? "shield-alert" : "shield-search"}
               size={20}
-              color={cve_count > 0 ? '#d32f2f' : '#48585fff'}
+              color={cve_count > 0 ? "#d32f2f" : "#48585fff"}
             />
             <UIText
-              className={`text-body-small ${cve_count > 0 ? 'text-status-error font-semibold' : 'text-text-secondary'}`}
+              className={`text-body-small ${cve_count > 0 ? "text-status-error font-semibold" : "text-text-secondary"}`}
             >
-              {cve_count > 0 ? `${cve_count} CVEs` : 'View CVEs'}
+              {cve_count > 0 ? `${cve_count} CVEs` : "View CVEs"}
             </UIText>
           </View>
         </View>
@@ -70,38 +70,38 @@ const ShowDevice = ({
           <UIText className="text-body-small mb-xs">
             <UIText className="text-text-secondary font-semibold">
               Hostname:
-            </UIText>{' '}
+            </UIText>{" "}
             {hostname}
           </UIText>
         )}
         {ipfour && (
           <UIText className="text-body-small mb-xs">
-            <UIText className="text-text-secondary font-semibold">IPv4:</UIText>{' '}
+            <UIText className="text-text-secondary font-semibold">IPv4:</UIText>{" "}
             {ipfour}
           </UIText>
         )}
         {ipsix && (
           <UIText className="text-body-small mb-xs">
-            <UIText className="text-text-secondary font-semibold">IPv6:</UIText>{' '}
+            <UIText className="text-text-secondary font-semibold">IPv6:</UIText>{" "}
             {ipsix}
           </UIText>
         )}
         {mac && (
           <UIText className="text-body-small mb-xs">
-            <UIText className="text-text-secondary font-semibold">MAC:</UIText>{' '}
+            <UIText className="text-text-secondary font-semibold">MAC:</UIText>{" "}
             {mac}
           </UIText>
         )}
         <UIText className="text-body-small mb-xs">
           <UIText className="text-text-secondary font-semibold">
             First seen:
-          </UIText>{' '}
+          </UIText>{" "}
           {formatDate(firstscanned)}
         </UIText>
         <UIText className="text-body-small mb-xs">
           <UIText className="text-text-secondary font-semibold">
             Last seen:
-          </UIText>{' '}
+          </UIText>{" "}
           {formatDate(lastscanned)}
         </UIText>
       </TouchableOpacity>

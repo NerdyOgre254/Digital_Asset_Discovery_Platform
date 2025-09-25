@@ -1,6 +1,6 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Platform, View } from 'react-native';
-import { Text as UIText } from '../@/components/ui/text';
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Platform, View } from "react-native";
+import { Text as UIText } from "@/components/ui/text";
 
 export default function DatabaseIcon({ title }) {
   return (
@@ -9,7 +9,7 @@ export default function DatabaseIcon({ title }) {
       <UIText
         className="text-3xl text-white"
         style={{
-          fontFamily: Platform.OS === 'android' ? 'Roboto' : 'Avenir',
+          fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
         }}
       >
         {title}

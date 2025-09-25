@@ -1,31 +1,31 @@
-import { useState } from 'react';
-import { View, Alert, Platform, Modal } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Clipboard from 'expo-clipboard';
-import * as SecureStore from 'expo-secure-store';
-import { useNavigation } from '@react-navigation/native';
-import Screen from '../components/Screen';
-import Taskbar from '../components/Taskbar';
-import { Input } from '../@/components/ui/input';
-import LighthouseLogo from '../components/LighthouseLogo';
-import Logout from '../components/Logout';
-import TopBar from '../components/TopBar';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
-import { createApiUser } from '../hooks/useApi';
+import { useState } from "react";
+import { View, Alert, Platform, Modal } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Clipboard from "expo-clipboard";
+import * as SecureStore from "expo-secure-store";
+import { useNavigation } from "@react-navigation/native";
+import Screen from "../components/Screen";
+import Taskbar from "../components/Taskbar";
+import { Input } from "@/components/ui/input";
+import LighthouseLogo from "../components/LighthouseLogo";
+import Logout from "../components/Logout";
+import TopBar from "../components/TopBar";
+import { Button } from "@/components/ui/button";
+import { Text as UIText } from "@/components/ui/text";
+import { createApiUser } from "../hooks/useApi";
 
 export default function DashboardPage() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const [nickname, setNickname] = useState('');
+  const [nickname, setNickname] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [generatedPassword, setGeneratedPassword] = useState('');
+  const [generatedPassword, setGeneratedPassword] = useState("");
 
   const handleCreateApiUser = async () => {
     if (!nickname.trim()) {
-      Alert.alert('Error', 'Please enter a nickname');
+      Alert.alert("Error", "Please enter a nickname");
       return;
     }
 
@@ -35,20 +35,20 @@ export default function DashboardPage() {
       const data = await createApiUser(nickname);
 
       if (!data.success) {
-        Alert.alert('Error', data.error || 'Failed to create API user');
+        Alert.alert("Error", data.error || "Failed to create API user");
         setLoading(false);
         return;
       }
 
-      await SecureStore.setItemAsync('apiPassword', data.password);
+      await SecureStore.setItemAsync("apiPassword", data.password);
 
       setGeneratedPassword(data.password);
       setShowPasswordModal(true);
-      setNickname('');
+      setNickname("");
     } catch (error) {
       Alert.alert(
-        'Error',
-        error.message || 'Something went wrong. Please try again.'
+        "Error",
+        error.message || "Something went wrong. Please try again."
       );
     }
 
@@ -57,7 +57,7 @@ export default function DashboardPage() {
 
   const copyPassword = async () => {
     await Clipboard.setStringAsync(generatedPassword);
-    Alert.alert('Copied!', 'Password copied to clipboard');
+    Alert.alert("Copied!", "Password copied to clipboard");
   };
 
   return (
@@ -72,7 +72,7 @@ export default function DashboardPage() {
         className="flex-1"
         contentContainerStyle={{
           paddingBottom:
-            24 + Math.max(insets.bottom, Platform.OS === 'ios' ? 8 : 4),
+            24 + Math.max(insets.bottom, Platform.OS === "ios" ? 8 : 4),
           paddingHorizontal: 16,
         }}
         keyboardShouldPersistTaps="handled"
@@ -125,7 +125,7 @@ export default function DashboardPage() {
             size="lg"
             className="self-center min-w-37.5"
           >
-            <UIText>{loading ? 'Creating...' : 'Create API User'}</UIText>
+            <UIText>{loading ? "Creating..." : "Create API User"}</UIText>
           </Button>
         </View>
       </KeyboardAwareScrollView>

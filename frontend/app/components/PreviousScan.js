@@ -1,17 +1,17 @@
-import { View } from 'react-native';
-import { Text as UIText } from '../@/components/ui/text';
+import { View } from "react-native";
+import { Text as UIText } from "@/components/ui/text";
 
 export default function PreviousScan({ title, subtitle, status, style }) {
   const getStatusColor = (status) => {
     switch (status?.toLowerCase()) {
-      case 'completed':
-        return '#4caf50';
-      case 'in_progress':
-        return '#ff9800';
-      case 'failed':
-        return '#f44336';
+      case "completed":
+        return "#4caf50";
+      case "in_progress":
+        return "#ff9800";
+      case "failed":
+        return "#f44336";
       default:
-        return '#666';
+        return "#666";
     }
   };
 

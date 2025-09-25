@@ -1,21 +1,21 @@
-import useSWR from 'swr';
-import * as SecureStore from 'expo-secure-store';
+import useSWR from "swr";
+import * as SecureStore from "expo-secure-store";
 
 const fetcherWithAuth = async (url) => {
-  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-  const token = await SecureStore.getItemAsync('authToken');
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
+  const token = await SecureStore.getItemAsync("authToken");
 
   if (!baseUrl || !token) {
-    throw new Error('Missing authentication or server configuration');
+    throw new Error("Missing authentication or server configuration");
   }
 
   const response = await fetch(`${baseUrl}${url}`, {
-    method: 'GET',
+    method: "GET",
     headers: { Cookie: `auth=${token}` },
   });
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
+    const text = await response.text().catch(() => "");
     throw new Error(`API request failed: ${response.status} ${text}`);
   }
 
@@ -23,24 +23,24 @@ const fetcherWithAuth = async (url) => {
 };
 
 const postWithAuth = async (url, data) => {
-  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
-  const token = await SecureStore.getItemAsync('authToken');
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
+  const token = await SecureStore.getItemAsync("authToken");
 
   if (!baseUrl || !token) {
-    throw new Error('Missing authentication or server configuration');
+    throw new Error("Missing authentication or server configuration");
   }
 
   const response = await fetch(`${baseUrl}${url}`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Cookie: `auth=${token}`,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify(data),
   });
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
+    const text = await response.text().catch(() => "");
     throw new Error(`API request failed: ${response.status} ${text}`);
   }
 
@@ -48,7 +48,7 @@ const postWithAuth = async (url, data) => {
 };
 
 export const useDevices = () => {
-  return useSWR('/access/getdevices', fetcherWithAuth, {
+  return useSWR("/access/getdevices", fetcherWithAuth, {
     refreshInterval: 30000,
     revalidateOnFocus: true,
     errorRetryCount: 3,
@@ -57,7 +57,7 @@ export const useDevices = () => {
 };
 
 export const useScanHistory = () => {
-  return useSWR('/scan/history', fetcherWithAuth, {
+  return useSWR("/scan/history", fetcherWithAuth, {
     refreshInterval: 15000,
     revalidateOnFocus: true,
     errorRetryCount: 3,
@@ -106,7 +106,7 @@ export const useCVEDetail = (cveId) => {
 };
 
 export const useRisks = () => {
-  return useSWR('/access/devices/vulnerable', fetcherWithAuth, {
+  return useSWR("/access/devices/vulnerable", fetcherWithAuth, {
     refreshInterval: 60000,
     revalidateOnFocus: true,
     errorRetryCount: 3,
@@ -115,7 +115,7 @@ export const useRisks = () => {
 };
 
 export const useActiveCVEs = () => {
-  return useSWR('/access/cves?limit=20', fetcherWithAuth, {
+  return useSWR("/access/cves?limit=20", fetcherWithAuth, {
     refreshInterval: 300000,
     revalidateOnFocus: true,
     errorRetryCount: 3,
@@ -143,61 +143,61 @@ export const createApiUser = async (nickname) => {
 };
 
 export const login = async (username, password) => {
-  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
 
   if (!baseUrl) {
-    throw new Error('Server URL not configured');
+    throw new Error("Server URL not configured");
   }
 
   const body = new URLSearchParams();
-  body.append('username', username.trim());
-  body.append('password', password);
+  body.append("username", username.trim());
+  body.append("password", password);
 
   const response = await fetch(`${baseUrl}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
   });
 
   const data = await response.json();
 
   if (!response.ok || !data.success || !data.token) {
-    throw new Error(data.error || 'Login failed');
+    throw new Error(data.error || "Login failed");
   }
 
-  await SecureStore.setItemAsync('authToken', data.token);
+  await SecureStore.setItemAsync("authToken", data.token);
   return data;
 };
 
 export const checkBackendHealth = async () => {
-  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
   if (!baseUrl) {
-    throw new Error('Server URL not configured');
+    throw new Error("Server URL not configured");
   }
 
   const response = await fetch(`${baseUrl}/setup/doesexist`);
   await response.text();
 
   if (response.status >= 500) {
-    throw new Error('Backend not available');
+    throw new Error("Backend not available");
   }
 
-  return { status: 'ok' };
+  return { status: "ok" };
 };
 
 export const createDatabase = async (username, password) => {
-  const baseUrl = await SecureStore.getItemAsync('app.baseUrl');
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
   if (!baseUrl) {
-    throw new Error('Server URL not configured');
+    throw new Error("Server URL not configured");
   }
 
   const body = new URLSearchParams();
-  body.append('username', username.trim());
-  body.append('password', password);
+  body.append("username", username.trim());
+  body.append("password", password);
 
   const response = await fetch(`${baseUrl}/setup/createdb`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
   });
 

@@ -4,23 +4,23 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-} from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+} from "react-native";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-import Screen from '../components/Screen';
-import BackButton from '../components/BackButton';
-import { useAffectedDevices } from '../hooks/useApi';
+import Screen from "../components/Screen";
+import BackButton from "../components/BackButton";
+import { useAffectedDevices } from "../hooks/useApi";
 
 const SEVERITY_COLORS = {
-  LOW: '#22c55e',
-  MEDIUM: '#f59e0b',
-  HIGH: '#ef4444',
-  CRITICAL: '#dc2626',
+  LOW: "#22c55e",
+  MEDIUM: "#f59e0b",
+  HIGH: "#ef4444",
+  CRITICAL: "#dc2626",
 };
 
 function SeverityBadge({ level }) {
-  const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
+  const bg = SEVERITY_COLORS[level] ?? "#d1d5db";
   return (
     <View
       className="px-sm py-xs rounded-xs ml-sm"
@@ -119,7 +119,7 @@ export default function CVEDetail() {
               </Text>
               <TouchableOpacity onPress={refreshDevices} disabled={loading}>
                 <MaterialCommunityIcons
-                  name={loading ? 'loading' : 'refresh'}
+                  name={loading ? "loading" : "refresh"}
                   size={20}
                   color="#374151"
                 />
@@ -163,7 +163,7 @@ export default function CVEDetail() {
                     </View>
                     <View className="flex-1">
                       <Text className="text-text-dark text-body-small font-semibold">
-                        {device.hostname || 'Unknown'}
+                        {device.hostname || "Unknown"}
                       </Text>
                       <Text className="text-text-light text-caption mt-0.5">
                         {device.ipfour}
