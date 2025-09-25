@@ -71,7 +71,7 @@ export default function LoginPage() {
         <BackButton
           label="< Back"
           fallbackRoute="Home"
-          className="self-start ml-lg mt-3"
+          className="self-start mt-3"
         />
 
         <View className="flex-1 justify-center items-center px-lg">
@@ -84,7 +84,7 @@ export default function LoginPage() {
                 placeholder="Username"
                 value={username}
                 onChangeText={setUsername}
-                className="h-12 w-full"
+                className="h-12 w-full bg-white"
                 autoCapitalize="none"
                 autoCorrect={false}
               />
@@ -97,7 +97,7 @@ export default function LoginPage() {
                   value={password}
                   onChangeText={setPassword}
                   onSubmitEditing={handleLogin}
-                  className="h-12 pr-12 w-full"
+                  className="h-12 pr-12 w-full bg-white"
                   autoCapitalize="none"
                   autoCorrect={false}
                 />

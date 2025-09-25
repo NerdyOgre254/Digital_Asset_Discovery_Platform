@@ -5,9 +5,9 @@ import { Text as UIText } from '../@/components/ui/text';
 export default function DatabaseIcon({ title }) {
   return (
     <View className="flex-1 justify-center items-center my-xl">
-      <MaterialCommunityIcons name="database-plus" size={90} color="#3b3636" />
+      <MaterialCommunityIcons name="database-plus" size={120} color="#FAF9F6" />
       <UIText
-        className="text-display-medium text-grey-icon"
+        className="text-3xl text-white"
         style={{
           fontFamily: Platform.OS === 'android' ? 'Roboto' : 'Avenir',
         }}

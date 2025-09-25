@@ -34,7 +34,7 @@ export default function ScanButton({
         color="white"
       />
       <Text
-        className={cn('text-white text-xl font-bold pl-lg', textStyle)}
+        className={cn('text-white text-xl font-bold pl-md', textStyle)}
         style={textStyle}
       >
         Scan

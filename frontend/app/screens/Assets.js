@@ -30,7 +30,7 @@ export default function Assets() {
         onNotifications={() => {}}
         onSettings={() => {}}
       />
-      <View className="bg-surface rounded-lg mx-lg flex-1 p-lg">
+      <View className="bg-surface rounded-lg mx-lg flex-1 p-lg mr-4 ml-4">
         <View className="flex-row justify-between items-center mb-lg">
           <UIText className="text-title font-semibold text-xl">
             Discovered Devices
@@ -40,7 +40,10 @@ export default function Assets() {
             onPress={refreshDevices}
           >
             <MaterialCommunityIcons name="refresh" size={20} color="white" />
-            <UIText className="text-white text-button font-bold">
+            <UIText
+              style={{ color: 'white' }}
+              className="text-button font-bold"
+            >
               Refresh
             </UIText>
           </Button>

@@ -49,7 +49,7 @@ export default function BaseUrlBox({ style, onBaseUrlChange }) {
         placeholder="e.g. http://192.168.0.49"
         autoCapitalize="none"
         inputMode="url"
-        className="w-80"
+        className="w-80 bg-white"
       />
       <Button onPress={save} className="bg-grey-icon">
         <UIText className="text-button text-white">Save Base URL</UIText>

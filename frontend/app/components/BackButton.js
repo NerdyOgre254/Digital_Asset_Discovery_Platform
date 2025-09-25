@@ -41,7 +41,7 @@ export default function BackButton({
         size={20}
         color="white"
       />
-      <UIText className="text-white text-button font-medium pl-xs">Back</UIText>
+      <UIText style={{color: 'white'}} className= "text-button font-medium pl-xs">Back</UIText>
     </Pressable>
   );
 }

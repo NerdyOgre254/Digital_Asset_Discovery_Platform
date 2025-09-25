@@ -13,7 +13,7 @@ export default function TopBar({
   return (
     <View className="items-center flex-row mb-md min-h-12 ml-lg mr-sm">
       <BackButton label="< Back" fallbackRoute="Home" onPress={onBack} />
-      <UIText className="text-title-large flex-1 text-center text-white">
+      <UIText className="text-2xl flex-1 text-center text-white">
         {title}
       </UIText>
       <View className="items-center flex-row justify-end w-25">

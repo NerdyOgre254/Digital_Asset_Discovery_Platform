@@ -115,7 +115,7 @@ export default function DashboardPage() {
             value={nickname}
             onChangeText={setNickname}
             editable={!loading}
-            className="mb-sm"
+            className="mb-sm bg-white"
           />
 
           <Button

@@ -90,7 +90,7 @@ export default function FirstSetupScreen() {
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <BackButton fallbackRoute="Home" className="self-start ml-sm mt-md" />
+        <BackButton fallbackRoute="Home" className="self-start ml-lg mt-md" />
         <ScrollView
           contentContainerStyle={{
             alignItems: 'center',
@@ -121,7 +121,7 @@ export default function FirstSetupScreen() {
             </View>
           </View>
 
-          <View className="bg-surface rounded-lg p-lg mx-lg items-center">
+          <View className="bg-surface rounded-lg px-sm py-lg mx-lg items-center">
             <UIText className="text-text text-body pl-sm self-start">
               Username
             </UIText>
@@ -131,7 +131,7 @@ export default function FirstSetupScreen() {
               rules={{ required: 'Username is required' }}
               render={({ field: { onChange, value } }) => (
                 <Input
-                  className="w-80 m-md"
+                  className="w-80 m-md bg-white"
                   placeholder="Enter username"
                   autoCapitalize="none"
                   value={value}
@@ -158,7 +158,7 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <Input
-                  className="w-80 m-md"
+                  className="w-80 m-md bg-white"
                   placeholder="Enter password"
                   secureTextEntry
                   autoCapitalize="none"
@@ -187,7 +187,7 @@ export default function FirstSetupScreen() {
               }}
               render={({ field: { onChange, value } }) => (
                 <Input
-                  className="w-80 m-md"
+                  className="w-80 m-md bg-white"
                   placeholder="Confirm password"
                   secureTextEntry
                   autoCapitalize="none"

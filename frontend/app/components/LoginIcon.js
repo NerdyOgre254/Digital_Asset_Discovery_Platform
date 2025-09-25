@@ -7,11 +7,11 @@ export default function LoginIcon({ title }) {
     <View className="flex-1 justify-center items-center my-xl">
       <MaterialCommunityIcons
         name="account-circle-outline"
-        size={90}
+        size={140}
         color="#3b3636"
       />
       <UIText
-        className="text-display-large text-grey-icon"
+        className="text-5xl mt-5 text-grey-icon"
         style={{
           fontFamily: Platform.OS === 'android' ? 'Roboto' : 'Avenir',
         }}

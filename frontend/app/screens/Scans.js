@@ -42,19 +42,20 @@ export default function Scans() {
         onNotifications={() => {}}
         onSettings={() => {}}
       />
-
-      <View className="px-lg">
+      <View className="px-lg -mr-2 -ml-2 flex-1">
         <View className="bg-surface rounded-lg p-lg mb-lg gap-sm">
           <UIText className="text-body font-bold mb-sm text-center">
             Enter your IP address or IP address range
           </UIText>
 
           <Input
+            className="bg-white"
             placeholder="Enter the first IP address"
             value={firstIP}
             onChangeText={setFirstIP}
           />
           <Input
+            className="bg-white"
             placeholder="Enter the last IP address (optional)"
             value={lastIP}
             onChangeText={setLastIP}
@@ -94,7 +95,7 @@ export default function Scans() {
           ) : null}
         </View>
 
-        <View className="bg-surface rounded-lg p-lg mb-lg gap-sm">
+        <View className="bg-surface rounded-lg flex-1 p-lg mb-lg gap-sm">
           <View className="flex-row justify-between items-center">
             <UIText className="text-title-small font-bold mb-sm">
               Previous Scans
@@ -108,7 +109,6 @@ export default function Scans() {
 
           {!loading && (
             <FlatList
-              className="max-h-75"
               data={historyArray}
               keyExtractor={(item) => String(item.id)}
               contentContainerStyle={{
@@ -167,7 +167,6 @@ export default function Scans() {
           )}
         </View>
       </View>
-
       <Taskbar />
     </Screen>
   );

@@ -11,7 +11,7 @@ export default function LighthouseLogo({
   const iconPx = iconSize ?? Math.round(size * 0.8);
 
   const content = (
-    <View className="items-center flex-row">
+    <View className="items-center flex-row bg-white border border-border-light rounded-xl">
       <Image
         source={require('../assets/logo-new.png')}
         style={{ width: size, height: size, borderRadius: 8 }}
