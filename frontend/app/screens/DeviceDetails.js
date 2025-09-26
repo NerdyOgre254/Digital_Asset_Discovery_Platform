@@ -5,23 +5,23 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   FlatList,
-} from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+} from "react-native";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-import Screen from '../components/Screen';
-import BackButton from '../components/BackButton';
-import { useDeviceCVEs } from '../hooks/useApi';
+import Screen from "../components/Screen";
+import BackButton from "../components/BackButton";
+import { useDeviceCVEs } from "../hooks/useApi";
 
 const SEVERITY_COLORS = {
-  LOW: '#22c55e',
-  MEDIUM: '#f59e0b',
-  HIGH: '#ef4444',
-  CRITICAL: '#dc2626',
+  LOW: "#22c55e",
+  MEDIUM: "#f59e0b",
+  HIGH: "#ef4444",
+  CRITICAL: "#dc2626",
 };
 
 function SeverityBadge({ level }) {
-  const bg = SEVERITY_COLORS[level] ?? '#d1d5db';
+  const bg = SEVERITY_COLORS[level] ?? "#d1d5db";
   return (
     <View
       className="px-sm py-xs rounded-xs mr-sm"
@@ -77,7 +77,7 @@ export default function DeviceDetails() {
   const { data: cves, error, isLoading, mutate } = useDeviceCVEs(device.id);
 
   const handleCVEPress = (cve) => {
-    navigation.navigate('CVEDetail', { cve });
+    navigation.navigate("CVEDetail", { cve });
   };
 
   return (
@@ -92,10 +92,10 @@ export default function DeviceDetails() {
             </View>
             <View className="flex-1">
               <Text className="text-text-dark text-title-small font-bold mb-xs">
-                {device.hostname || device.name || 'Unknown Device'}
+                {device.hostname || device.name || "Unknown Device"}
               </Text>
               <Text className="text-text-light text-body mb-0.5">
-                {device.ipfour || device.ip || 'No IP'}
+                {device.ipfour || device.ip || "No IP"}
               </Text>
               {device.os && (
                 <Text className="text-text-secondary text-body-small">
@@ -113,7 +113,7 @@ export default function DeviceDetails() {
                   Open Ports
                 </Text>
                 <Text className="text-text-light text-body-small font-mono bg-overlay p-sm rounded-xs">
-                  {device.ports.join(', ')}
+                  {device.ports.join(", ")}
                 </Text>
               </View>
             )}
@@ -125,7 +125,7 @@ export default function DeviceDetails() {
               </Text>
               <TouchableOpacity onPress={() => mutate()} disabled={isLoading}>
                 <MaterialCommunityIcons
-                  name={isLoading ? 'loading' : 'refresh'}
+                  name={isLoading ? "loading" : "refresh"}
                   size={20}
                   color="#374151"
                 />

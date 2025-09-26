@@ -1,31 +1,31 @@
-import { useState } from 'react';
-import { View, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Toast from 'react-native-toast-message';
+import { useState } from "react";
+import { View, ActivityIndicator, Alert, TouchableOpacity } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { useNavigation } from "@react-navigation/native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Toast from "react-native-toast-message";
 
-import { login } from '../hooks/useApi';
+import { login } from "../hooks/useApi";
 
-import Screen from '../components/Screen';
-import LoginIcon from '../components/LoginIcon';
-import BackButton from '../components/BackButton';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
-import { Input } from '../@/components/ui/input';
-import { Card, CardContent } from '../@/components/ui/card';
+import Screen from "../components/Screen";
+import LoginIcon from "../components/LoginIcon";
+import BackButton from "../components/BackButton";
+import { Button } from "@/components/ui/button";
+import { Text as UIText } from "@/components/ui/text";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function LoginPage() {
   const navigation = useNavigation();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
     if (!username.trim() || !password) {
-      Alert.alert('Error', 'Please enter both username and password');
+      Alert.alert("Error", "Please enter both username and password");
       return;
     }
 
@@ -35,18 +35,18 @@ export default function LoginPage() {
     try {
       await login(username, password);
       Toast.show({
-        type: 'success',
-        text1: 'Login Successful',
-        text2: 'Welcome back!',
+        type: "success",
+        text1: "Login Successful",
+        text2: "Welcome back!",
         visibilityTime: 2000,
       });
       setTimeout(() => {
-        navigation.replace('Dashboard');
+        navigation.replace("Dashboard");
       }, 500);
     } catch (error) {
-      const message = error.message || 'Login failed';
+      const message = error.message || "Login failed";
       setErrorMsg(message);
-      Alert.alert('Login failed', message);
+      Alert.alert("Login failed", message);
     }
 
     setSubmitting(false);
@@ -106,7 +106,7 @@ export default function LoginPage() {
                   className="absolute right-3 top-3"
                 >
                   <MaterialCommunityIcons
-                    name={showPassword ? 'eye-off' : 'eye'}
+                    name={showPassword ? "eye-off" : "eye"}
                     size={22}
                     color="#666"
                   />
@@ -126,7 +126,7 @@ export default function LoginPage() {
               )}
 
               <TouchableOpacity
-                onPress={() => navigation.navigate('ForgotPass')}
+                onPress={() => navigation.navigate("ForgotPass")}
                 className="items-center py-md"
               >
                 <UIText className="text-primary">FORGOT PASSWORD?</UIText>

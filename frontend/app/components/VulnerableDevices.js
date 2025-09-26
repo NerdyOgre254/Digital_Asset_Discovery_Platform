@@ -1,5 +1,5 @@
-import { View } from 'react-native';
-import { Text as UIText } from '../@/components/ui/text';
+import { View } from "react-native";
+import { Text as UIText } from "@/components/ui/text";
 
 const VulnerableDevices = ({
   vulnerable_devices = 0,
@@ -15,21 +15,21 @@ const VulnerableDevices = ({
       <UIText className="text-body-small mb-xs">
         <UIText className="text-text-secondary font-semibold">
           Vulnerable devices:
-        </UIText>{' '}
+        </UIText>{" "}
         {vulnerable_devices}
       </UIText>
       <UIText className="text-body-small mb-xs">
         <UIText className="text-text-secondary font-semibold">
           Total vulnerabilities:
-        </UIText>{' '}
+        </UIText>{" "}
         {total_vulnerabilities}
       </UIText>
       <UIText className="text-body-small mb-xs">
-        <UIText className="text-text-secondary font-semibold">Critical:</UIText>{' '}
+        <UIText className="text-text-secondary font-semibold">Critical:</UIText>{" "}
         {critical_vulns}
       </UIText>
       <UIText className="text-body-small mb-xs">
-        <UIText className="text-text-secondary font-semibold">High:</UIText>{' '}
+        <UIText className="text-text-secondary font-semibold">High:</UIText>{" "}
         {high_vulns}
       </UIText>
     </View>

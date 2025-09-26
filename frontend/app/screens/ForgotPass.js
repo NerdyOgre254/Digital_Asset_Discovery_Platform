@@ -1,28 +1,28 @@
-import { View, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { useState } from 'react';
-import Screen from '../components/Screen';
-import BackButton from '../components/BackButton';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
-import { Input } from '../@/components/ui/input';
-import LoginIcon from '../components/LoginIcon';
+import { View, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { useState } from "react";
+import Screen from "../components/Screen";
+import BackButton from "../components/BackButton";
+import { Button } from "@/components/ui/button";
+import { Text as UIText } from "@/components/ui/text";
+import { Input } from "@/components/ui/input";
+import LoginIcon from "../components/LoginIcon";
 
 export default function ForgotPass() {
-  const [maidenName, setMaidenName] = useState('');
-  const [streetName, setStreetName] = useState('');
-  const [friendName, setFriendName] = useState('');
+  const [maidenName, setMaidenName] = useState("");
+  const [streetName, setStreetName] = useState("");
+  const [friendName, setFriendName] = useState("");
 
   return (
     <Screen className="bg-background-light flex-1">
       <BackButton className="self-start ml-lg mt-md" fallbackRoute="Login" />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
         <ScrollView
           contentContainerStyle={{
-            alignItems: 'center',
-            justifyContent: 'center',
+            alignItems: "center",
+            justifyContent: "center",
             flex: 1,
             paddingBottom: 24,
             paddingTop: 24,

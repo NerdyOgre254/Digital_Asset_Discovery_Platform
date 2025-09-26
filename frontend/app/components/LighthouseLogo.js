@@ -1,5 +1,5 @@
-import { View, Image, Pressable } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { View, Image, Pressable } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 export default function LighthouseLogo({
   size = 80,
@@ -13,7 +13,7 @@ export default function LighthouseLogo({
   const content = (
     <View className="items-center flex-row bg-white border border-border-light rounded-xl">
       <Image
-        source={require('../assets/logo-new.png')}
+        source={require("../assets/logo-new.png")}
         style={{ width: size, height: size, borderRadius: 8 }}
         resizeMode="contain"
       />

@@ -1,18 +1,18 @@
-import { Input } from '../@/components/ui/input';
-import { cn } from '../@/lib/utils';
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 function InputField({
   value,
   onChangeText,
   placeholder,
-  className = '',
+  className = "",
   secureTextEntry = false,
   onSubmitEditing,
   ...props
 }) {
   return (
     <Input
-      className={cn('bg-white h-12 w-80 rounded-sm', className)}
+      className={cn("bg-white h-12 w-80 rounded-sm", className)}
       placeholder={placeholder}
       value={value}
       onChangeText={onChangeText}

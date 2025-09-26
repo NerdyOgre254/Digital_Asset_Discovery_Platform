@@ -1,10 +1,10 @@
-import Screen from '../components/Screen';
-import { View } from 'react-native';
-import Logo from '../components/Logo';
-import { Button } from '../@/components/ui/button';
-import { Text as UIText } from '../@/components/ui/text';
-import { useNavigation } from '@react-navigation/native';
-import LighthouseLogo from '../components/LighthouseLogo';
+import Screen from "../components/Screen";
+import { View } from "react-native";
+import Logo from "../components/Logo";
+import { Button } from "@/components/ui/button";
+import { Text as UIText } from "@/components/ui/text";
+import { useNavigation } from "@react-navigation/native";
+import LighthouseLogo from "../components/LighthouseLogo";
 
 function LoginScreen() {
   const navigation = useNavigation();
@@ -18,7 +18,7 @@ function LoginScreen() {
       <View className="bg-surface rounded-xl p-xl w-full max-w-sm items-center justify-center mb-xl shadow-lg">
         <View className="w-full gap-md">
           <Button
-            onPress={() => navigation.navigate('Login')}
+            onPress={() => navigation.navigate("Login")}
             size="lg"
             className="w-full h-14 rounded-xl"
             variant="destructive"
@@ -28,7 +28,7 @@ function LoginScreen() {
             </UIText>
           </Button>
           <Button
-            onPress={() => navigation.navigate('FirstSetup')}
+            onPress={() => navigation.navigate("FirstSetup")}
             size="lg"
             className="w-full h-14 rounded-xl"
             variant="destructive"
