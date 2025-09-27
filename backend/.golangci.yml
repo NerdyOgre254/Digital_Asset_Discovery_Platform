@@ -1,0 +1,104 @@
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - errcheck      # Check for unchecked errors
+    - gosimple      # Simplify code
+    - govet         # Go vet tool
+    - ineffassign   # Detect ineffectual assignments
+    - staticcheck   # Staticcheck is a go vet on steroids
+    - typecheck     # Type-check Go code
+    - unused        # Check for unused constants, variables, functions and types
+    - asasalint     # Check for pass []any as any in variadic func(...any)
+    - asciicheck    # Check for non-ASCII identifiers
+    - bidichk       # Check for dangerous unicode character sequences
+    - bodyclose     # Check whether HTTP response body is closed successfully
+    - dupl          # Tool for code clone detection
+    - durationcheck # Check for two durations multiplied together
+    - errname       # Check that error types are of the form FooError
+    - errorlint     # Find code that will cause problems with the error wrapping scheme
+    - copyloopvar   # Check for pointers to enclosing loop variables (replaces exportloopref)
+    - forbidigo     # Forbid identifiers
+    - gochecknoglobals # Check that no global variables exist
+    - gochecknoinits   # Check that no init functions are present
+    - goconst       # Find repeated strings that could be replaced by a constant
+    - gocritic      # Comprehensive Go source code linter
+    - godot         # Check if comments end in a period
+    - goimports     # Check imports are formatted with goimports
+    - gomoddirectives # Manage the use of 'replace', 'retract', and 'exclude' directives in go.mod
+    - goprintffuncname # Check that printf-like functions are named with f at the end
+    - gosec         # Inspect source code for security problems
+    - makezero      # Find slice declarations with non-zero initial length
+    - nilerr        # Find the code that returns nil even if it checks that the error is not nil
+    - nilnil        # Check there is no simultaneous return of nil error and an invalid value
+    - noctx         # Find sending http request without context.Context
+    - nolintlint    # Reports ill-formed or insufficient nolint directives
+    - nonamedreturns # Reports all named returns
+    - nosprintfhostport # Check for misuse of Sprintf to construct a host with port in a URL
+    - predeclared   # Find code that shadows one of Go's predeclared identifiers
+    - promlinter    # Check Prometheus metrics naming via promlint
+    - reassign      # Check that package variables are not reassigned
+    - revive        # Fast, configurable, extensible, flexible, and beautiful linter for Go
+    - rowserrcheck  # Check whether Err of rows is checked successfully
+    - sqlclosecheck # Check that sql.Rows and sql.Stmt are closed
+    - stylecheck    # Stylecheck is a replacement for golint
+    - usetesting    # Detect using os.Setenv instead of t.Setenv (replaces tenv)
+    - testableexamples # Check if examples are testable
+    - unconvert     # Remove unnecessary type conversions
+    - unparam       # Reports unused function parameters
+    - usestdlibvars # Detect the possibility to use variables/constants from the Go standard library
+    - wastedassign  # Find wasted assignment statements
+    - whitespace    # Tool for detection of leading and trailing whitespace
+
+linters-settings:
+  govet:
+    enable:
+      - assign
+      - atomic
+      - bools
+      - buildtag
+      - copylocks
+      - httpresponse
+      - loopclosure
+      - lostcancel
+      - nilfunc
+      - printf
+      - shift
+      - stdmethods
+      - structtag
+      - tests
+      - unreachable
+      - unsafeptr
+      - unusedresult
+  revive:
+    rules:
+      - name: exported
+        arguments: ["checkPrivateReceivers"]
+      - name: package-comments
+      - name: var-naming
+      - name: indent-error-flow
+
+issues:
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\.go
+      linters:
+        - gochecknoglobals
+        - gochecknoinits
+    # Exclude known linters from partially hard-to-fix issues
+    - linters:
+        - gosec
+      text: "G404:" # Use of weak random number generator
+    - linters:
+        - gosec
+      text: "G109:" # Potential Integer overflow
+    - linters:
+        - gosec
+      text: "G115:" # Integer overflow conversion
+    - linters:
+        - gocritic
+      text: "unnecessaryDefer:"
+  max-issues-per-linter: 0
+  max-same-issues: 0

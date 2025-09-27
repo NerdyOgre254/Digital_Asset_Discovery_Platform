@@ -43,10 +43,7 @@ type ScheduleRequest struct {
 	CronExpression string `json:"cron_expression"`
 }
 
-// @title Agent Management API
-// @version 0.1
-// @description Service for managing network scanning agents and scheduling scans
-// @host localhost
+// @host localhost.
 func main() {
 	app := fiber.New()
 	pgctx := context.Background()
@@ -82,20 +79,12 @@ func main() {
 	app.Put("/agent/schedule/:id/active", server.updateScheduleStatus)
 	app.Delete("/agent/schedule/:id", server.deleteSchedule)
 
-	log.Fatal(app.Listen(":8080"))
+	if err := app.Listen(":8080"); err != nil {
+		log.Printf("Failed to start server: %v", err)
+	}
 }
 
-// registerAgent godoc
-// @Summary Register or update an agent
-// @Description Registers a new agent or updates an existing one
-// @Tags agent
-// @Accept json
-// @Produce json
-// @Param agent body AgentRequest true "Agent information"
-// @Success 200 {object} map[string]interface{} "Agent registered successfully"
-// @Failure 400 {string} string "Invalid request body"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/register [post]
+// @Router /agent/register [post].
 func (s *Server) registerAgent(c fiber.Ctx) error {
 	var req AgentRequest
 	if err := c.Bind().JSON(&req); err != nil {
@@ -132,17 +121,7 @@ func (s *Server) registerAgent(c fiber.Ctx) error {
 	return c.JSON(agent)
 }
 
-// listAgents godoc
-// @Summary List all agents
-// @Description Retrieves a paginated list of all agents
-// @Tags agent
-// @Accept json
-// @Produce json
-// @Param limit query int false "Number of records to return" default(50)
-// @Param offset query int false "Number of records to skip" default(0)
-// @Success 200 {array} map[string]interface{} "List of agents"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/list [get]
+// @Router /agent/list [get].
 func (s *Server) listAgents(c fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("limit", "50"))
 	offset, _ := strconv.Atoi(c.Query("offset", "0"))
@@ -159,18 +138,7 @@ func (s *Server) listAgents(c fiber.Ctx) error {
 	return c.JSON(agents)
 }
 
-// getAgent godoc
-// @Summary Get agent by ID
-// @Description Retrieves a specific agent by ID
-// @Tags agent
-// @Accept json
-// @Produce json
-// @Param id path int true "Agent ID"
-// @Success 200 {object} map[string]interface{} "Agent information"
-// @Failure 400 {string} string "Invalid agent ID"
-// @Failure 404 {string} string "Agent not found"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/{id} [get]
+// @Router /agent/{id} [get].
 func (s *Server) getAgent(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -187,17 +155,7 @@ func (s *Server) getAgent(c fiber.Ctx) error {
 	return c.JSON(agent)
 }
 
-// updateHeartbeat godoc
-// @Summary Update agent heartbeat
-// @Description Updates the last heartbeat time for an agent
-// @Tags agent
-// @Accept json
-// @Produce plain
-// @Param id path int true "Agent ID"
-// @Success 200 {string} string "Heartbeat updated"
-// @Failure 400 {string} string "Invalid agent ID"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/{id}/heartbeat [post]
+// @Router /agent/{id}/heartbeat [post].
 func (s *Server) updateHeartbeat(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -217,17 +175,7 @@ func (s *Server) updateHeartbeat(c fiber.Ctx) error {
 	return c.SendString("Heartbeat updated")
 }
 
-// deleteAgent godoc
-// @Summary Delete an agent
-// @Description Deletes an agent and all associated jobs and schedules
-// @Tags agent
-// @Accept json
-// @Produce plain
-// @Param id path int true "Agent ID"
-// @Success 200 {string} string "Agent deleted"
-// @Failure 400 {string} string "Invalid agent ID"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/{id} [delete]
+// @Router /agent/{id} [delete].
 func (s *Server) deleteAgent(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -244,17 +192,7 @@ func (s *Server) deleteAgent(c fiber.Ctx) error {
 	return c.SendString("Agent deleted")
 }
 
-// createJob godoc
-// @Summary Create a scan job
-// @Description Creates a new scan job for an agent
-// @Tags job
-// @Accept json
-// @Produce json
-// @Param job body JobRequest true "Job information"
-// @Success 200 {object} map[string]interface{} "Job created successfully"
-// @Failure 400 {string} string "Invalid request body"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/job [post]
+// @Router /agent/job [post].
 func (s *Server) createJob(c fiber.Ctx) error {
 	var req JobRequest
 	if err := c.Bind().JSON(&req); err != nil {
@@ -291,17 +229,7 @@ func (s *Server) createJob(c fiber.Ctx) error {
 	return c.JSON(job)
 }
 
-// listJobs godoc
-// @Summary List all jobs
-// @Description Retrieves a paginated list of all scan jobs
-// @Tags job
-// @Accept json
-// @Produce json
-// @Param limit query int false "Number of records to return" default(50)
-// @Param offset query int false "Number of records to skip" default(0)
-// @Success 200 {array} map[string]interface{} "List of scan jobs"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/jobs [get]
+// @Router /agent/jobs [get].
 func (s *Server) listJobs(c fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("limit", "50"))
 	offset, _ := strconv.Atoi(c.Query("offset", "0"))
@@ -318,19 +246,7 @@ func (s *Server) listJobs(c fiber.Ctx) error {
 	return c.JSON(jobs)
 }
 
-// getJobsForAgent godoc
-// @Summary Get jobs for specific agent
-// @Description Retrieves jobs assigned to a specific agent
-// @Tags job
-// @Accept json
-// @Produce json
-// @Param id path int true "Agent ID"
-// @Param limit query int false "Number of records to return" default(50)
-// @Param offset query int false "Number of records to skip" default(0)
-// @Success 200 {array} map[string]interface{} "List of jobs for agent"
-// @Failure 400 {string} string "Invalid agent ID"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/{id}/jobs [get]
+// @Router /agent/{id}/jobs [get].
 func (s *Server) getJobsForAgent(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -354,16 +270,7 @@ func (s *Server) getJobsForAgent(c fiber.Ctx) error {
 	return c.JSON(jobs)
 }
 
-// getPendingJobs godoc
-// @Summary Get pending jobs
-// @Description Retrieves jobs that are ready to be executed
-// @Tags job
-// @Accept json
-// @Produce json
-// @Param limit query int false "Number of records to return" default(10)
-// @Success 200 {array} map[string]interface{} "List of pending jobs"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/jobs/pending [get]
+// @Router /agent/jobs/pending [get].
 func (s *Server) getPendingJobs(c fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("limit", "10"))
 
@@ -376,18 +283,7 @@ func (s *Server) getPendingJobs(c fiber.Ctx) error {
 	return c.JSON(jobs)
 }
 
-// updateJobStatus godoc
-// @Summary Update job status
-// @Description Updates the status of a scan job
-// @Tags job
-// @Accept json
-// @Produce plain
-// @Param id path int true "Job ID"
-// @Param status body object{status=string} true "Job status"
-// @Success 200 {string} string "Job status updated"
-// @Failure 400 {string} string "Invalid job ID or status"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/job/{id}/status [put]
+// @Router /agent/job/{id}/status [put].
 func (s *Server) updateJobStatus(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -418,17 +314,7 @@ func (s *Server) updateJobStatus(c fiber.Ctx) error {
 	return c.SendString("Job status updated")
 }
 
-// createSchedule godoc
-// @Summary Create a scan schedule
-// @Description Creates a new recurring scan schedule for an agent
-// @Tags schedule
-// @Accept json
-// @Produce json
-// @Param schedule body ScheduleRequest true "Schedule information"
-// @Success 200 {object} map[string]interface{} "Schedule created successfully"
-// @Failure 400 {string} string "Invalid request body"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/schedule [post]
+// @Router /agent/schedule [post].
 func (s *Server) createSchedule(c fiber.Ctx) error {
 	var req ScheduleRequest
 	if err := c.Bind().JSON(&req); err != nil {
@@ -463,17 +349,7 @@ func (s *Server) createSchedule(c fiber.Ctx) error {
 	return c.JSON(schedule)
 }
 
-// listSchedules godoc
-// @Summary List all schedules
-// @Description Retrieves a paginated list of all scan schedules
-// @Tags schedule
-// @Accept json
-// @Produce json
-// @Param limit query int false "Number of records to return" default(50)
-// @Param offset query int false "Number of records to skip" default(0)
-// @Success 200 {array} map[string]interface{} "List of scan schedules"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/schedules [get]
+// @Router /agent/schedules [get].
 func (s *Server) listSchedules(c fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("limit", "50"))
 	offset, _ := strconv.Atoi(c.Query("offset", "0"))
@@ -490,19 +366,7 @@ func (s *Server) listSchedules(c fiber.Ctx) error {
 	return c.JSON(schedules)
 }
 
-// getSchedulesForAgent godoc
-// @Summary Get schedules for specific agent
-// @Description Retrieves schedules assigned to a specific agent
-// @Tags schedule
-// @Accept json
-// @Produce json
-// @Param id path int true "Agent ID"
-// @Param limit query int false "Number of records to return" default(50)
-// @Param offset query int false "Number of records to skip" default(0)
-// @Success 200 {array} map[string]interface{} "List of schedules for agent"
-// @Failure 400 {string} string "Invalid agent ID"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/{id}/schedules [get]
+// @Router /agent/{id}/schedules [get].
 func (s *Server) getSchedulesForAgent(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -526,18 +390,7 @@ func (s *Server) getSchedulesForAgent(c fiber.Ctx) error {
 	return c.JSON(schedules)
 }
 
-// updateScheduleStatus godoc
-// @Summary Update schedule status
-// @Description Activates or deactivates a scan schedule
-// @Tags schedule
-// @Accept json
-// @Produce plain
-// @Param id path int true "Schedule ID"
-// @Param active body object{active=bool} true "Schedule active status"
-// @Success 200 {string} string "Schedule status updated"
-// @Failure 400 {string} string "Invalid schedule ID or status"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/schedule/{id}/active [put]
+// @Router /agent/schedule/{id}/active [put].
 func (s *Server) updateScheduleStatus(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
@@ -564,17 +417,7 @@ func (s *Server) updateScheduleStatus(c fiber.Ctx) error {
 	return c.SendString("Schedule status updated")
 }
 
-// deleteSchedule godoc
-// @Summary Delete a schedule
-// @Description Deletes a scan schedule
-// @Tags schedule
-// @Accept json
-// @Produce plain
-// @Param id path int true "Schedule ID"
-// @Success 200 {string} string "Schedule deleted"
-// @Failure 400 {string} string "Invalid schedule ID"
-// @Failure 500 {string} string "Internal server error"
-// @Router /agent/schedule/{id} [delete]
+// @Router /agent/schedule/{id} [delete].
 func (s *Server) deleteSchedule(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)

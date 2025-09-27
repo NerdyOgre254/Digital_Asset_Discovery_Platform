@@ -43,16 +43,13 @@ type Server struct {
 }
 
 type ScanResult struct {
-	Hosts      []Host                 `json:"hosts"`
-	ScanName   string                 `json:"scan_name,omitempty"`
-	Source     string                 `json:"source,omitempty"`
-	Metadata   map[string]interface{} `json:"metadata,omitempty"`
+	Hosts    []Host                 `json:"hosts"`
+	ScanName string                 `json:"scan_name,omitempty"`
+	Source   string                 `json:"source,omitempty"`
+	Metadata map[string]interface{} `json:"metadata,omitempty"`
 }
 
-// @title Scan API
-// @version 0.1
-// @description Service for processing and storing network scan results and vulnerability data
-// @host localhost
+// @host localhost.
 func main() {
 	app := fiber.New()
 	pgctx := context.Background()
@@ -68,22 +65,15 @@ func main() {
 	app.Use(authenticate.RequireLogin)
 	app.Post("/scan/submitscan", server.submitScan)
 	app.Get("/scan/history", server.getScanHistory)
-	app.Get("/scan/history/:id", server.getScanById)
+	app.Get("/scan/history/:id", server.getScanByID)
 	app.Get("/scan/stats", server.getScanStats)
 
-	log.Fatal(app.Listen(":8080"))
+	if err := app.Listen(":8080"); err != nil {
+		log.Printf("Failed to start server: %v", err)
+	}
 }
-// submitScan godoc
-// @Summary Submit network scan results
-// @Description Processes and stores network scan results including device information and associated CVEs
-// @Tags scan
-// @Accept json
-// @Produce plain
-// @Param scanResult body ScanResult true "Scan results containing hosts and their vulnerabilities"
-// @Success 200 {string} string "Successfully added devices and CVEs"
-// @Failure 400 {string} string "Invalid request body"
-// @Failure 500 {string} string "Internal server error"
-// @Router /scan/submitscan [post]
+
+// @Router /scan/submitscan [post].
 func (s *Server) submitScan(c fiber.Ctx) error {
 	var scanResult ScanResult
 	err := c.Bind().JSON(&scanResult)
@@ -162,7 +152,6 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 
 		// Process CVEs for this device
 		if len(device.CVEs) > 0 {
-
 			// Process each CVE
 			for _, cve := range device.CVEs {
 				log.Printf("Processing CVE %s: BaseScore=%.1f, BaseSeverity=%s", cve.ID, cve.BaseScore, cve.BaseSeverity)
@@ -208,7 +197,7 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 	return c.SendString("Successfully added devices and CVEs")
 }
 
-// Helper function to store CVE data
+// Helper function to store CVE data.
 func (s *Server) storeCVE(ctx context.Context, cve CVE) error {
 	// Parse dates
 	var publishedDate, modifiedDate pgtype.Timestamp
@@ -262,17 +251,7 @@ func (s *Server) storeCVE(ctx context.Context, cve CVE) error {
 	return err
 }
 
-// getScanHistory godoc
-// @Summary Get scan history
-// @Description Retrieves paginated list of scan history records
-// @Tags scan
-// @Accept json
-// @Produce json
-// @Param limit query int false "Number of records to return" default(50)
-// @Param offset query int false "Number of records to skip" default(0)
-// @Success 200 {array} db.ScanHistory "List of scan history records"
-// @Failure 500 {string} string "Internal server error"
-// @Router /scan/history [get]
+// @Router /scan/history [get].
 func (s *Server) getScanHistory(c fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("limit", "50"))
 	offset, _ := strconv.Atoi(c.Query("offset", "0"))
@@ -289,19 +268,8 @@ func (s *Server) getScanHistory(c fiber.Ctx) error {
 	return c.JSON(scans)
 }
 
-// getScanById godoc
-// @Summary Get scan by ID
-// @Description Retrieves a specific scan history record by ID
-// @Tags scan
-// @Accept json
-// @Produce json
-// @Param id path int true "Scan ID"
-// @Success 200 {object} db.ScanHistory "Scan history record"
-// @Failure 400 {string} string "Invalid scan ID"
-// @Failure 404 {string} string "Scan not found"
-// @Failure 500 {string} string "Internal server error"
-// @Router /scan/history/{id} [get]
-func (s *Server) getScanById(c fiber.Ctx) error {
+// @Router /scan/history/{id} [get].
+func (s *Server) getScanByID(c fiber.Ctx) error {
 	idStr := c.Params("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
@@ -317,15 +285,7 @@ func (s *Server) getScanById(c fiber.Ctx) error {
 	return c.JSON(scan)
 }
 
-// getScanStats godoc
-// @Summary Get scan statistics
-// @Description Retrieves overall statistics about all scans
-// @Tags scan
-// @Accept json
-// @Produce json
-// @Success 200 {object} db.GetScanStatsRow "Scan statistics"
-// @Failure 500 {string} string "Internal server error"
-// @Router /scan/stats [get]
+// @Router /scan/stats [get].
 func (s *Server) getScanStats(c fiber.Ctx) error {
 	stats, err := s.queries.GetScanStats(c.RequestCtx())
 	if err != nil {
