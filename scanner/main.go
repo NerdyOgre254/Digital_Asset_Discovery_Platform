@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"encoding/xml"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -144,6 +145,22 @@ type APIScan struct {
 	ScanName   string                 `json:"scan_name,omitempty"`
 	Source     string                 `json:"source,omitempty"`
 	Metadata   map[string]interface{} `json:"metadata,omitempty"`
+}
+
+// Job-related structs for headless mode
+type ScanJob struct {
+	ID       int64  `json:"id"`
+	IPRange  string `json:"ip_range"`
+	ScanType string `json:"scan_type"`
+	Status   string `json:"status"`
+}
+
+type Agent struct {
+	ID        int64  `json:"id"`
+	AgentName string `json:"agent_name"`
+	Hostname  string `json:"hostname"`
+	IPAddress string `json:"ip_address"`
+	Status    string `json:"status"`
 }
 
 // Potential fix for windows ip mapping issues
@@ -407,6 +424,7 @@ type Config struct {
 	Scantype    string
 	APINickname string
 	APIKey      string
+	Headless    bool // New field for headless mode
 }
 
 /*
@@ -456,6 +474,299 @@ func getNetworkRange() (string, error) {
 	return "", fmt.Errorf("PINGTEST failed: no active network adapter could reach google.com")
 }
 
+// Register agent with the backend server
+func registerAgent(hostname, nickname, key string) error {
+	agentData := map[string]interface{}{
+		"agent_name": nickname,
+		"hostname":   getHostname(),
+		"ip_address": getLocalIP(),
+	}
+
+	jsonData, _ := json.Marshal(agentData)
+	req, err := http.NewRequest("POST", hostname+"/agent/register", bytes.NewReader(jsonData))
+	if err != nil {
+		return err
+	}
+
+	req.Header.Add("Content-Type", "application/json")
+
+	// Get auth token first
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return err
+	}
+
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("failed to register agent: %s", string(body))
+	}
+
+	return nil
+}
+
+// Send heartbeat to the backend server
+func sendHeartbeat(hostname, nickname, key string) error {
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return err
+	}
+
+	req, err := http.NewRequest("POST", hostname+"/agent/heartbeat", nil)
+	if err != nil {
+		return err
+	}
+
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	return nil
+}
+
+// Fetch pending jobs from the backend server
+func fetchPendingJobs(hostname, nickname, key string) ([]ScanJob, error) {
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", hostname+"/agent/jobs/pending?limit=1", nil)
+	if err != nil {
+		return nil, err
+	}
+
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		return []ScanJob{}, nil // No jobs available
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var jobs []ScanJob
+	err = json.Unmarshal(body, &jobs)
+	if err != nil {
+		return nil, err
+	}
+
+	return jobs, nil
+}
+
+// Update job status
+func updateJobStatus(hostname, nickname, key string, jobID int64, status string) error {
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return err
+	}
+
+	statusData := map[string]string{"status": status}
+	jsonData, _ := json.Marshal(statusData)
+
+	req, err := http.NewRequest("PUT", fmt.Sprintf("%s/agent/job/%d/status", hostname, jobID), bytes.NewReader(jsonData))
+	if err != nil {
+		return err
+	}
+
+	req.Header.Add("Content-Type", "application/json")
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	return nil
+}
+
+// Helper functions
+func getHostname() string {
+	hostname, err := os.Hostname()
+	if err != nil {
+		return "unknown"
+	}
+	return hostname
+}
+
+func getLocalIP() string {
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return ""
+	}
+
+	for _, addr := range addrs {
+		if ipnet, ok := addr.(*net.IPNet); ok && !ipnet.IP.IsLoopback() {
+			if ipnet.IP.To4() != nil {
+				return ipnet.IP.String()
+			}
+		}
+	}
+	return ""
+}
+
+// executeScanJob performs a scan for a specific job
+func executeScanJob(config Config, job ScanJob, token string) error {
+	fmt.Printf("Executing scan job %d on range %s\n", job.ID, job.IPRange)
+
+	// Execute nmap scan
+	cmd := exec.Command(
+		"nmap",
+		job.ScanType,
+		"-oX", "-", // XML output to stdout
+		"--host-timeout", "60s",
+		"--max-retries", "1",
+		job.IPRange,
+	)
+
+	xmlOut, err := cmd.CombinedOutput()
+	if err != nil && strings.Contains(strings.ToLower(string(xmlOut)), "unprivileged") {
+		fmt.Println("Lacking privileges, retrying with --unprivileged")
+		cmd := exec.Command(
+			"nmap",
+			"--unprivileged",
+			job.ScanType,
+			"-oX", "-",
+			"--host-timeout", "60s",
+			"--max-retries", "1",
+			job.IPRange,
+		)
+		xmlOut, err = cmd.CombinedOutput()
+	}
+
+	if err != nil {
+		return fmt.Errorf("nmap scan failed: %s", err)
+	}
+
+	// Parse XML results
+	var scan NmapRun
+	if err := xml.Unmarshal(xmlOut, &scan); err != nil {
+		return fmt.Errorf("failed to parse XML: %s", err)
+	}
+
+	// Convert to API format
+	var apiScan APIScan
+	apiScan.ScanName = fmt.Sprintf("Agent Job %d - %s", job.ID, time.Now().Format("2006-01-02 15:04:05"))
+	apiScan.Source = fmt.Sprintf("Agent %s", config.APINickname)
+	apiScan.Metadata = map[string]interface{}{
+		"job_id":          job.ID,
+		"scan_start_time": time.Now().Format(time.RFC3339),
+		"ip_range":        job.IPRange,
+		"scan_type":       job.ScanType,
+		"timeout":         60,
+		"retries":         1,
+	}
+
+	// Process hosts
+	for _, h := range scan.Hosts {
+		var host APIHost
+		var cpes []string
+
+		// Extract addresses
+		for _, a := range h.Addresses {
+			switch a.Type {
+			case "ipv4":
+				host.IPv4 = a.Addr
+			case "ipv6":
+				host.IPv6 = a.Addr
+			case "mac":
+				host.MAC = a.Addr
+			}
+		}
+
+		// Extract hostnames
+		for _, hostname := range h.Hostnames {
+			host.Hostname = hostname.Name
+			break // Use first hostname
+		}
+
+		// Extract OS info
+		if len(h.OS.Matches) > 0 {
+			host.OS = h.OS.Matches[0].Name
+			// Add OS-level CPEs
+			cpes = append(cpes, h.OS.Matches[0].CPE...)
+		}
+
+		// Lookup CVEs if we have CPEs
+		if len(cpes) > 0 {
+			lookupCVEsForHost(&host, cpes)
+			if len(host.CVEs) > 0 {
+				time.Sleep(3 * time.Second) // Rate limiting
+			}
+		}
+
+		apiScan.Hosts = append(apiScan.Hosts, host)
+	}
+
+	// Submit scan results
+	jsonOut, err := json.MarshalIndent(apiScan, "", "  ")
+	if err != nil {
+		return fmt.Errorf("failed to marshal JSON: %s", err)
+	}
+
+	request, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
+	if err != nil {
+		return fmt.Errorf("failed to create request: %s", err)
+	}
+
+	request.Header.Add("Content-Type", "application/json")
+	request.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	httpClient := &http.Client{}
+	response, err := httpClient.Do(request)
+	if err != nil {
+		return fmt.Errorf("failed to submit scan: %s", err)
+	}
+	defer response.Body.Close()
+
+	if response.StatusCode != 200 {
+		body, _ := io.ReadAll(response.Body)
+		return fmt.Errorf("server rejected scan: %s - %s", response.Status, string(body))
+	}
+
+	fmt.Printf("Job %d scan results submitted successfully\n", job.ID)
+	return nil
+}
+
 /*
 MAIN: CALLS NETWORK RANGE OR ACCEPTS IP RANGE AS AN ARGUMENT
 
@@ -463,6 +774,9 @@ TO REFRACTOR: ADD SETTINGS SCAN AND CREATION TO SEPERATE FUNCTION
 CURRENT FORM LOOKS TERRIBLE
 */
 func main() {
+	// Parse command line flags
+	var headless = flag.Bool("headless", false, "Run in headless agent mode")
+	flag.Parse()
 
 	var networkRange string
 	var err error
@@ -565,6 +879,60 @@ func main() {
 		log.Fatalf("Authentication failed: %s", err.Error())
 	}
 	fmt.Println("Authentication successful")
+
+	// Check if running in headless mode
+	if *headless {
+		fmt.Println("Running in headless agent mode...")
+
+		// Register agent with server
+		err := registerAgent(config.Hostname, config.APINickname, config.APIKey)
+		if err != nil {
+			log.Fatalf("Failed to register agent: %s", err.Error())
+		}
+		fmt.Println("Agent registered successfully")
+
+		// Start polling loop
+		ticker := time.NewTicker(30 * time.Second) // Poll every 30 seconds
+		defer ticker.Stop()
+
+		for {
+			select {
+			case <-ticker.C:
+				// Send heartbeat
+				if err := sendHeartbeat(config.Hostname, config.APINickname, config.APIKey); err != nil {
+					log.Printf("Failed to send heartbeat: %s", err.Error())
+					continue
+				}
+
+				// Fetch pending jobs
+				jobs, err := fetchPendingJobs(config.Hostname, config.APINickname, config.APIKey)
+				if err != nil {
+					log.Printf("Failed to fetch jobs: %s", err.Error())
+					continue
+				}
+
+				// Process each job
+				for _, job := range jobs {
+					fmt.Printf("Processing job %d: %s\n", job.ID, job.IPRange)
+
+					// Update job status to running
+					if err := updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "running"); err != nil {
+						log.Printf("Failed to update job status: %s", err.Error())
+						continue
+					}
+
+					// Execute scan for this job
+					if err := executeScanJob(config, job, token); err != nil {
+						log.Printf("Job %d failed: %s", job.ID, err.Error())
+						updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "failed")
+					} else {
+						fmt.Printf("Job %d completed successfully\n", job.ID)
+						updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "completed")
+					}
+				}
+			}
+		}
+	}
 
 	// BEGIN SCAN WITH TIMESTAMP, SOME SCANS CAN BE LONG
 	scanStartTime := time.Now()

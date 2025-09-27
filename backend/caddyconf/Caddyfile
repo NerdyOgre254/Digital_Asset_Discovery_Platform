@@ -30,6 +30,9 @@
     handle /access* {
       reverse_proxy access:8080
     }
+    handle /agent* {
+      reverse_proxy agent:8080
+    }
   handle /* {
     root * /srv
     file_server

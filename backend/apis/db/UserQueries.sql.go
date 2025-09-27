@@ -171,6 +171,93 @@ func (q *Queries) CreateScanHistory(ctx context.Context, arg CreateScanHistoryPa
 	return i, err
 }
 
+const createScanJob = `-- name: CreateScanJob :one
+
+
+INSERT INTO scan_jobs (agent_id, ip_range, scan_type, scheduled_at)
+VALUES ($1, $2, $3, $4)
+RETURNING id, agent_id, ip_range, scan_type, status, scheduled_at, started_at, completed_at, scan_history_id, error_message, created_at, updated_at
+`
+
+type CreateScanJobParams struct {
+	AgentID     pgtype.Int8      `json:"agent_id"`
+	IpRange     string           `json:"ip_range"`
+	ScanType    string           `json:"scan_type"`
+	ScheduledAt pgtype.Timestamp `json:"scheduled_at"`
+}
+
+// =========================== END AGENTS TABLE QUERIES ===========================
+// =========================== SCAN JOBS TABLE QUERIES ===========================
+func (q *Queries) CreateScanJob(ctx context.Context, arg CreateScanJobParams) (ScanJob, error) {
+	row := q.db.QueryRow(ctx, createScanJob,
+		arg.AgentID,
+		arg.IpRange,
+		arg.ScanType,
+		arg.ScheduledAt,
+	)
+	var i ScanJob
+	err := row.Scan(
+		&i.ID,
+		&i.AgentID,
+		&i.IpRange,
+		&i.ScanType,
+		&i.Status,
+		&i.ScheduledAt,
+		&i.StartedAt,
+		&i.CompletedAt,
+		&i.ScanHistoryID,
+		&i.ErrorMessage,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createScanSchedule = `-- name: CreateScanSchedule :one
+
+
+INSERT INTO scan_schedules (schedule_name, agent_id, ip_range, scan_type, cron_expression, next_run_at)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, schedule_name, agent_id, ip_range, scan_type, cron_expression, is_active, last_run_at, next_run_at, created_at, updated_at
+`
+
+type CreateScanScheduleParams struct {
+	ScheduleName   string           `json:"schedule_name"`
+	AgentID        pgtype.Int8      `json:"agent_id"`
+	IpRange        string           `json:"ip_range"`
+	ScanType       string           `json:"scan_type"`
+	CronExpression string           `json:"cron_expression"`
+	NextRunAt      pgtype.Timestamp `json:"next_run_at"`
+}
+
+// =========================== END SCAN JOBS TABLE QUERIES ===========================
+// =========================== SCAN SCHEDULES TABLE QUERIES ===========================
+func (q *Queries) CreateScanSchedule(ctx context.Context, arg CreateScanScheduleParams) (ScanSchedule, error) {
+	row := q.db.QueryRow(ctx, createScanSchedule,
+		arg.ScheduleName,
+		arg.AgentID,
+		arg.IpRange,
+		arg.ScanType,
+		arg.CronExpression,
+		arg.NextRunAt,
+	)
+	var i ScanSchedule
+	err := row.Scan(
+		&i.ID,
+		&i.ScheduleName,
+		&i.AgentID,
+		&i.IpRange,
+		&i.ScanType,
+		&i.CronExpression,
+		&i.IsActive,
+		&i.LastRunAt,
+		&i.NextRunAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (username, password)
 VALUES ($1, $2)
@@ -203,12 +290,39 @@ func (q *Queries) DeleteAPIUser(ctx context.Context, id int64) error {
 	return err
 }
 
+const deleteAgent = `-- name: DeleteAgent :exec
+DELETE FROM agents WHERE id = $1
+`
+
+func (q *Queries) DeleteAgent(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteAgent, id)
+	return err
+}
+
 const deleteEventByID = `-- name: DeleteEventByID :exec
 DELETE FROM events WHERE id = $1
 `
 
 func (q *Queries) DeleteEventByID(ctx context.Context, id int64) error {
 	_, err := q.db.Exec(ctx, deleteEventByID, id)
+	return err
+}
+
+const deleteScanJob = `-- name: DeleteScanJob :exec
+DELETE FROM scan_jobs WHERE id = $1
+`
+
+func (q *Queries) DeleteScanJob(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteScanJob, id)
+	return err
+}
+
+const deleteScanSchedule = `-- name: DeleteScanSchedule :exec
+DELETE FROM scan_schedules WHERE id = $1
+`
+
+func (q *Queries) DeleteScanSchedule(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteScanSchedule, id)
 	return err
 }
 
@@ -240,6 +354,48 @@ func (q *Queries) GetAPIUserByNickname(ctx context.Context, nickname string) (Ap
 		&i.Nickname,
 		&i.Password,
 		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getAgent = `-- name: GetAgent :one
+SELECT id, agent_name, hostname, ip_address, status, last_heartbeat, capabilities, created_at, updated_at FROM agents WHERE id = $1
+`
+
+func (q *Queries) GetAgent(ctx context.Context, id int64) (Agent, error) {
+	row := q.db.QueryRow(ctx, getAgent, id)
+	var i Agent
+	err := row.Scan(
+		&i.ID,
+		&i.AgentName,
+		&i.Hostname,
+		&i.IpAddress,
+		&i.Status,
+		&i.LastHeartbeat,
+		&i.Capabilities,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getAgentByName = `-- name: GetAgentByName :one
+SELECT id, agent_name, hostname, ip_address, status, last_heartbeat, capabilities, created_at, updated_at FROM agents WHERE agent_name = $1
+`
+
+func (q *Queries) GetAgentByName(ctx context.Context, agentName string) (Agent, error) {
+	row := q.db.QueryRow(ctx, getAgentByName, agentName)
+	var i Agent
+	err := row.Scan(
+		&i.ID,
+		&i.AgentName,
+		&i.Hostname,
+		&i.IpAddress,
+		&i.Status,
+		&i.LastHeartbeat,
+		&i.Capabilities,
+		&i.CreatedAt,
+		&i.UpdatedAt,
 	)
 	return i, err
 }
@@ -731,6 +887,53 @@ func (q *Queries) GetScanHistory(ctx context.Context, id int64) (ScanHistory, er
 	return i, err
 }
 
+const getScanJob = `-- name: GetScanJob :one
+SELECT id, agent_id, ip_range, scan_type, status, scheduled_at, started_at, completed_at, scan_history_id, error_message, created_at, updated_at FROM scan_jobs WHERE id = $1
+`
+
+func (q *Queries) GetScanJob(ctx context.Context, id int64) (ScanJob, error) {
+	row := q.db.QueryRow(ctx, getScanJob, id)
+	var i ScanJob
+	err := row.Scan(
+		&i.ID,
+		&i.AgentID,
+		&i.IpRange,
+		&i.ScanType,
+		&i.Status,
+		&i.ScheduledAt,
+		&i.StartedAt,
+		&i.CompletedAt,
+		&i.ScanHistoryID,
+		&i.ErrorMessage,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getScanSchedule = `-- name: GetScanSchedule :one
+SELECT id, schedule_name, agent_id, ip_range, scan_type, cron_expression, is_active, last_run_at, next_run_at, created_at, updated_at FROM scan_schedules WHERE id = $1
+`
+
+func (q *Queries) GetScanSchedule(ctx context.Context, id int64) (ScanSchedule, error) {
+	row := q.db.QueryRow(ctx, getScanSchedule, id)
+	var i ScanSchedule
+	err := row.Scan(
+		&i.ID,
+		&i.ScheduleName,
+		&i.AgentID,
+		&i.IpRange,
+		&i.ScanType,
+		&i.CronExpression,
+		&i.IsActive,
+		&i.LastRunAt,
+		&i.NextRunAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getScanStats = `-- name: GetScanStats :one
 SELECT
     COUNT(*) as total_scans,
@@ -877,6 +1080,121 @@ func (q *Queries) ListAPIUsers(ctx context.Context) ([]ListAPIUsersRow, error) {
 	return items, nil
 }
 
+const listActiveAgents = `-- name: ListActiveAgents :many
+SELECT id, agent_name, hostname, ip_address, status, last_heartbeat, capabilities, created_at, updated_at FROM agents
+WHERE status = 'online'
+ORDER BY agent_name ASC
+`
+
+func (q *Queries) ListActiveAgents(ctx context.Context) ([]Agent, error) {
+	rows, err := q.db.Query(ctx, listActiveAgents)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Agent
+	for rows.Next() {
+		var i Agent
+		if err := rows.Scan(
+			&i.ID,
+			&i.AgentName,
+			&i.Hostname,
+			&i.IpAddress,
+			&i.Status,
+			&i.LastHeartbeat,
+			&i.Capabilities,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listActiveSchedules = `-- name: ListActiveSchedules :many
+SELECT id, schedule_name, agent_id, ip_range, scan_type, cron_expression, is_active, last_run_at, next_run_at, created_at, updated_at FROM scan_schedules
+WHERE is_active = true
+ORDER BY next_run_at ASC
+`
+
+func (q *Queries) ListActiveSchedules(ctx context.Context) ([]ScanSchedule, error) {
+	rows, err := q.db.Query(ctx, listActiveSchedules)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanSchedule
+	for rows.Next() {
+		var i ScanSchedule
+		if err := rows.Scan(
+			&i.ID,
+			&i.ScheduleName,
+			&i.AgentID,
+			&i.IpRange,
+			&i.ScanType,
+			&i.CronExpression,
+			&i.IsActive,
+			&i.LastRunAt,
+			&i.NextRunAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAgents = `-- name: ListAgents :many
+SELECT id, agent_name, hostname, ip_address, status, last_heartbeat, capabilities, created_at, updated_at FROM agents
+ORDER BY agent_name ASC
+LIMIT $1 OFFSET $2
+`
+
+type ListAgentsParams struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+func (q *Queries) ListAgents(ctx context.Context, arg ListAgentsParams) ([]Agent, error) {
+	rows, err := q.db.Query(ctx, listAgents, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Agent
+	for rows.Next() {
+		var i Agent
+		if err := rows.Scan(
+			&i.ID,
+			&i.AgentName,
+			&i.Hostname,
+			&i.IpAddress,
+			&i.Status,
+			&i.LastHeartbeat,
+			&i.Capabilities,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listEvents = `-- name: ListEvents :many
 SELECT id, type, source, device_id, vuln_code, payload, created_at
 FROM events
@@ -959,6 +1277,92 @@ func (q *Queries) ListEventsByType(ctx context.Context, arg ListEventsByTypePara
 	return items, nil
 }
 
+const listJobsForAgent = `-- name: ListJobsForAgent :many
+SELECT id, agent_id, ip_range, scan_type, status, scheduled_at, started_at, completed_at, scan_history_id, error_message, created_at, updated_at FROM scan_jobs
+WHERE agent_id = $1
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3
+`
+
+type ListJobsForAgentParams struct {
+	AgentID pgtype.Int8 `json:"agent_id"`
+	Limit   int32       `json:"limit"`
+	Offset  int32       `json:"offset"`
+}
+
+func (q *Queries) ListJobsForAgent(ctx context.Context, arg ListJobsForAgentParams) ([]ScanJob, error) {
+	rows, err := q.db.Query(ctx, listJobsForAgent, arg.AgentID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanJob
+	for rows.Next() {
+		var i ScanJob
+		if err := rows.Scan(
+			&i.ID,
+			&i.AgentID,
+			&i.IpRange,
+			&i.ScanType,
+			&i.Status,
+			&i.ScheduledAt,
+			&i.StartedAt,
+			&i.CompletedAt,
+			&i.ScanHistoryID,
+			&i.ErrorMessage,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPendingJobs = `-- name: ListPendingJobs :many
+SELECT id, agent_id, ip_range, scan_type, status, scheduled_at, started_at, completed_at, scan_history_id, error_message, created_at, updated_at FROM scan_jobs
+WHERE status = 'pending' AND (scheduled_at IS NULL OR scheduled_at <= NOW())
+ORDER BY created_at ASC
+LIMIT $1
+`
+
+func (q *Queries) ListPendingJobs(ctx context.Context, limit int32) ([]ScanJob, error) {
+	rows, err := q.db.Query(ctx, listPendingJobs, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanJob
+	for rows.Next() {
+		var i ScanJob
+		if err := rows.Scan(
+			&i.ID,
+			&i.AgentID,
+			&i.IpRange,
+			&i.ScanType,
+			&i.Status,
+			&i.ScheduledAt,
+			&i.StartedAt,
+			&i.CompletedAt,
+			&i.ScanHistoryID,
+			&i.ErrorMessage,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listScanHistory = `-- name: ListScanHistory :many
 SELECT id, scan_name, scanner_source, total_hosts, new_devices, updated_devices, total_cves, status, scan_metadata, started_at, completed_at FROM scan_history
 ORDER BY started_at DESC
@@ -1002,6 +1406,138 @@ func (q *Queries) ListScanHistory(ctx context.Context, arg ListScanHistoryParams
 	return items, nil
 }
 
+const listScanJobs = `-- name: ListScanJobs :many
+SELECT id, agent_id, ip_range, scan_type, status, scheduled_at, started_at, completed_at, scan_history_id, error_message, created_at, updated_at FROM scan_jobs
+ORDER BY created_at DESC
+LIMIT $1 OFFSET $2
+`
+
+type ListScanJobsParams struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+func (q *Queries) ListScanJobs(ctx context.Context, arg ListScanJobsParams) ([]ScanJob, error) {
+	rows, err := q.db.Query(ctx, listScanJobs, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanJob
+	for rows.Next() {
+		var i ScanJob
+		if err := rows.Scan(
+			&i.ID,
+			&i.AgentID,
+			&i.IpRange,
+			&i.ScanType,
+			&i.Status,
+			&i.ScheduledAt,
+			&i.StartedAt,
+			&i.CompletedAt,
+			&i.ScanHistoryID,
+			&i.ErrorMessage,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listScanSchedules = `-- name: ListScanSchedules :many
+SELECT id, schedule_name, agent_id, ip_range, scan_type, cron_expression, is_active, last_run_at, next_run_at, created_at, updated_at FROM scan_schedules
+ORDER BY created_at DESC
+LIMIT $1 OFFSET $2
+`
+
+type ListScanSchedulesParams struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+func (q *Queries) ListScanSchedules(ctx context.Context, arg ListScanSchedulesParams) ([]ScanSchedule, error) {
+	rows, err := q.db.Query(ctx, listScanSchedules, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanSchedule
+	for rows.Next() {
+		var i ScanSchedule
+		if err := rows.Scan(
+			&i.ID,
+			&i.ScheduleName,
+			&i.AgentID,
+			&i.IpRange,
+			&i.ScanType,
+			&i.CronExpression,
+			&i.IsActive,
+			&i.LastRunAt,
+			&i.NextRunAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSchedulesForAgent = `-- name: ListSchedulesForAgent :many
+SELECT id, schedule_name, agent_id, ip_range, scan_type, cron_expression, is_active, last_run_at, next_run_at, created_at, updated_at FROM scan_schedules
+WHERE agent_id = $1
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3
+`
+
+type ListSchedulesForAgentParams struct {
+	AgentID pgtype.Int8 `json:"agent_id"`
+	Limit   int32       `json:"limit"`
+	Offset  int32       `json:"offset"`
+}
+
+func (q *Queries) ListSchedulesForAgent(ctx context.Context, arg ListSchedulesForAgentParams) ([]ScanSchedule, error) {
+	rows, err := q.db.Query(ctx, listSchedulesForAgent, arg.AgentID, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ScanSchedule
+	for rows.Next() {
+		var i ScanSchedule
+		if err := rows.Scan(
+			&i.ID,
+			&i.ScheduleName,
+			&i.AgentID,
+			&i.IpRange,
+			&i.ScanType,
+			&i.CronExpression,
+			&i.IsActive,
+			&i.LastRunAt,
+			&i.NextRunAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const makeAdmin = `-- name: MakeAdmin :one
 INSERT INTO admins (user_id, assigned_by)
 VALUES ($1, $2)
@@ -1023,6 +1559,54 @@ func (q *Queries) MakeAdmin(ctx context.Context, arg MakeAdminParams) (MakeAdmin
 	row := q.db.QueryRow(ctx, makeAdmin, arg.UserID, arg.AssignedBy)
 	var i MakeAdminRow
 	err := row.Scan(&i.UserID, &i.AssignedAt, &i.AssignedBy)
+	return i, err
+}
+
+const registerAgent = `-- name: RegisterAgent :one
+
+
+INSERT INTO agents (agent_name, hostname, ip_address, status, capabilities)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (agent_name)
+DO UPDATE SET
+    hostname = EXCLUDED.hostname,
+    ip_address = EXCLUDED.ip_address,
+    status = EXCLUDED.status,
+    capabilities = EXCLUDED.capabilities,
+    updated_at = NOW()
+RETURNING id, agent_name, hostname, ip_address, status, last_heartbeat, capabilities, created_at, updated_at
+`
+
+type RegisterAgentParams struct {
+	AgentName    string      `json:"agent_name"`
+	Hostname     pgtype.Text `json:"hostname"`
+	IpAddress    *netip.Addr `json:"ip_address"`
+	Status       string      `json:"status"`
+	Capabilities []byte      `json:"capabilities"`
+}
+
+// =========================== END SCAN HISTORY TABLE QUERIES ===========================
+// =========================== AGENTS TABLE QUERIES ===========================
+func (q *Queries) RegisterAgent(ctx context.Context, arg RegisterAgentParams) (Agent, error) {
+	row := q.db.QueryRow(ctx, registerAgent,
+		arg.AgentName,
+		arg.Hostname,
+		arg.IpAddress,
+		arg.Status,
+		arg.Capabilities,
+	)
+	var i Agent
+	err := row.Scan(
+		&i.ID,
+		&i.AgentName,
+		&i.Hostname,
+		&i.IpAddress,
+		&i.Status,
+		&i.LastHeartbeat,
+		&i.Capabilities,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
 	return i, err
 }
 
@@ -1087,6 +1671,38 @@ func (q *Queries) SearchCVEsByCPE(ctx context.Context, cpeMatches []string) ([]C
 	return items, nil
 }
 
+const updateAgentHeartbeat = `-- name: UpdateAgentHeartbeat :exec
+UPDATE agents
+SET last_heartbeat = NOW(), status = $2, updated_at = NOW()
+WHERE id = $1
+`
+
+type UpdateAgentHeartbeatParams struct {
+	ID     int64  `json:"id"`
+	Status string `json:"status"`
+}
+
+func (q *Queries) UpdateAgentHeartbeat(ctx context.Context, arg UpdateAgentHeartbeatParams) error {
+	_, err := q.db.Exec(ctx, updateAgentHeartbeat, arg.ID, arg.Status)
+	return err
+}
+
+const updateAgentStatus = `-- name: UpdateAgentStatus :exec
+UPDATE agents
+SET status = $2, updated_at = NOW()
+WHERE id = $1
+`
+
+type UpdateAgentStatusParams struct {
+	ID     int64  `json:"id"`
+	Status string `json:"status"`
+}
+
+func (q *Queries) UpdateAgentStatus(ctx context.Context, arg UpdateAgentStatusParams) error {
+	_, err := q.db.Exec(ctx, updateAgentStatus, arg.ID, arg.Status)
+	return err
+}
+
 const updateEventPayload = `-- name: UpdateEventPayload :one
 UPDATE events
 SET payload = $2
@@ -1112,6 +1728,57 @@ func (q *Queries) UpdateEventPayload(ctx context.Context, arg UpdateEventPayload
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const updateJobError = `-- name: UpdateJobError :exec
+UPDATE scan_jobs
+SET error_message = $2, status = 'failed', completed_at = NOW(), updated_at = NOW()
+WHERE id = $1
+`
+
+type UpdateJobErrorParams struct {
+	ID           int64       `json:"id"`
+	ErrorMessage pgtype.Text `json:"error_message"`
+}
+
+func (q *Queries) UpdateJobError(ctx context.Context, arg UpdateJobErrorParams) error {
+	_, err := q.db.Exec(ctx, updateJobError, arg.ID, arg.ErrorMessage)
+	return err
+}
+
+const updateJobStatus = `-- name: UpdateJobStatus :exec
+UPDATE scan_jobs
+SET status = $2, updated_at = NOW(),
+    started_at = CASE WHEN $2::VARCHAR = 'running' THEN NOW() ELSE started_at END,
+    completed_at = CASE WHEN $2::VARCHAR IN ('completed', 'failed') THEN NOW() ELSE completed_at END
+WHERE id = $1
+`
+
+type UpdateJobStatusParams struct {
+	ID     int64  `json:"id"`
+	Status string `json:"status"`
+}
+
+func (q *Queries) UpdateJobStatus(ctx context.Context, arg UpdateJobStatusParams) error {
+	_, err := q.db.Exec(ctx, updateJobStatus, arg.ID, arg.Status)
+	return err
+}
+
+const updateJobWithScanHistory = `-- name: UpdateJobWithScanHistory :exec
+UPDATE scan_jobs
+SET scan_history_id = $2, status = $3, completed_at = NOW(), updated_at = NOW()
+WHERE id = $1
+`
+
+type UpdateJobWithScanHistoryParams struct {
+	ID            int64       `json:"id"`
+	ScanHistoryID pgtype.Int8 `json:"scan_history_id"`
+	Status        string      `json:"status"`
+}
+
+func (q *Queries) UpdateJobWithScanHistory(ctx context.Context, arg UpdateJobWithScanHistoryParams) error {
+	_, err := q.db.Exec(ctx, updateJobWithScanHistory, arg.ID, arg.ScanHistoryID, arg.Status)
+	return err
 }
 
 const updateScanHistoryProgress = `-- name: UpdateScanHistoryProgress :exec
@@ -1144,6 +1811,38 @@ func (q *Queries) UpdateScanHistoryProgress(ctx context.Context, arg UpdateScanH
 		arg.TotalCves,
 		arg.Status,
 	)
+	return err
+}
+
+const updateScheduleNextRun = `-- name: UpdateScheduleNextRun :exec
+UPDATE scan_schedules
+SET last_run_at = NOW(), next_run_at = $2, updated_at = NOW()
+WHERE id = $1
+`
+
+type UpdateScheduleNextRunParams struct {
+	ID        int64            `json:"id"`
+	NextRunAt pgtype.Timestamp `json:"next_run_at"`
+}
+
+func (q *Queries) UpdateScheduleNextRun(ctx context.Context, arg UpdateScheduleNextRunParams) error {
+	_, err := q.db.Exec(ctx, updateScheduleNextRun, arg.ID, arg.NextRunAt)
+	return err
+}
+
+const updateScheduleStatus = `-- name: UpdateScheduleStatus :exec
+UPDATE scan_schedules
+SET is_active = $2, updated_at = NOW()
+WHERE id = $1
+`
+
+type UpdateScheduleStatusParams struct {
+	ID       int64 `json:"id"`
+	IsActive bool  `json:"is_active"`
+}
+
+func (q *Queries) UpdateScheduleStatus(ctx context.Context, arg UpdateScheduleStatusParams) error {
+	_, err := q.db.Exec(ctx, updateScheduleStatus, arg.ID, arg.IsActive)
 	return err
 }
 

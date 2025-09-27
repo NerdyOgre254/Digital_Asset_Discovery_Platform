@@ -33,6 +33,7 @@ services:
       - auth
       - status
       - scan
+      - agent
     networks: [web]
 
   status:
@@ -108,6 +109,19 @@ services:
     develop:
       watch:
         - path: ./apis/scan/
+          action: rebuild
+    networks: [web]
+
+  agent:
+    build:
+      context: ./apis
+      args: { SERVICE: agent }
+    environment:
+      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
+    develop:
+      watch:
+        - path: ./apis/agent/
           action: rebuild
     networks: [web]
 
