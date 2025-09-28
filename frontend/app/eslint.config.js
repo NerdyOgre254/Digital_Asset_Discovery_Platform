@@ -52,6 +52,7 @@ module.exports = [
         // React Native specific
         __DEV__: "readonly",
         HermesInternal: "readonly",
+        WebSocket: "readonly",
       },
     },
 

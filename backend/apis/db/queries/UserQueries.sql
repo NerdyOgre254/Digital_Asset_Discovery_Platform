@@ -311,6 +311,13 @@ SET status = 'offline', updated_at = NOW()
 WHERE status = 'online'
   AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds');
 
+-- name: GetAndUpdateStaleAgentsOffline :many
+UPDATE agents
+SET status = 'offline', updated_at = NOW()
+WHERE status = 'online'
+  AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds')
+RETURNING id, agent_name;
+
 -- name: DeleteAgent :exec
 DELETE FROM agents WHERE id = $1;
 

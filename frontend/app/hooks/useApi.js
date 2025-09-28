@@ -212,7 +212,7 @@ export const createDatabase = async (username, password) => {
 
 export const useAgents = () => {
   return useSWR("/agent/list", fetcherWithAuth, {
-    refreshInterval: 30000,
+    refreshInterval: 0, // Disable polling - use websockets instead
     revalidateOnFocus: true,
     errorRetryCount: 3,
     errorRetryInterval: 5000,
@@ -221,7 +221,7 @@ export const useAgents = () => {
 
 export const useScanJobs = () => {
   return useSWR("/agent/jobs", fetcherWithAuth, {
-    refreshInterval: 5000, // More frequent for active job monitoring
+    refreshInterval: 0, // Disable polling - use websockets instead
     revalidateOnFocus: true,
     errorRetryCount: 3,
     errorRetryInterval: 5000,
@@ -230,7 +230,7 @@ export const useScanJobs = () => {
 
 export const usePendingJobs = () => {
   return useSWR("/agent/jobs/pending", fetcherWithAuth, {
-    refreshInterval: 5000, // Frequent polling for pending jobs
+    refreshInterval: 0, // Disable polling - use websockets instead
     revalidateOnFocus: true,
     errorRetryCount: 3,
     errorRetryInterval: 5000,
