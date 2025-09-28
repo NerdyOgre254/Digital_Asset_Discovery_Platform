@@ -53,7 +53,7 @@ const AssetList = () => {
   };
 
   //event handler for clicking asset dropdown
-  const handleAssetClick = async (asset, index) => {
+  const handleAssetClick = async (asset) => {
     const assetId = asset.id;
     if (selectedAsset === assetId) {
       setSelectedAsset(null);

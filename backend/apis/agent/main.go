@@ -336,10 +336,12 @@ func (s *Server) registerAgent(c fiber.Ctx) error {
 	return c.JSON(agent)
 }
 
-var upgrader = websocket.FastHTTPUpgrader{
-	CheckOrigin: func(ctx *fasthttp.RequestCtx) bool {
-		return true // Allow all origins for now
-	},
+func getUpgrader() websocket.FastHTTPUpgrader {
+	return websocket.FastHTTPUpgrader{
+		CheckOrigin: func(ctx *fasthttp.RequestCtx) bool {
+			return true // Allow all origins for now
+		},
+	}
 }
 
 // WebSocket handler for agent connections.
@@ -359,6 +361,7 @@ func (s *Server) handleWebSocketUpgrade(c fiber.Ctx) error {
 	}
 
 	// Upgrade the connection
+	upgrader := getUpgrader()
 	err = upgrader.Upgrade(c.RequestCtx(), func(conn *websocket.Conn) {
 		defer conn.Close()
 
@@ -407,6 +410,7 @@ func (s *Server) handleWebSocketUpgrade(c fiber.Ctx) error {
 // Frontend WebSocket handler.
 func (s *Server) handleFrontendWebSocket(c fiber.Ctx) error {
 	// Upgrade the connection
+	upgrader := getUpgrader()
 	err := upgrader.Upgrade(c.RequestCtx(), func(conn *websocket.Conn) {
 		defer conn.Close()
 
@@ -437,7 +441,7 @@ func (s *Server) handleFrontendWebSocket(c fiber.Ctx) error {
 }
 
 // Write pump for frontend connections.
-func (fc *FrontendConnection) writePump(s *Server) {
+func (fc *FrontendConnection) writePump(_ *Server) {
 	defer func() {
 		fc.mu.Lock()
 		if !fc.closed {
@@ -447,25 +451,15 @@ func (fc *FrontendConnection) writePump(s *Server) {
 		fc.mu.Unlock()
 	}()
 
-	for {
-		select {
-		case message, ok := <-fc.Send:
-			fc.mu.Lock()
-			if fc.closed {
-				fc.mu.Unlock()
-				return
-			}
-
-			if !ok {
-				_ = fc.Connection.WriteMessage(websocket.CloseMessage, []byte{})
-				fc.closed = true
-				fc.mu.Unlock()
-				return
-			}
-
-			_ = fc.Connection.WriteMessage(websocket.TextMessage, message)
+	for message := range fc.Send {
+		fc.mu.Lock()
+		if fc.closed {
 			fc.mu.Unlock()
+			return
 		}
+
+		_ = fc.Connection.WriteMessage(websocket.TextMessage, message)
+		fc.mu.Unlock()
 	}
 }
 
@@ -507,25 +501,15 @@ func (ac *AgentConnection) writePump() {
 		ac.mu.Unlock()
 	}()
 
-	for {
-		select {
-		case message, ok := <-ac.Send:
-			ac.mu.Lock()
-			if ac.closed {
-				ac.mu.Unlock()
-				return
-			}
-
-			if !ok {
-				_ = ac.Connection.WriteMessage(websocket.CloseMessage, []byte{})
-				ac.closed = true
-				ac.mu.Unlock()
-				return
-			}
-
-			_ = ac.Connection.WriteMessage(websocket.TextMessage, message)
+	for message := range ac.Send {
+		ac.mu.Lock()
+		if ac.closed {
 			ac.mu.Unlock()
+			return
 		}
+
+		_ = ac.Connection.WriteMessage(websocket.TextMessage, message)
+		ac.mu.Unlock()
 	}
 }
 

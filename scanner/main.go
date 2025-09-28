@@ -238,7 +238,7 @@ func (ws *WebSocketClient) Disconnect() {
 			Type: MessageTypeShutdown,
 		}
 		msgBytes, _ := json.Marshal(shutdownMsg)
-		ws.conn.WriteMessage(websocket.TextMessage, msgBytes)
+		_ = ws.conn.WriteMessage(websocket.TextMessage, msgBytes)
 
 		ws.conn.Close()
 		ws.connected = false
@@ -388,17 +388,13 @@ func (ws *WebSocketClient) StartReconnectionLoop(ctx context.Context) {
 
 // Global status tracking
 var (
-	currentStatus = "online"
-	statusMutex   sync.RWMutex
-	currentJobID  int64
+	statusMutex sync.RWMutex
 )
 
 // Helper functions for status management
 func setStatus(status string, jobID int64, wsClient *WebSocketClient) {
 	statusMutex.Lock()
 	defer statusMutex.Unlock()
-	currentStatus = status
-	currentJobID = jobID
 
 	// Send real-time status update via WebSocket
 	if wsClient != nil {
@@ -406,14 +402,6 @@ func setStatus(status string, jobID int64, wsClient *WebSocketClient) {
 	}
 }
 
-func getStatus() (string, int64) {
-	statusMutex.RLock()
-	defer statusMutex.RUnlock()
-	if currentJobID > 0 {
-		return fmt.Sprintf("scanning: job %d", currentJobID), currentJobID
-	}
-	return currentStatus, currentJobID
-}
 
 type Agent struct {
 	ID        int64  `json:"id"`
@@ -514,11 +502,6 @@ func authenticate(hostname, nickname, key string) (string, error) {
 }
 
 // Extract CPE string from nmap output format
-func extractCPE(cpeString string) string {
-	// Remove "CPE: " prefix if present
-	cpe := strings.TrimPrefix(cpeString, "CPE: ")
-	return cpe
-}
 
 // Convert CPE to CPE 2.3 format for NIST NVD API
 func normalizeCPE(cpe string) string {
@@ -1069,7 +1052,10 @@ func main() {
 	var err error
 	var config Config
 	if _, err := os.Stat("settings.toml"); os.IsNotExist(err) {
-		_, err = os.Create("settings.toml")
+		file, err := os.Create("settings.toml")
+		if err == nil {
+			file.Close()
+		}
 	}
 	if err != nil {
 		log.Fatalf("Error creating settings.toml: %s", err.Error())
@@ -1094,15 +1080,15 @@ func main() {
 	}
 	if config.Hostname == "" {
 		fmt.Print("Enter hostname/url of backend server (with http/s://): ")
-		fmt.Scanln(&config.Hostname)
+		_, _ = fmt.Scanln(&config.Hostname)
 	}
 	if config.APINickname == "" {
 		fmt.Print("Enter API nickname: ")
-		fmt.Scanln(&config.APINickname)
+		_, _ = fmt.Scanln(&config.APINickname)
 	}
 	if config.APIKey == "" {
 		fmt.Print("Enter API key: ")
-		fmt.Scanln(&config.APIKey)
+		_, _ = fmt.Scanln(&config.APIKey)
 	}
 	if len(os.Args) > 1 {
 		networkRange = os.Args[1]
@@ -1223,12 +1209,12 @@ func main() {
 				// Execute scan for this job
 				if err := executeScanJob(config, job, token, wsClient); err != nil {
 					log.Printf("Job %d failed: %s", job.ID, err.Error())
-					updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "failed")
+					_ = updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "failed")
 					// Reset status to online on error
 					setStatus("online", 0, wsClient)
 				} else {
 					fmt.Printf("Job %d completed successfully\n", job.ID)
-					updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "completed")
+					_ = updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "completed")
 				}
 			}
 		}

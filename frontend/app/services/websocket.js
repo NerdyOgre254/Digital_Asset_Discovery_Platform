@@ -55,13 +55,13 @@ class WebSocketService {
           if (message.type && message.data !== undefined) {
             this.notifyListeners(message.type, message.data);
           }
-        } catch (error) {
-          console.error("Failed to parse WebSocket message:", error);
+        } catch {
+          // WebSocket parsing failed silently
         }
       };
 
-      this.websocket.onerror = (error) => {
-        console.error("WebSocket connection error:", error);
+      this.websocket.onerror = () => {
+        // WebSocket connection error occurred
         this.isConnecting = false;
       };
 
@@ -79,8 +79,8 @@ class WebSocketService {
           this.handleConnectionError();
         }
       };
-    } catch (error) {
-      console.error("Failed to create WebSocket connection:", error);
+    } catch {
+      // Failed to create WebSocket connection
       this.isConnecting = false;
       this.handleConnectionError();
     }
@@ -102,7 +102,7 @@ class WebSocketService {
       // Exponential backoff
       this.reconnectDelay = Math.min(this.reconnectDelay * 2, 30000);
     } else {
-      console.error("Max reconnection attempts reached for WebSocket");
+      // Max reconnection attempts reached for WebSocket
       this.notifyListeners("connection_failed", {
         message: "Failed to establish WebSocket connection",
       });
@@ -128,9 +128,7 @@ class WebSocketService {
 
       // If no heartbeat for 45 seconds, consider connection stale
       if (timeSinceLastHeartbeat > 45000) {
-        console.warn(
-          "WebSocket heartbeat timeout detected, triggering reconnection"
-        );
+        // WebSocket heartbeat timeout detected, triggering reconnection
         this.handleConnectionError();
       }
     }, 15000); // Check every 15 seconds
@@ -188,8 +186,8 @@ class WebSocketService {
             _wsEventId: `${eventType}_${Date.now()}_${Math.random()}`,
           };
           callback(enhancedData);
-        } catch (error) {
-          console.error("Error in WebSocket callback:", error);
+        } catch {
+          // Error in WebSocket callback
         }
       });
     }
