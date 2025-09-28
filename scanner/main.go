@@ -2,8 +2,10 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"encoding/xml"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -13,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pelletier/go-toml/v2"
@@ -146,10 +149,95 @@ type APIScan struct {
 	Metadata   map[string]interface{} `json:"metadata,omitempty"`
 }
 
+// Job-related structs for headless mode
+type ScanJob struct {
+	ID       int64  `json:"id"`
+	IPRange  string `json:"ip_range"`
+	ScanType string `json:"scan_type"`
+	Status   string `json:"status"`
+}
+
+// Global status tracking
+var (
+	currentStatus = "online"
+	statusMutex   sync.RWMutex
+	currentJobID  int64
+)
+
+// Helper functions for status management
+func setStatus(status string, jobID int64) {
+	statusMutex.Lock()
+	defer statusMutex.Unlock()
+	currentStatus = status
+	currentJobID = jobID
+}
+
+func getStatus() (string, int64) {
+	statusMutex.RLock()
+	defer statusMutex.RUnlock()
+	if currentJobID > 0 {
+		return fmt.Sprintf("scanning: job %d", currentJobID), currentJobID
+	}
+	return currentStatus, currentJobID
+}
+
+type Agent struct {
+	ID        int64  `json:"id"`
+	AgentName string `json:"agent_name"`
+	Hostname  string `json:"hostname"`
+	IPAddress string `json:"ip_address"`
+	Status    string `json:"status"`
+}
+
 // Potential fix for windows ip mapping issues
 func maskToCIDR(mask net.IPMask) int {
 	ones, _ := mask.Size()
 	return ones
+}
+
+// Convert IP range format (192.168.0.1-192.168.0.255) to CIDR format (192.168.0.0/24)
+// Windows nmap doesn't properly handle the range format
+func convertRangeToCIDR(ipRange string) string {
+	// Check if it's already in CIDR format
+	if strings.Contains(ipRange, "/") {
+		return ipRange
+	}
+
+	// Check if it's in range format (x.x.x.x-x.x.x.x)
+	if strings.Contains(ipRange, "-") {
+		parts := strings.Split(ipRange, "-")
+		if len(parts) == 2 {
+			startIP := strings.TrimSpace(parts[0])
+			endIP := strings.TrimSpace(parts[1])
+
+			// Parse the IPs
+			start := net.ParseIP(startIP)
+			end := net.ParseIP(endIP)
+
+			if start != nil && end != nil {
+				// For common patterns like 192.168.0.1-192.168.0.255, convert to 192.168.0.0/24
+				if start.To4() != nil && end.To4() != nil {
+					startBytes := start.To4()
+					endBytes := end.To4()
+
+					// Check if it's a full /24 range (x.x.x.1 to x.x.x.255)
+					if startBytes[3] == 1 && endBytes[3] == 255 &&
+						startBytes[0] == endBytes[0] && startBytes[1] == endBytes[1] && startBytes[2] == endBytes[2] {
+						return fmt.Sprintf("%d.%d.%d.0/24", startBytes[0], startBytes[1], startBytes[2])
+					}
+
+					// Check if it's a full /16 range (x.x.0.1 to x.x.255.255)
+					if startBytes[2] == 0 && startBytes[3] == 1 && endBytes[2] == 255 && endBytes[3] == 255 &&
+						startBytes[0] == endBytes[0] && startBytes[1] == endBytes[1] {
+						return fmt.Sprintf("%d.%d.0.0/16", startBytes[0], startBytes[1])
+					}
+				}
+			}
+		}
+	}
+
+	// If we can't convert it, return the original
+	return ipRange
 }
 
 func verifyCIDR(input string) bool {
@@ -345,6 +433,63 @@ func getCVEsForCPE(cpe string) ([]CVE, error) {
 	return nil, fmt.Errorf("unexpected error in CVE API retry loop")
 }
 
+// processHost converts an nmap Host to APIHost and performs CVE lookup
+func processHost(h Host) APIHost {
+	var host APIHost
+	var cpes []string
+
+	// Extract addresses
+	for _, a := range h.Addresses {
+		switch a.Type {
+		case "ipv4":
+			host.IPv4 = a.Addr
+		case "ipv6":
+			host.IPv6 = a.Addr
+		case "mac":
+			host.MAC = a.Addr
+		}
+	}
+
+	// Extract hostnames
+	for _, hostname := range h.Hostnames {
+		host.Hostname = hostname.Name
+		break // Use first hostname
+	}
+
+	// Extract OS info
+	if len(h.OS.Matches) > 0 {
+		host.OS = h.OS.Matches[0].Name
+		// Add OS-level CPEs
+		cpes = append(cpes, h.OS.Matches[0].CPE...)
+	}
+
+	// Extract service CPEs from ports
+	for _, p := range h.Ports {
+		if p.State.State == "open" {
+			// service-level CPEs
+			cpes = append(cpes, p.Service.CPE...)
+		}
+	}
+
+	// Lookup CVEs if we have CPEs
+	if len(cpes) > 0 {
+		log.Printf("Processing host %s with %d CPEs", host.IPv4, len(cpes))
+		lookupCVEsForHost(&host, cpes)
+
+		// Add delay between processing hosts to prevent API rate limiting
+		// Only add delay if we found CVEs
+		if len(host.CVEs) > 0 {
+			log.Printf("Host %s processed, waiting 3 seconds before next host", host.IPv4)
+			time.Sleep(3 * time.Second)
+		}
+	} else {
+		log.Printf("Host %s has no CPEs to check for CVEs", host.IPv4)
+	}
+
+	log.Printf("Adding host to submission: IPv4=%s, MAC=%s, CVE count=%d", host.IPv4, host.MAC, len(host.CVEs))
+	return host
+}
+
 // Lookup CVEs for all CPEs found in a host
 func lookupCVEsForHost(host *APIHost, cpes []string) {
 	var allCVEs []CVE
@@ -407,6 +552,7 @@ type Config struct {
 	Scantype    string
 	APINickname string
 	APIKey      string
+	Headless    bool // New field for headless mode
 }
 
 /*
@@ -456,6 +602,315 @@ func getNetworkRange() (string, error) {
 	return "", fmt.Errorf("PINGTEST failed: no active network adapter could reach google.com")
 }
 
+// Register agent with the backend server
+func registerAgent(hostname, nickname, key string) error {
+	agentData := map[string]interface{}{
+		"agent_name": nickname,
+		"hostname":   getHostname(),
+		"ip_address": getLocalIP(),
+	}
+
+	jsonData, _ := json.Marshal(agentData)
+	req, err := http.NewRequest("POST", hostname+"/agent/register", bytes.NewReader(jsonData))
+	if err != nil {
+		return err
+	}
+
+	req.Header.Add("Content-Type", "application/json")
+
+	// Get auth token first
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return err
+	}
+
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("failed to register agent: %s", string(body))
+	}
+
+	return nil
+}
+
+// Send heartbeat to the backend server
+func sendHeartbeat(hostname, nickname, key, status string) error {
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return err
+	}
+
+	statusData := map[string]string{
+		"status":     status,
+		"agent_name": nickname,
+	}
+	jsonData, _ := json.Marshal(statusData)
+
+	req, err := http.NewRequest("POST", hostname+"/agent/heartbeat", bytes.NewReader(jsonData))
+	if err != nil {
+		return err
+	}
+
+	req.Header.Add("Content-Type", "application/json")
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	return nil
+}
+
+// Start heartbeat goroutine that runs independently
+func startHeartbeatRoutine(ctx context.Context, config Config) {
+	ticker := time.NewTicker(30 * time.Second) // Send heartbeat every 30 seconds
+	defer ticker.Stop()
+
+	log.Println("Starting heartbeat routine - sending heartbeat every 30 seconds")
+
+	for {
+		select {
+		case <-ctx.Done():
+			log.Println("Heartbeat routine stopping due to context cancellation")
+			return
+		case <-ticker.C:
+			status, _ := getStatus()
+			if err := sendHeartbeat(config.Hostname, config.APINickname, config.APIKey, status); err != nil {
+				log.Printf("Failed to send heartbeat: %s", err.Error())
+			} else {
+				log.Printf("Heartbeat sent with status: %s", status)
+			}
+		}
+	}
+}
+
+// Fetch pending jobs from the backend server
+func fetchPendingJobs(hostname, nickname, key string) ([]ScanJob, error) {
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", hostname+"/agent/jobs/pending?limit=1", nil)
+	if err != nil {
+		return nil, err
+	}
+
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != 200 {
+		return []ScanJob{}, nil // No jobs available
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var jobs []ScanJob
+	err = json.Unmarshal(body, &jobs)
+	if err != nil {
+		return nil, err
+	}
+
+	return jobs, nil
+}
+
+// Update job status
+func updateJobStatus(hostname, nickname, key string, jobID int64, status string) error {
+	token, err := authenticate(hostname, nickname, key)
+	if err != nil {
+		return err
+	}
+
+	statusData := map[string]string{"status": status}
+	jsonData, _ := json.Marshal(statusData)
+
+	req, err := http.NewRequest("PUT", fmt.Sprintf("%s/agent/job/%d/status", hostname, jobID), bytes.NewReader(jsonData))
+	if err != nil {
+		return err
+	}
+
+	req.Header.Add("Content-Type", "application/json")
+	req.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	return nil
+}
+
+// Helper functions
+func getHostname() string {
+	hostname, err := os.Hostname()
+	if err != nil {
+		return "unknown"
+	}
+	return hostname
+}
+
+func getLocalIP() string {
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return ""
+	}
+
+	for _, addr := range addrs {
+		if ipnet, ok := addr.(*net.IPNet); ok && !ipnet.IP.IsLoopback() {
+			if ipnet.IP.To4() != nil {
+				return ipnet.IP.String()
+			}
+		}
+	}
+	return ""
+}
+
+// executeScanJob performs a scan for a specific job
+func executeScanJob(config Config, job ScanJob, token string) error {
+	fmt.Printf("Executing scan job %d on range %s\n", job.ID, job.IPRange)
+
+	// Set status to scanning
+	setStatus("scanning", job.ID)
+
+	// Convert range format to CIDR format for Windows compatibility
+	cidrRange := convertRangeToCIDR(job.IPRange)
+	if cidrRange != job.IPRange {
+		log.Printf("Converted IP range %s to CIDR format %s", job.IPRange, cidrRange)
+	}
+
+	// Execute nmap scan
+	cmd := exec.Command(
+		"nmap",
+		job.ScanType,
+		"-oX", "-", // XML output to stdout
+		cidrRange,
+	)
+
+	log.Printf("Executing nmap command: %v", cmd.Args)
+	start := time.Now()
+	xmlOut, err := cmd.CombinedOutput()
+	duration := time.Since(start)
+	log.Printf("Nmap completed in %v, output length: %d bytes", duration, len(xmlOut))
+	if err != nil && strings.Contains(strings.ToLower(string(xmlOut)), "unprivileged") {
+		fmt.Println("Lacking privileges, retrying with --unprivileged")
+		cmd := exec.Command(
+			"nmap",
+			"--unprivileged",
+			job.ScanType,
+			"-oX", "-",
+			cidrRange,
+		)
+		xmlOut, err = cmd.CombinedOutput()
+	}
+
+	if err != nil {
+		log.Printf("Nmap error: %v", err)
+		log.Printf("Nmap output: %s", string(xmlOut))
+		return fmt.Errorf("nmap scan failed: %s", err)
+	}
+
+	previewLen := len(xmlOut)
+	if previewLen > 500 {
+		previewLen = 500
+	}
+	log.Printf("Nmap XML output preview (first %d chars): %s", previewLen, string(xmlOut[:previewLen]))
+
+	// Parse XML results
+	var scan NmapRun
+	if err := xml.Unmarshal(xmlOut, &scan); err != nil {
+		return fmt.Errorf("failed to parse XML: %s", err)
+	}
+
+	log.Printf("Parsed %d hosts from nmap output", len(scan.Hosts))
+
+	// Convert to API format
+	var apiScan APIScan
+	apiScan.ScanName = fmt.Sprintf("Agent Job %d - %s", job.ID, time.Now().Format("2006-01-02 15:04:05"))
+	apiScan.Source = fmt.Sprintf("Agent %s", config.APINickname)
+	apiScan.Metadata = map[string]interface{}{
+		"job_id":          job.ID,
+		"scan_start_time": time.Now().Format(time.RFC3339),
+		"ip_range":        job.IPRange,
+		"scan_type":       job.ScanType,
+	}
+
+	// Process hosts
+	for _, h := range scan.Hosts {
+		host := processHost(h)
+		apiScan.Hosts = append(apiScan.Hosts, host)
+	}
+
+	// Submit scan results
+	jsonOut, err := json.MarshalIndent(apiScan, "", "  ")
+	if err != nil {
+		return fmt.Errorf("failed to marshal JSON: %s", err)
+	}
+
+	request, err := http.NewRequest("POST", config.Hostname+"/scan/submitscan", bytes.NewReader(jsonOut))
+	if err != nil {
+		return fmt.Errorf("failed to create request: %s", err)
+	}
+
+	request.Header.Add("Content-Type", "application/json")
+	request.AddCookie(&http.Cookie{
+		Name:  "auth",
+		Value: token,
+	})
+
+	httpClient := &http.Client{}
+	response, err := httpClient.Do(request)
+	if err != nil {
+		return fmt.Errorf("failed to submit scan: %s", err)
+	}
+	defer response.Body.Close()
+
+	if response.StatusCode != 200 {
+		body, _ := io.ReadAll(response.Body)
+		return fmt.Errorf("server rejected scan: %s - %s", response.Status, string(body))
+	}
+
+	fmt.Printf("Job %d scan results submitted successfully\n", job.ID)
+
+	// Reset status to online after completing scan
+	setStatus("online", 0)
+
+	return nil
+}
+
 /*
 MAIN: CALLS NETWORK RANGE OR ACCEPTS IP RANGE AS AN ARGUMENT
 
@@ -463,6 +918,9 @@ TO REFRACTOR: ADD SETTINGS SCAN AND CREATION TO SEPERATE FUNCTION
 CURRENT FORM LOOKS TERRIBLE
 */
 func main() {
+	// Parse command line flags
+	var headless = flag.Bool("headless", false, "Run in headless agent mode")
+	flag.Parse()
 
 	var networkRange string
 	var err error
@@ -540,7 +998,7 @@ func main() {
 		}
 	}
 	if config.Timeout == "" {
-		config.Timeout = "60s"
+		config.Timeout = "300s"
 	}
 	if config.Retries == "" {
 		config.Retries = "1"
@@ -565,6 +1023,61 @@ func main() {
 		log.Fatalf("Authentication failed: %s", err.Error())
 	}
 	fmt.Println("Authentication successful")
+
+	// Check if running in headless mode
+	if *headless {
+		fmt.Println("Running in headless agent mode...")
+
+		// Register agent with server
+		err := registerAgent(config.Hostname, config.APINickname, config.APIKey)
+		if err != nil {
+			log.Fatalf("Failed to register agent: %s", err.Error())
+		}
+		fmt.Println("Agent registered successfully")
+
+		// Start heartbeat goroutine
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		go startHeartbeatRoutine(ctx, config)
+
+		// Start polling loop for jobs
+		ticker := time.NewTicker(30 * time.Second) // Poll every 30 seconds for jobs
+		defer ticker.Stop()
+
+		for {
+			select {
+			case <-ticker.C:
+				// Fetch pending jobs
+				jobs, err := fetchPendingJobs(config.Hostname, config.APINickname, config.APIKey)
+				if err != nil {
+					log.Printf("Failed to fetch jobs: %s", err.Error())
+					continue
+				}
+
+				// Process each job
+				for _, job := range jobs {
+					fmt.Printf("Processing job %d: %s\n", job.ID, job.IPRange)
+
+					// Update job status to running
+					if err := updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "running"); err != nil {
+						log.Printf("Failed to update job status: %s", err.Error())
+						continue
+					}
+
+					// Execute scan for this job
+					if err := executeScanJob(config, job, token); err != nil {
+						log.Printf("Job %d failed: %s", job.ID, err.Error())
+						updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "failed")
+						// Reset status to online on error
+						setStatus("online", 0)
+					} else {
+						fmt.Printf("Job %d completed successfully\n", job.ID)
+						updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "completed")
+					}
+				}
+			}
+		}
+	}
 
 	// BEGIN SCAN WITH TIMESTAMP, SOME SCANS CAN BE LONG
 	scanStartTime := time.Now()
@@ -621,57 +1134,7 @@ func main() {
 	}
 
 	for _, h := range scan.Hosts {
-		var host APIHost
-		var cpes []string
-
-		// Addresses
-		for _, a := range h.Addresses {
-			switch a.Type {
-			case "ipv4":
-				host.IPv4 = a.Addr
-			case "ipv6":
-				host.IPv6 = a.Addr
-			case "mac":
-				host.MAC = a.Addr
-			}
-		}
-
-		// HOSTNAMES, CAN BE HIDDEN
-		if len(h.Hostnames) > 0 {
-			host.Hostname = h.Hostnames[0].Name
-		}
-
-		// OS DETECTION, CAN BE HIDDEN
-		if len(h.OS.Matches) > 0 {
-			host.OS = h.OS.Matches[0].Name
-			// Add OS-level CPEs
-			cpes = append(cpes, h.OS.Matches[0].CPE...)
-		}
-
-		// PORTS
-		for _, p := range h.Ports {
-			if p.State.State == "open" {
-				// service-level CPEs
-				cpes = append(cpes, p.Service.CPE...)
-			}
-		}
-
-		// Look up CVEs for this host based on CPEs
-		if len(cpes) > 0 {
-			log.Printf("Processing host %s with %d CPEs", host.IPv4, len(cpes))
-			lookupCVEsForHost(&host, cpes)
-
-			// Add delay between processing hosts to prevent API rate limiting
-			// Only add delay if this is not the last host and we found CVEs
-			if len(host.CVEs) > 0 {
-				log.Printf("Host %s processed, waiting 3 seconds before next host", host.IPv4)
-				time.Sleep(3 * time.Second)
-			}
-		} else {
-			log.Printf("Host %s has no CPEs to check for CVEs", host.IPv4)
-		}
-
-		log.Printf("Adding host to submission: IPv4=%s, MAC=%s, CVE count=%d", host.IPv4, host.MAC, len(host.CVEs))
+		host := processHost(h)
 		apiScan.Hosts = append(apiScan.Hosts, host)
 	}
 

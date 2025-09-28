@@ -17,10 +17,7 @@ type Server struct {
 	queries *db.Queries
 }
 
-// @title Authentication API
-// @version 0.1
-// @description This is the authentication microservice.
-// @host localhost
+// @host localhost.
 func main() {
 	pgctx := context.Background()
 	log.Println("Starting authentication service on :8080")
@@ -36,21 +33,12 @@ func main() {
 	app.Post("/auth/login", server.login)
 	app.Post("/auth/apilogin", server.apiLogin)
 
-	log.Fatal(app.Listen(":8080"))
+	if err := app.Listen(":8080"); err != nil {
+		log.Printf("Failed to start server: %v", err)
+	}
 }
 
-// login godoc
-// @Summary User Authentication
-// @Description Logs in a user and returns a JWT token if successful
-// @Tags auth
-// @Accept application/x-www-form-urlencoded
-// @Produce json
-// @Param username formData string true "Username"
-// @Param password formData string true "Password"
-// @Success 200 {object} LoginResponse
-// @Failure 401 {object} LoginResponse
-// @Failure 500 {object} LoginResponse
-// @Router /auth/login [post]
+// @Router /auth/login [post].
 func (s *Server) login(c fiber.Ctx) error {
 	username := c.FormValue("username")
 	password := c.FormValue("password")
@@ -88,18 +76,7 @@ func (s *Server) login(c fiber.Ctx) error {
 	})
 }
 
-// apiLogin godoc
-// @Summary API User Authentication
-// @Description Logs in an API user using nickname and key, returns a JWT token if successful
-// @Tags auth
-// @Accept application/x-www-form-urlencoded
-// @Produce json
-// @Param nickname formData string true "API User Nickname"
-// @Param key formData string true "API User Key"
-// @Success 200 {object} LoginResponse
-// @Failure 401 {object} LoginResponse
-// @Failure 500 {object} LoginResponse
-// @Router /auth/apilogin [post]
+// @Router /auth/apilogin [post].
 func (s *Server) apiLogin(c fiber.Ctx) error {
 	nickname := c.FormValue("nickname")
 	key := c.FormValue("key")

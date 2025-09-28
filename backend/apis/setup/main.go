@@ -23,7 +23,7 @@ type Server struct {
 	queries *db.Queries
 }
 
-// generateSecurePassword generates a cryptographically secure random password
+// generateSecurePassword generates a cryptographically secure random password.
 func generateSecurePassword(length int) (string, error) {
 	bytes := make([]byte, length)
 	_, err := rand.Read(bytes)
@@ -33,10 +33,7 @@ func generateSecurePassword(length int) (string, error) {
 	return base64.URLEncoding.EncodeToString(bytes)[:length], nil
 }
 
-// @title Setup API
-// @version 0.1
-// @description Only used to setup the app, so far just the database
-// @host localhost
+// @host localhost.
 func main() {
 	app := fiber.New()
 
@@ -65,24 +62,16 @@ func main() {
 	err = newdb.CreateAndMigrate()
 	if err != nil {
 		log.Printf("Error applying database migrations: %v", err)
-		log.Fatal("Failed to apply database migrations")
+		return
 	}
 	log.Println("Database migrations check complete")
 
-	log.Fatal(app.Listen(":8080"))
+	if err := app.Listen(":8080"); err != nil {
+		log.Printf("Failed to start server: %v", err)
+	}
 }
 
-// CreateDB godoc
-// @Summary Creates the first admin user
-// @Description Creates the initial admin user account. Database migrations are now handled automatically on startup.
-// @Tags setup
-// @Accept application/x-www-form-urlencoded
-// @Produce plain
-// @Param username formData string true "Username: For the initial admin account"
-// @Param password formData string true "Password: For the initial admin account"
-// @Success 200 {string} string "Success"
-// @Failure 500 {string} string "Some error"
-// @Router /setup/createdb [post]
+// @Router /setup/createdb [post].
 func (s *Server) CreateDB(c fiber.Ctx) error {
 	// Note: Database migrations are now handled automatically on startup
 	// This endpoint now focuses solely on creating the first admin user
@@ -108,13 +97,7 @@ func (s *Server) CreateDB(c fiber.Ctx) error {
 	return c.SendString("Success")
 }
 
-// DoesExist godoc
-// @Summary Checks if database is already setup
-// @Description Returns whether the database has been initialized and is ready to use
-// @Tags setup
-// @Produce plain
-// @Success 200 {string} string "True or False"
-// @Router /setup/doesexist [get]
+// @Router /setup/doesexist [get].
 func (s *Server) DoesExist(c fiber.Ctx) error {
 	exists, err := s.queries.IsSetup(c)
 	if err != nil {
@@ -127,16 +110,7 @@ func (s *Server) DoesExist(c fiber.Ctx) error {
 	return c.SendString("False")
 }
 
-// CreateNewUser godoc
-// @Summary Creates a new non admin user
-// @Description Creates a new user with no permissions
-// @Accept application/x-www-form-urlencoded
-// @Produce plain
-// @Param username formData string true "Username: For the new user"
-// @Param password formData string true "Password: For the new user"
-// @Success 200 {string} string "Success"
-// @Failure 500 {string} string "Some error"
-// @Router /setup/ceateuser [post]
+// @Router /setup/ceateuser [post].
 func (s *Server) CreateNewUser(c fiber.Ctx) error {
 	log.Panicln("hi")
 	userName := c.FormValue("Username")
@@ -156,17 +130,7 @@ func (s *Server) CreateNewUser(c fiber.Ctx) error {
 	return c.SendString("Success")
 }
 
-// createAPIUser godoc
-// @Summary Creates a new API user
-// @Description Creates a new API user with auto-generated secure password for programmatic access
-// @Tags setup
-// @Accept application/x-www-form-urlencoded
-// @Produce json
-// @Param nickname formData string true "Nickname for the API user"
-// @Success 200 {object} map[string]interface{} "API user creation response with generated password"
-// @Failure 400 {object} map[string]interface{} "Bad request error"
-// @Failure 500 {object} map[string]interface{} "Internal server error"
-// @Router /setup/createapiuser [post]
+// @Router /setup/createapiuser [post].
 func (s *Server) createAPIUser(c fiber.Ctx) error {
 	nickname := c.FormValue("nickname")
 

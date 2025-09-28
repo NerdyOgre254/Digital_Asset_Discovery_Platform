@@ -1,87 +1,11 @@
-definitions:
-  main.LoginResponse:
-    properties:
-      error:
-        type: string
-      success:
-        type: boolean
-      token:
-        type: string
-    type: object
-host: localhost
+host: localhost.
 info:
   contact: {}
-  description: This is the authentication microservice.
-  title: Authentication API
-  version: "0.1"
 paths:
   /auth/apilogin:
     post:
-      consumes:
-      - application/x-www-form-urlencoded
-      description: Logs in an API user using nickname and key, returns a JWT token
-        if successful
-      parameters:
-      - description: API User Nickname
-        in: formData
-        name: nickname
-        required: true
-        type: string
-      - description: API User Key
-        in: formData
-        name: key
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/main.LoginResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/main.LoginResponse'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/main.LoginResponse'
-      summary: API User Authentication
-      tags:
-      - auth
+      responses: {}
   /auth/login:
     post:
-      consumes:
-      - application/x-www-form-urlencoded
-      description: Logs in a user and returns a JWT token if successful
-      parameters:
-      - description: Username
-        in: formData
-        name: username
-        required: true
-        type: string
-      - description: Password
-        in: formData
-        name: password
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/main.LoginResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/main.LoginResponse'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/main.LoginResponse'
-      summary: User Authentication
-      tags:
-      - auth
+      responses: {}
 swagger: "2.0"

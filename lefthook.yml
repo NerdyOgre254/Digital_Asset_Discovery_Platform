@@ -1,0 +1,120 @@
+# Lefthook configuration for Digital Asset Discovery Platform
+# https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md
+
+# Pre-commit: Fast checks that warn but don't block commits
+pre-commit:
+  parallel: true
+  continue_on_error: true  # Don't block commits, just warn
+  commands:
+    # Quick formatting checks (warn only)
+    go-fmt-check-backend:
+      glob: "backend/**/*.go"
+      run: cd backend/apis && gofmt -d $(find . -name "*.go") | head -10 || true
+
+    go-fmt-check-scanner:
+      glob: "scanner/**/*.go"
+      run: cd scanner && gofmt -d $(find . -name "*.go") | head -10 || true
+
+    # Basic syntax checks (warn only)
+    eslint-check-app:
+      glob: "frontend/app/**/*.{js,jsx}"
+      run: 'cd frontend/app && npm run lint || echo "Warning: ESLint issues found"'
+
+    eslint-check-website:
+      glob: "frontend/website/**/*.{js,jsx,ts,tsx}"
+      run: 'cd frontend/website && npm run lint || echo "Warning: ESLint issues found"'
+
+# Pre-push: Comprehensive checks that block pushes on failure
+pre-push:
+  parallel: true
+  commands:
+    # Backend Go linting and formatting
+    go-fmt-backend:
+      glob: "backend/**/*.go"
+      run: 'cd backend/apis && gofmt -w -s $(find . -name "*.go")'
+      stage_fixed: true
+
+    go-imports-backend:
+      glob: "backend/**/*.go"
+      run: 'cd backend/apis && goimports -w $(find . -name "*.go")'
+      stage_fixed: true
+
+    golangci-lint-backend:
+      glob: "backend/**/*.go"
+      run: 'cd backend/apis && golangci-lint run --fix'
+      stage_fixed: true
+
+    go-mod-tidy-backend:
+      glob: "backend/**/*.{go,mod,sum}"
+      run: 'cd backend/apis && go mod tidy'
+      stage_fixed: true
+
+    # Scanner Go linting and formatting
+    go-fmt-scanner:
+      glob: "scanner/**/*.go"
+      run: 'cd scanner && gofmt -w -s $(find . -name "*.go")'
+      stage_fixed: true
+
+    go-imports-scanner:
+      glob: "scanner/**/*.go"
+      run: 'cd scanner && goimports -w $(find . -name "*.go")'
+      stage_fixed: true
+
+    go-mod-tidy-scanner:
+      glob: "scanner/**/*.{go,mod,sum}"
+      run: 'cd scanner && go mod tidy'
+      stage_fixed: true
+
+    # Frontend linting
+    eslint-frontend-app:
+      glob: "frontend/app/**/*.{js,jsx}"
+      run: 'cd frontend/app && npm run lint:fix'
+      stage_fixed: true
+
+    eslint-frontend-website:
+      glob: "frontend/website/**/*.{js,jsx,ts,tsx}"
+      run: 'cd frontend/website && npm run lint:fix'
+      stage_fixed: true
+
+    # File quality checks
+    check-yaml:
+      glob: "**/*.{yml,yaml}"
+      run: |
+        for file in {staged_files}; do
+          if ! python -c "import yaml; yaml.safe_load(open('$file'))" 2>/dev/null; then
+            echo "Invalid YAML: $file"
+            exit 1
+          fi
+        done
+
+    check-json:
+      glob: "**/*.json"
+      run: |
+        for file in {staged_files}; do
+          if ! python -c "import json; json.load(open('$file'))" 2>/dev/null; then
+            echo "Invalid JSON: $file"
+            exit 1
+          fi
+        done
+
+    check-merge-conflict:
+      glob: "**/*"
+      run: |
+        if grep -rn "^<<<<<<< \|^=======$\|^>>>>>>> " {staged_files} 2>/dev/null; then
+          echo "Merge conflict markers found"
+          exit 1
+        fi
+
+# Optional: add pre-commit hooks for faster feedback during development
+# Uncomment if you want some checks to run on commit as well
+# pre-commit:
+#   commands:
+#     trailing-whitespace:
+#       glob: "**/*"
+#       run: |
+#         for file in {staged_files}; do
+#           if [[ -f "$file" ]]; then
+#             sed -i 's/[[:space:]]*$//' "$file"
+#           fi
+#         done
+#       stage_fixed: true

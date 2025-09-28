@@ -16,6 +16,18 @@ type Admin struct {
 	AssignedAt pgtype.Timestamp `json:"assigned_at"`
 }
 
+type Agent struct {
+	ID            int64            `json:"id"`
+	AgentName     string           `json:"agent_name"`
+	Hostname      pgtype.Text      `json:"hostname"`
+	IpAddress     *netip.Addr      `json:"ip_address"`
+	Status        string           `json:"status"`
+	LastHeartbeat pgtype.Timestamp `json:"last_heartbeat"`
+	Capabilities  []byte           `json:"capabilities"`
+	CreatedAt     pgtype.Timestamp `json:"created_at"`
+	UpdatedAt     pgtype.Timestamp `json:"updated_at"`
+}
+
 type Apiuser struct {
 	ID        int64            `json:"id"`
 	Nickname  string           `json:"nickname"`
@@ -76,6 +88,35 @@ type ScanHistory struct {
 	ScanMetadata   []byte           `json:"scan_metadata"`
 	StartedAt      pgtype.Timestamp `json:"started_at"`
 	CompletedAt    pgtype.Timestamp `json:"completed_at"`
+}
+
+type ScanJob struct {
+	ID            int64            `json:"id"`
+	AgentID       pgtype.Int8      `json:"agent_id"`
+	IpRange       string           `json:"ip_range"`
+	ScanType      string           `json:"scan_type"`
+	Status        string           `json:"status"`
+	ScheduledAt   pgtype.Timestamp `json:"scheduled_at"`
+	StartedAt     pgtype.Timestamp `json:"started_at"`
+	CompletedAt   pgtype.Timestamp `json:"completed_at"`
+	ScanHistoryID pgtype.Int8      `json:"scan_history_id"`
+	ErrorMessage  pgtype.Text      `json:"error_message"`
+	CreatedAt     pgtype.Timestamp `json:"created_at"`
+	UpdatedAt     pgtype.Timestamp `json:"updated_at"`
+}
+
+type ScanSchedule struct {
+	ID             int64            `json:"id"`
+	ScheduleName   string           `json:"schedule_name"`
+	AgentID        pgtype.Int8      `json:"agent_id"`
+	IpRange        string           `json:"ip_range"`
+	ScanType       string           `json:"scan_type"`
+	CronExpression string           `json:"cron_expression"`
+	IsActive       bool             `json:"is_active"`
+	LastRunAt      pgtype.Timestamp `json:"last_run_at"`
+	NextRunAt      pgtype.Timestamp `json:"next_run_at"`
+	CreatedAt      pgtype.Timestamp `json:"created_at"`
+	UpdatedAt      pgtype.Timestamp `json:"updated_at"`
 }
 
 type User struct {

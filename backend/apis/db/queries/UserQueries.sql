@@ -264,3 +264,144 @@ ORDER BY started_at DESC
 LIMIT $2 OFFSET $3;
 
 -- =========================== END SCAN HISTORY TABLE QUERIES ===========================
+
+-- =========================== AGENTS TABLE QUERIES ===========================
+
+-- name: RegisterAgent :one
+INSERT INTO agents (agent_name, hostname, ip_address, status, capabilities)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (agent_name)
+DO UPDATE SET
+    hostname = EXCLUDED.hostname,
+    ip_address = EXCLUDED.ip_address,
+    status = EXCLUDED.status,
+    capabilities = EXCLUDED.capabilities,
+    updated_at = NOW()
+RETURNING *;
+
+-- name: GetAgent :one
+SELECT * FROM agents WHERE id = $1;
+
+-- name: GetAgentByName :one
+SELECT * FROM agents WHERE agent_name = $1;
+
+-- name: ListAgents :many
+SELECT * FROM agents
+ORDER BY agent_name ASC
+LIMIT $1 OFFSET $2;
+
+-- name: ListActiveAgents :many
+SELECT * FROM agents
+WHERE status = 'online'
+ORDER BY agent_name ASC;
+
+-- name: UpdateAgentHeartbeat :exec
+UPDATE agents
+SET last_heartbeat = NOW(), status = $2, updated_at = NOW()
+WHERE id = $1;
+
+-- name: UpdateAgentStatus :exec
+UPDATE agents
+SET status = $2, updated_at = NOW()
+WHERE id = $1;
+
+-- name: UpdateStaleAgentsOffline :exec
+UPDATE agents
+SET status = 'offline', updated_at = NOW()
+WHERE status = 'online'
+  AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds');
+
+-- name: DeleteAgent :exec
+DELETE FROM agents WHERE id = $1;
+
+-- =========================== END AGENTS TABLE QUERIES ===========================
+
+-- =========================== SCAN JOBS TABLE QUERIES ===========================
+
+-- name: CreateScanJob :one
+INSERT INTO scan_jobs (agent_id, ip_range, scan_type, scheduled_at)
+VALUES ($1, $2, $3, $4)
+RETURNING *;
+
+-- name: GetScanJob :one
+SELECT * FROM scan_jobs WHERE id = $1;
+
+-- name: ListScanJobs :many
+SELECT * FROM scan_jobs
+ORDER BY created_at DESC
+LIMIT $1 OFFSET $2;
+
+-- name: ListPendingJobs :many
+SELECT * FROM scan_jobs
+WHERE status = 'pending' AND (scheduled_at IS NULL OR scheduled_at <= NOW())
+ORDER BY created_at ASC
+LIMIT $1;
+
+-- name: ListJobsForAgent :many
+SELECT * FROM scan_jobs
+WHERE agent_id = $1
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3;
+
+-- name: UpdateJobStatus :exec
+UPDATE scan_jobs
+SET status = $2, updated_at = NOW(),
+    started_at = CASE WHEN $2::VARCHAR = 'running' THEN NOW() ELSE started_at END,
+    completed_at = CASE WHEN $2::VARCHAR IN ('completed', 'failed') THEN NOW() ELSE completed_at END
+WHERE id = $1;
+
+-- name: UpdateJobWithScanHistory :exec
+UPDATE scan_jobs
+SET scan_history_id = $2, status = $3, completed_at = NOW(), updated_at = NOW()
+WHERE id = $1;
+
+-- name: UpdateJobError :exec
+UPDATE scan_jobs
+SET error_message = $2, status = 'failed', completed_at = NOW(), updated_at = NOW()
+WHERE id = $1;
+
+-- name: DeleteScanJob :exec
+DELETE FROM scan_jobs WHERE id = $1;
+
+-- =========================== END SCAN JOBS TABLE QUERIES ===========================
+
+-- =========================== SCAN SCHEDULES TABLE QUERIES ===========================
+
+-- name: CreateScanSchedule :one
+INSERT INTO scan_schedules (schedule_name, agent_id, ip_range, scan_type, cron_expression, next_run_at)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING *;
+
+-- name: GetScanSchedule :one
+SELECT * FROM scan_schedules WHERE id = $1;
+
+-- name: ListScanSchedules :many
+SELECT * FROM scan_schedules
+ORDER BY created_at DESC
+LIMIT $1 OFFSET $2;
+
+-- name: ListActiveSchedules :many
+SELECT * FROM scan_schedules
+WHERE is_active = true
+ORDER BY next_run_at ASC;
+
+-- name: ListSchedulesForAgent :many
+SELECT * FROM scan_schedules
+WHERE agent_id = $1
+ORDER BY created_at DESC
+LIMIT $2 OFFSET $3;
+
+-- name: UpdateScheduleNextRun :exec
+UPDATE scan_schedules
+SET last_run_at = NOW(), next_run_at = $2, updated_at = NOW()
+WHERE id = $1;
+
+-- name: UpdateScheduleStatus :exec
+UPDATE scan_schedules
+SET is_active = $2, updated_at = NOW()
+WHERE id = $1;
+
+-- name: DeleteScanSchedule :exec
+DELETE FROM scan_schedules WHERE id = $1;
+
+-- =========================== END SCAN SCHEDULES TABLE QUERIES ===========================

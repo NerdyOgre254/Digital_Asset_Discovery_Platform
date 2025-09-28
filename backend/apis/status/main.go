@@ -2,56 +2,55 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
 
-// @title Status API
-// @version 0.1
-// @Tags status
-// @description Used to determine whether parts of the app are running
-// @host localhost
+// @host localhost.
 func main() {
 	http.HandleFunc("/status", statusHandler)
 	http.HandleFunc("/status/db", dbHandler)
 
-	fmt.Println("Starting server on :8080")
-	if err := http.ListenAndServe("0.0.0.0:8080", nil); err != nil {
-		log.Fatalf("Server failed to start: %s", err)
+	log.Println("Starting server on :8080")
+	server := &http.Server{
+		Addr:         "0.0.0.0:8080",
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 10 * time.Second,
+	}
+	if err := server.ListenAndServe(); err != nil {
+		log.Printf("Server failed to start: %s", err)
 	}
 }
 
-// Status godoc
-// @Summary Checks if the backend is responding
-// @Tags status
-// @Success 200 {string} string "OK"
-// @Failure 500 {string} string "Some error"
-// @Router /status [get]
+// @Router /status [get].
 func statusHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("OK"))
+	if _, err := w.Write([]byte("OK")); err != nil {
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-// DBStatus godoc
-// @Summary Checks if the database is running
-// @Description Ensures the backend is able to talk to the database
-// @Accept application/x-www-form-urlencoded
-// @Success 200 {string} string "Database Online and connected"
-// @Failure 500 {string} string "Some error | Offline"
-// @Router /status/db [get]
+// @Router /status/db [get].
 func dbHandler(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusOK)
 	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
 	if err != nil {
-		w.Write([]byte(err.Error()))
-		w.Write([]byte(" | Offline"))
+		w.WriteHeader(http.StatusInternalServerError)
+		if _, writeErr := w.Write([]byte(err.Error())); writeErr != nil {
+			log.Printf("Failed to write error response: %v", writeErr)
+		}
+		if _, writeErr := w.Write([]byte(" | Offline")); writeErr != nil {
+			log.Printf("Failed to write error response: %v", writeErr)
+		}
 		return
 	}
 	defer conn.Close(context.Background())
 
-	w.Write([]byte("Database Online and connected"))
+	w.WriteHeader(http.StatusOK)
+	if _, err := w.Write([]byte("Database Online and connected")); err != nil {
+		log.Printf("Failed to write response: %v", err)
+	}
 }

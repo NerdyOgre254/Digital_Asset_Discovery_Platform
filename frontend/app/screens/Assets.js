@@ -9,8 +9,8 @@ import Taskbar from "../components/Taskbar";
 import ShowDevice from "../components/ShowDevice";
 import { Text as UIText } from "@/components/ui/text";
 import { useDevices } from "../hooks/useApi";
-import { printToFileAsync } from 'expo-print';
-import { shareAsync } from 'expo-sharing';
+import { printToFileAsync } from "expo-print";
+import { shareAsync } from "expo-sharing";
 
 export default function Assets() {
   const navigation = useNavigation();
@@ -30,7 +30,7 @@ export default function Assets() {
       .map((item) => {
         // Adds a break before and after each device
         return [
-          '<br/> ',
+          "<br/> ",
           `Device ID: ${item.id}`,
           `Hostname: ${item.hostname}`,
           `IPv4: ${item.ipfour}`,
@@ -39,9 +39,9 @@ export default function Assets() {
           `First Seen: ${item.firstscanned}`,
           `Last Seen: ${item.lastscanned}`,
           `CVE Count: ${item.cve_count}`,
-        ].join('<br/> ');
+        ].join("<br/> ");
       })
-      .join(' <br/> ');
+      .join(" <br/> ");
 
     return `
       <html>
