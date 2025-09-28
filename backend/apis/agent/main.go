@@ -33,7 +33,7 @@ const (
 	StatusOnline = "online"
 )
 
-// WebSocket message types
+// WebSocket message types.
 type MessageType string
 
 const (
@@ -43,14 +43,14 @@ const (
 	MessageTypeShutdown     MessageType = "shutdown"
 )
 
-// WebSocket message structure
+// WebSocket message structure.
 type WebSocketMessage struct {
 	Type    MessageType     `json:"type"`
 	AgentID int64           `json:"agent_id,omitempty"`
 	Data    json.RawMessage `json:"data,omitempty"`
 }
 
-// Agent connection
+// Agent connection.
 type AgentConnection struct {
 	AgentID    int64
 	AgentName  string
@@ -60,7 +60,7 @@ type AgentConnection struct {
 	mu         sync.Mutex
 }
 
-// WebSocket hub for managing agent connections
+// WebSocket hub for managing agent connections.
 type WebSocketHub struct {
 	agents     map[int64]*AgentConnection
 	register   chan *AgentConnection
@@ -69,7 +69,7 @@ type WebSocketHub struct {
 	mu         sync.RWMutex
 }
 
-// Frontend WebSocket connection
+// Frontend WebSocket connection.
 type FrontendConnection struct {
 	ID         string
 	Connection *websocket.Conn
@@ -78,21 +78,21 @@ type FrontendConnection struct {
 	mu         sync.Mutex
 }
 
-// Frontend WebSocket hub for managing frontend connections
+// Frontend WebSocket hub for managing frontend connections.
 type FrontendHub struct {
-	clients   map[string]*FrontendConnection
-	register  chan *FrontendConnection
+	clients    map[string]*FrontendConnection
+	register   chan *FrontendConnection
 	unregister chan *FrontendConnection
-	broadcast chan []byte
-	mu        sync.RWMutex
+	broadcast  chan []byte
+	mu         sync.RWMutex
 }
 
 func NewFrontendHub() *FrontendHub {
 	return &FrontendHub{
-		clients:   make(map[string]*FrontendConnection),
-		register:  make(chan *FrontendConnection),
+		clients:    make(map[string]*FrontendConnection),
+		register:   make(chan *FrontendConnection),
 		unregister: make(chan *FrontendConnection),
-		broadcast: make(chan []byte, 256),
+		broadcast:  make(chan []byte, 256),
 	}
 }
 
@@ -131,8 +131,8 @@ func (h *FrontendHub) Run() {
 
 func (h *FrontendHub) BroadcastEvent(eventType string, data interface{}) {
 	event := map[string]interface{}{
-		"type": eventType,
-		"data": data,
+		"type":      eventType,
+		"data":      data,
 		"timestamp": time.Now().Format(time.RFC3339),
 	}
 	eventBytes, _ := json.Marshal(event)
@@ -342,7 +342,7 @@ var upgrader = websocket.FastHTTPUpgrader{
 	},
 }
 
-// WebSocket handler for agent connections
+// WebSocket handler for agent connections.
 func (s *Server) handleWebSocketUpgrade(c fiber.Ctx) error {
 	// Get authentication from query parameters
 	agentName := c.Query("agent_name")
@@ -404,7 +404,7 @@ func (s *Server) handleWebSocketUpgrade(c fiber.Ctx) error {
 	return nil
 }
 
-// Frontend WebSocket handler
+// Frontend WebSocket handler.
 func (s *Server) handleFrontendWebSocket(c fiber.Ctx) error {
 	// Upgrade the connection
 	err := upgrader.Upgrade(c.RequestCtx(), func(conn *websocket.Conn) {
@@ -436,7 +436,7 @@ func (s *Server) handleFrontendWebSocket(c fiber.Ctx) error {
 	return nil
 }
 
-// Write pump for frontend connections
+// Write pump for frontend connections.
 func (fc *FrontendConnection) writePump(s *Server) {
 	defer func() {
 		fc.mu.Lock()
@@ -469,7 +469,7 @@ func (fc *FrontendConnection) writePump(s *Server) {
 	}
 }
 
-// Read pump for frontend connections
+// Read pump for frontend connections.
 func (fc *FrontendConnection) readPump(s *Server) {
 	defer func() {
 		s.frontendHub.unregister <- fc
@@ -496,8 +496,7 @@ func (fc *FrontendConnection) readPump(s *Server) {
 	}
 }
 
-
-// Write pump handles sending messages to the agent
+// Write pump handles sending messages to the agent.
 func (ac *AgentConnection) writePump() {
 	defer func() {
 		ac.mu.Lock()
@@ -530,7 +529,7 @@ func (ac *AgentConnection) writePump() {
 	}
 }
 
-// Read pump handles receiving messages from the agent
+// Read pump handles receiving messages from the agent.
 func (ac *AgentConnection) readPump(s *Server) {
 	defer func() {
 		s.hub.unregister <- ac
@@ -565,7 +564,7 @@ func (ac *AgentConnection) readPump(s *Server) {
 	}
 }
 
-// Handle status updates from agents
+// Handle status updates from agents.
 func (s *Server) handleStatusUpdate(agentID int64, data json.RawMessage) {
 	var statusData struct {
 		Status string `json:"status"`
@@ -598,7 +597,7 @@ func (s *Server) handleStatusUpdate(agentID int64, data json.RawMessage) {
 	s.frontendHub.BroadcastEvent("agent_status", statusUpdate)
 }
 
-// Handle WebSocket heartbeats
+// Handle WebSocket heartbeats.
 func (s *Server) handleWebSocketHeartbeat(agentID int64) {
 	err := s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
 		ID:     agentID,
@@ -617,7 +616,7 @@ func (s *Server) handleWebSocketHeartbeat(agentID int64) {
 	s.frontendHub.BroadcastEvent("agent_heartbeat", heartbeatUpdate)
 }
 
-// Handle agent shutdown
+// Handle agent shutdown.
 func (s *Server) handleAgentShutdown(agentID int64) {
 	err := s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
 		ID:     agentID,
