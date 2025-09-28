@@ -8,10 +8,10 @@ export default function LoginIcon({ title }) {
       <MaterialCommunityIcons
         name="account-circle-outline"
         size={140}
-        color="#3b3636"
+        color="#FAF9F6"
       />
       <UIText
-        className="text-5xl mt-5 text-grey-icon"
+        className="text-5xl mt-5 text-white"
         style={{
           fontFamily: Platform.OS === "android" ? "Roboto" : "Avenir",
         }}

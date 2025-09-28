@@ -36,7 +36,7 @@ module.exports = {
         },
         // Original theme colors restored
         primary: {
-          DEFAULT: "#eb4d4b",
+          DEFAULT: "#b50d0d",
           light: "#85b4e9ff",
           foreground: "hsl(var(--primary-foreground))", // Keep for RNR
         },
@@ -51,10 +51,11 @@ module.exports = {
           secondary: "#666",
           dark: "#1d2a33",
           light: "#283a45",
+          muted: "dbdbdb"
         },
         status: {
-          error: "#d32f2f",
-          success: "#4caf50",
+          error: "#b50d0d",
+          success: "#204620",
           warning: "#ff9800",
           danger: "#f44336",
           critical: "#b71c1c",

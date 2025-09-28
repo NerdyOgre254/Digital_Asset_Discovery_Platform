@@ -186,22 +186,14 @@ export default function Scans() {
               onPress={() => setIsScheduleMode(false)}
               className="flex-1"
             >
-              <UIText
-                className={!isScheduleMode ? "text-white" : "text-primary"}
-              >
-                Immediate
-              </UIText>
+              <UIText className="text-white">Immediate</UIText>
             </Button>
             <Button
               variant={isScheduleMode ? "default" : "outline"}
               onPress={() => setIsScheduleMode(true)}
               className="flex-1"
             >
-              <UIText
-                className={isScheduleMode ? "text-white" : "text-primary"}
-              >
-                Schedule
-              </UIText>
+              <UIText className="text-white">Schedule</UIText>
             </Button>
           </View>
 
@@ -233,9 +225,7 @@ export default function Scans() {
             {agentsLoading ? (
               <UIText className="text-caption">Loading agents...</UIText>
             ) : agentsArray.length === 0 ? (
-              <UIText className="text-status-warning">
-                No agents available
-              </UIText>
+              <UIText>No agents available</UIText>
             ) : (
               <View className="flex-row flex-wrap gap-xs">
                 {agentsArray

@@ -53,7 +53,7 @@ export default function LoginPage() {
   };
 
   return (
-    <Screen className="bg-background-light">
+    <Screen className="bg-background">
       <KeyboardAwareScrollView
         className="flex-1"
         contentContainerStyle={{
@@ -77,7 +77,7 @@ export default function LoginPage() {
         <View className="flex-1 justify-center items-center px-lg">
           <LoginIcon title="Login" />
 
-          <Card className="w-full max-w-87.5 mt-lg">
+          <Card className="w-full max-w-87.5 mt-lg bg-surface border-[#85b4e9] shadow-lg">
             <CardContent className="gap-lg">
               <UIText>Enter your username:</UIText>
               <Input
@@ -120,7 +120,11 @@ export default function LoginPage() {
               {submitting ? (
                 <ActivityIndicator size="large" />
               ) : (
-                <Button onPress={handleLogin} className="h-12">
+                <Button
+                  onPress={handleLogin}
+                  className="h-12"
+                  variant="destructive"
+                >
                   <UIText>Login</UIText>
                 </Button>
               )}

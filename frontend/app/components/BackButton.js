@@ -33,7 +33,7 @@ export default function BackButton({
   return (
     <Pressable
       onPress={handlePress}
-      className={`items-center bg-primary rounded-sm flex-row px-sm py-xs ${className}`}
+      className={`items-center bg-[#b50d0d] rounded-sm flex-row px-sm py-xs ${className}`}
       hitSlop={10}
     >
       <MaterialCommunityIcons
