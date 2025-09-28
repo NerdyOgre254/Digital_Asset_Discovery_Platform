@@ -515,8 +515,6 @@ func (s *Server) startHeartbeatMonitor(ctx context.Context) {
 			err := s.queries.UpdateStaleAgentsOffline(ctx)
 			if err != nil {
 				log.Printf("Failed to update stale agents: %v", err)
-			} else {
-				//log.Println("Heartbeat monitor: checked for stale agents")
 			}
 		}
 	}
