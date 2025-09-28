@@ -1,202 +1,26 @@
-host: localhost
+host: localhost.
 info:
   contact: {}
-  description: Service for accessing device and vulnerability data from the database
-  title: Access API
-  version: "0.1"
 paths:
   /access/cves:
     get:
-      description: Retrieves CVE vulnerabilities with optional severity filtering
-        and pagination
-      parameters:
-      - description: Filter by severity (LOW, MEDIUM, HIGH, CRITICAL)
-        in: query
-        name: severity
-        type: string
-      - default: 50
-        description: 'Limit number of results (default: 50)'
-        in: query
-        name: limit
-        type: integer
-      - default: 0
-        description: 'Offset for pagination (default: 0)'
-        in: query
-        name: offset
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: List of CVEs
-          schema:
-            items:
-              type: object
-            type: array
-        "400":
-          description: Invalid query parameters
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal server error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get CVEs with filtering
-      tags:
-      - cves
+      responses: {}
   /access/cves/{cve_id}:
     get:
-      description: Retrieves detailed information about a specific CVE by its ID
-      parameters:
-      - description: CVE ID (e.g., CVE-2023-1234)
-        in: path
-        name: cve_id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: CVE details
-          schema:
-            type: object
-        "400":
-          description: CVE ID is required
-          schema:
-            additionalProperties: true
-            type: object
-        "404":
-          description: CVE not found
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get specific CVE
-      tags:
-      - cves
+      responses: {}
   /access/cves/{cve_id}/devices:
     get:
-      description: Retrieves all devices that are affected by a specific CVE vulnerability
-      parameters:
-      - description: CVE ID (e.g., CVE-2023-1234)
-        in: path
-        name: cve_id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: List of devices affected by the CVE
-          schema:
-            items:
-              type: object
-            type: array
-        "400":
-          description: CVE ID is required
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal server error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get devices affected by CVE
-      tags:
-      - cves
+      responses: {}
   /access/cves/stats:
     get:
-      description: Retrieves comprehensive statistics about CVEs and device vulnerabilities
-        for dashboard display
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: CVE and device vulnerability statistics
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal server error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get CVE and vulnerability statistics
-      tags:
-      - statistics
+      responses: {}
   /access/devices/{id}/cves:
     get:
-      description: Retrieves all CVE vulnerabilities associated with a specific device
-      parameters:
-      - description: Device ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: List of CVEs for the device
-          schema:
-            items:
-              type: object
-            type: array
-        "400":
-          description: Invalid device ID
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal server error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get CVEs for specific device
-      tags:
-      - devices
+      responses: {}
   /access/devices/vulnerable:
     get:
-      description: Retrieves all devices that have associated CVE vulnerabilities
-        with statistics
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: List of vulnerable devices with vulnerability counts
-          schema:
-            items:
-              type: object
-            type: array
-        "500":
-          description: Internal server error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get vulnerable devices
-      tags:
-      - devices
+      responses: {}
   /access/getdevices:
     get:
-      description: Retrieves a list of all discovered network devices with their information
-        and CVE counts
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: List of all devices with CVE counts
-          schema:
-            items:
-              type: object
-            type: array
-        "500":
-          description: Internal server error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Get all devices
-      tags:
-      - devices
+      responses: {}
 swagger: "2.0"

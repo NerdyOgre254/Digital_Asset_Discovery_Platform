@@ -9,6 +9,8 @@ export default function ScanButton({
   style,
   textStyle,
   onPress,
+  title = "Scan",
+  disabled = false,
 }) {
   const navigation = useNavigation();
 
@@ -22,8 +24,10 @@ export default function ScanButton({
     <Button
       onPress={handlePress}
       variant="default"
+      disabled={disabled}
       className={cn(
         "items-center bg-primary rounded-sm flex-row mt-sm w-32",
+        disabled && "opacity-50",
         style
       )}
       style={style}
@@ -31,13 +35,13 @@ export default function ScanButton({
       <MaterialCommunityIcons
         name="access-point-network"
         size={24}
-        color="white"
+        color={disabled ? "#ccc" : "white"}
       />
       <Text
         className={cn("text-white text-xl font-bold pl-md", textStyle)}
         style={textStyle}
       >
-        Scan
+        {title}
       </Text>
     </Button>
   );

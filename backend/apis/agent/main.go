@@ -21,6 +21,10 @@ type Server struct {
 	queries *db.Queries
 }
 
+const (
+	StatusOnline = "online"
+)
+
 type AgentRequest struct {
 	AgentName    string                 `json:"agent_name"`
 	Hostname     string                 `json:"hostname,omitempty"`
@@ -56,13 +60,17 @@ func main() {
 	defer conn.Close()
 	server := &Server{db.New(conn)}
 
+	// Start background heartbeat monitor
+	go server.startHeartbeatMonitor(pgctx)
+
 	app.Use(authenticate.RequireLogin)
 
 	// Agent management endpoints
 	app.Post("/agent/register", server.registerAgent)
 	app.Get("/agent/list", server.listAgents)
 	app.Get("/agent/:id", server.getAgent)
-	app.Post("/agent/:id/heartbeat", server.updateHeartbeat)
+	app.Post("/agent/heartbeat", server.agentHeartbeat)      // For agents to send heartbeats
+	app.Post("/agent/:id/heartbeat", server.updateHeartbeat) // For admin updates
 	app.Delete("/agent/:id", server.deleteAgent)
 
 	// Job management endpoints
@@ -106,11 +114,11 @@ func (s *Server) registerAgent(c fiber.Ctx) error {
 
 	capabilitiesJSON, _ := json.Marshal(req.Capabilities)
 
-	agent, err := s.queries.RegisterAgent(c.RequestCtx(), db.RegisterAgentParams{
+	agent, err := s.queries.RegisterAgent(context.Background(), db.RegisterAgentParams{
 		AgentName:    req.AgentName,
 		Hostname:     pgtype.Text{String: req.Hostname, Valid: req.Hostname != ""},
 		IpAddress:    ipAddr,
-		Status:       "online",
+		Status:       StatusOnline,
 		Capabilities: capabilitiesJSON,
 	})
 	if err != nil {
@@ -163,12 +171,60 @@ func (s *Server) updateHeartbeat(c fiber.Ctx) error {
 		return c.Status(400).SendString("Invalid agent ID")
 	}
 
+	// Parse optional status from request body
+	var req struct {
+		Status string `json:"status"`
+	}
+	status := StatusOnline // default status
+	if err := c.Bind().JSON(&req); err == nil && req.Status != "" {
+		status = req.Status
+	}
+
 	err = s.queries.UpdateAgentHeartbeat(c.RequestCtx(), db.UpdateAgentHeartbeatParams{
 		ID:     id,
-		Status: "online",
+		Status: status,
 	})
 	if err != nil {
 		log.Printf("Failed to update heartbeat for agent %d: %v", id, err)
+		return c.Status(500).SendString("Failed to update heartbeat")
+	}
+
+	return c.SendString("Heartbeat updated")
+}
+
+// @Router /agent/heartbeat [post].
+func (s *Server) agentHeartbeat(c fiber.Ctx) error {
+	// Parse optional status from request body
+	var req struct {
+		Status    string `json:"status"`
+		AgentName string `json:"agent_name,omitempty"` // Allow agent to specify its name
+	}
+	status := StatusOnline // default status
+	if err := c.Bind().JSON(&req); err == nil {
+		if req.Status != "" {
+			status = req.Status
+		}
+	}
+
+	// For now, we'll need the agent to specify its name in the request
+	// In a production system, you'd extract this from the JWT token
+	if req.AgentName == "" {
+		return c.Status(400).SendString("Agent name is required in request body")
+	}
+
+	// Get agent by name
+	agent, err := s.queries.GetAgentByName(c.RequestCtx(), req.AgentName)
+	if err != nil {
+		log.Printf("Failed to find agent by name %s: %v", req.AgentName, err)
+		return c.Status(404).SendString("Agent not found")
+	}
+
+	err = s.queries.UpdateAgentHeartbeat(c.RequestCtx(), db.UpdateAgentHeartbeatParams{
+		ID:     agent.ID,
+		Status: status,
+	})
+	if err != nil {
+		log.Printf("Failed to update heartbeat for agent %s: %v", req.AgentName, err)
 		return c.Status(500).SendString("Failed to update heartbeat")
 	}
 
@@ -201,6 +257,15 @@ func (s *Server) createJob(c fiber.Ctx) error {
 
 	if req.AgentID == 0 || req.IPRange == "" {
 		return c.Status(400).SendString("Agent ID and IP range are required")
+	}
+
+	// Verify the agent is still online (background monitor keeps status current)
+	agent, err := s.queries.GetAgent(c.RequestCtx(), req.AgentID)
+	if err != nil {
+		return c.Status(404).SendString("Agent not found")
+	}
+	if agent.Status != StatusOnline {
+		return c.Status(400).SendString("Agent is not online")
 	}
 
 	// Set defaults
@@ -432,4 +497,27 @@ func (s *Server) deleteSchedule(c fiber.Ctx) error {
 	}
 
 	return c.SendString("Schedule deleted")
+}
+
+// startHeartbeatMonitor runs a background goroutine that periodically checks for stale agents.
+func (s *Server) startHeartbeatMonitor(ctx context.Context) {
+	ticker := time.NewTicker(10 * time.Second) // Check every 10 seconds
+	defer ticker.Stop()
+
+	log.Println("Starting heartbeat monitor - checking every 10 seconds")
+
+	for {
+		select {
+		case <-ctx.Done():
+			log.Println("Heartbeat monitor stopping due to context cancellation")
+			return
+		case <-ticker.C:
+			err := s.queries.UpdateStaleAgentsOffline(ctx)
+			if err != nil {
+				log.Printf("Failed to update stale agents: %v", err)
+			} else {
+				//log.Println("Heartbeat monitor: checked for stale agents")
+			}
+		}
+	}
 }

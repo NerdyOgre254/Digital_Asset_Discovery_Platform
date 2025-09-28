@@ -210,4 +210,109 @@ export const createDatabase = async (username, password) => {
   return { success: true, message: text };
 };
 
+export const useAgents = () => {
+  return useSWR("/agent/list", fetcherWithAuth, {
+    refreshInterval: 30000,
+    revalidateOnFocus: true,
+    errorRetryCount: 3,
+    errorRetryInterval: 5000,
+  });
+};
+
+export const useScanJobs = () => {
+  return useSWR("/agent/jobs", fetcherWithAuth, {
+    refreshInterval: 5000, // More frequent for active job monitoring
+    revalidateOnFocus: true,
+    errorRetryCount: 3,
+    errorRetryInterval: 5000,
+  });
+};
+
+export const usePendingJobs = () => {
+  return useSWR("/agent/jobs/pending", fetcherWithAuth, {
+    refreshInterval: 5000, // Frequent polling for pending jobs
+    revalidateOnFocus: true,
+    errorRetryCount: 3,
+    errorRetryInterval: 5000,
+  });
+};
+
+export const createScanJob = async (ipRange, scanType, agentId) => {
+  const jobData = {
+    agent_id: agentId,
+    ip_range: ipRange,
+    scan_type: scanType || "quick",
+  };
+  return postWithAuth("/agent/job", jobData);
+};
+
+export const registerAgent = async (
+  agentName,
+  hostname,
+  ipAddress,
+  capabilities
+) => {
+  const agentData = {
+    agent_name: agentName,
+    hostname: hostname,
+    ip_address: ipAddress,
+    capabilities: capabilities || {},
+  };
+  return postWithAuth("/agent/register", agentData);
+};
+
+export const useSchedules = () => {
+  return useSWR("/agent/schedules", fetcherWithAuth, {
+    refreshInterval: 30000,
+    revalidateOnFocus: true,
+    errorRetryCount: 3,
+    errorRetryInterval: 5000,
+  });
+};
+
+export const createSchedule = async (
+  scheduleName,
+  agentId,
+  ipRange,
+  scanType,
+  cronExpression
+) => {
+  const scheduleData = {
+    schedule_name: scheduleName,
+    agent_id: agentId,
+    ip_range: ipRange,
+    scan_type: scanType || "-A",
+    cron_expression: cronExpression,
+  };
+  return postWithAuth("/agent/schedule", scheduleData);
+};
+
+export const updateScheduleStatus = async (scheduleId, active) => {
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
+  const token = await SecureStore.getItemAsync("authToken");
+
+  if (!baseUrl || !token) {
+    throw new Error("Missing authentication or server configuration");
+  }
+
+  const response = await fetch(
+    `${baseUrl}/agent/schedule/${scheduleId}/active`,
+    {
+      method: "PUT",
+      headers: {
+        Cookie: `auth=${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ active }),
+    }
+  );
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => "");
+    throw new Error(`API request failed: ${response.status} ${text}`);
+  }
+
+  return response.text();
+};
+
 export { fetcherWithAuth, postWithAuth };

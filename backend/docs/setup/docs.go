@@ -17,156 +17,22 @@ const docTemplate = `{
     "paths": {
         "/setup/ceateuser": {
             "post": {
-                "description": "Creates a new user with no permissions",
-                "consumes": [
-                    "application/x-www-form-urlencoded"
-                ],
-                "produces": [
-                    "text/plain"
-                ],
-                "summary": "Creates a new non admin user",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Username: For the new user",
-                        "name": "username",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Password: For the new user",
-                        "name": "password",
-                        "in": "formData",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Some error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
+                "responses": {}
             }
         },
         "/setup/createapiuser": {
             "post": {
-                "description": "Creates a new API user with auto-generated secure password for programmatic access",
-                "consumes": [
-                    "application/x-www-form-urlencoded"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "setup"
-                ],
-                "summary": "Creates a new API user",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Nickname for the API user",
-                        "name": "nickname",
-                        "in": "formData",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "API user creation response with generated password",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
+                "responses": {}
             }
         },
         "/setup/createdb": {
             "post": {
-                "description": "Creates the initial admin user account. Database migrations are now handled automatically on startup.",
-                "consumes": [
-                    "application/x-www-form-urlencoded"
-                ],
-                "produces": [
-                    "text/plain"
-                ],
-                "tags": [
-                    "setup"
-                ],
-                "summary": "Creates the first admin user",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Username: For the initial admin account",
-                        "name": "username",
-                        "in": "formData",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Password: For the initial admin account",
-                        "name": "password",
-                        "in": "formData",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    "500": {
-                        "description": "Some error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
+                "responses": {}
             }
         },
         "/setup/doesexist": {
             "get": {
-                "description": "Returns whether the database has been initialized and is ready to use",
-                "produces": [
-                    "text/plain"
-                ],
-                "tags": [
-                    "setup"
-                ],
-                "summary": "Checks if database is already setup",
-                "responses": {
-                    "200": {
-                        "description": "True or False",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
+                "responses": {}
             }
         }
     }
@@ -174,12 +40,12 @@ const docTemplate = `{
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "0.1",
-	Host:             "localhost",
+	Version:          "",
+	Host:             "localhost.",
 	BasePath:         "",
 	Schemes:          []string{},
-	Title:            "Setup API",
-	Description:      "Only used to setup the app, so far just the database",
+	Title:            "",
+	Description:      "",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

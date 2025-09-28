@@ -1846,6 +1846,18 @@ func (q *Queries) UpdateScheduleStatus(ctx context.Context, arg UpdateScheduleSt
 	return err
 }
 
+const updateStaleAgentsOffline = `-- name: UpdateStaleAgentsOffline :exec
+UPDATE agents
+SET status = 'offline', updated_at = NOW()
+WHERE status = 'online'
+  AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds')
+`
+
+func (q *Queries) UpdateStaleAgentsOffline(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, updateStaleAgentsOffline)
+	return err
+}
+
 const upsertCVE = `-- name: UpsertCVE :one
 
 

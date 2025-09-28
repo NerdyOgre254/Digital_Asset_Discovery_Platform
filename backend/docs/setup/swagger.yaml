@@ -1,114 +1,17 @@
-host: localhost
+host: localhost.
 info:
   contact: {}
-  description: Only used to setup the app, so far just the database
-  title: Setup API
-  version: "0.1"
 paths:
   /setup/ceateuser:
     post:
-      consumes:
-      - application/x-www-form-urlencoded
-      description: Creates a new user with no permissions
-      parameters:
-      - description: 'Username: For the new user'
-        in: formData
-        name: username
-        required: true
-        type: string
-      - description: 'Password: For the new user'
-        in: formData
-        name: password
-        required: true
-        type: string
-      produces:
-      - text/plain
-      responses:
-        "200":
-          description: Success
-          schema:
-            type: string
-        "500":
-          description: Some error
-          schema:
-            type: string
-      summary: Creates a new non admin user
+      responses: {}
   /setup/createapiuser:
     post:
-      consumes:
-      - application/x-www-form-urlencoded
-      description: Creates a new API user with auto-generated secure password for
-        programmatic access
-      parameters:
-      - description: Nickname for the API user
-        in: formData
-        name: nickname
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: API user creation response with generated password
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Bad request error
-          schema:
-            additionalProperties: true
-            type: object
-        "500":
-          description: Internal server error
-          schema:
-            additionalProperties: true
-            type: object
-      summary: Creates a new API user
-      tags:
-      - setup
+      responses: {}
   /setup/createdb:
     post:
-      consumes:
-      - application/x-www-form-urlencoded
-      description: Creates the initial admin user account. Database migrations are
-        now handled automatically on startup.
-      parameters:
-      - description: 'Username: For the initial admin account'
-        in: formData
-        name: username
-        required: true
-        type: string
-      - description: 'Password: For the initial admin account'
-        in: formData
-        name: password
-        required: true
-        type: string
-      produces:
-      - text/plain
-      responses:
-        "200":
-          description: Success
-          schema:
-            type: string
-        "500":
-          description: Some error
-          schema:
-            type: string
-      summary: Creates the first admin user
-      tags:
-      - setup
+      responses: {}
   /setup/doesexist:
     get:
-      description: Returns whether the database has been initialized and is ready
-        to use
-      produces:
-      - text/plain
-      responses:
-        "200":
-          description: True or False
-          schema:
-            type: string
-      summary: Checks if database is already setup
-      tags:
-      - setup
+      responses: {}
 swagger: "2.0"

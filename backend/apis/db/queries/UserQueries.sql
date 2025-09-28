@@ -305,6 +305,12 @@ UPDATE agents
 SET status = $2, updated_at = NOW()
 WHERE id = $1;
 
+-- name: UpdateStaleAgentsOffline :exec
+UPDATE agents
+SET status = 'offline', updated_at = NOW()
+WHERE status = 'online'
+  AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds');
+
 -- name: DeleteAgent :exec
 DELETE FROM agents WHERE id = $1;
 
