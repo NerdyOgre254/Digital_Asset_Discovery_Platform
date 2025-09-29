@@ -442,6 +442,39 @@ func (q *Queries) GetAllCVEs(ctx context.Context, arg GetAllCVEsParams) ([]Cfe, 
 	return items, nil
 }
 
+const getAndUpdateStaleAgentsOffline = `-- name: GetAndUpdateStaleAgentsOffline :many
+UPDATE agents
+SET status = 'offline', updated_at = NOW()
+WHERE status = 'online'
+  AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds')
+RETURNING id, agent_name
+`
+
+type GetAndUpdateStaleAgentsOfflineRow struct {
+	ID        int64  `json:"id"`
+	AgentName string `json:"agent_name"`
+}
+
+func (q *Queries) GetAndUpdateStaleAgentsOffline(ctx context.Context) ([]GetAndUpdateStaleAgentsOfflineRow, error) {
+	rows, err := q.db.Query(ctx, getAndUpdateStaleAgentsOffline)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetAndUpdateStaleAgentsOfflineRow
+	for rows.Next() {
+		var i GetAndUpdateStaleAgentsOfflineRow
+		if err := rows.Scan(&i.ID, &i.AgentName); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getCVE = `-- name: GetCVE :one
 SELECT id, description, base_score, base_severity, vector_string, cpe_matches, published_date, modified_date, created_at, updated_at FROM cves WHERE id = $1
 `

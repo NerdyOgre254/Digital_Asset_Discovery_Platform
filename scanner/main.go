@@ -14,10 +14,13 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"os/signal"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
+	"github.com/gorilla/websocket"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -157,29 +160,248 @@ type ScanJob struct {
 	Status   string `json:"status"`
 }
 
+// WebSocket message types (matching backend)
+type MessageType string
+
+const (
+	MessageTypeJobAssigned  MessageType = "job_assigned"
+	MessageTypeStatusUpdate MessageType = "status_update"
+	MessageTypeHeartbeat    MessageType = "heartbeat"
+	MessageTypeShutdown     MessageType = "shutdown"
+)
+
+// WebSocket message structure
+type WebSocketMessage struct {
+	Type    MessageType     `json:"type"`
+	AgentID int64           `json:"agent_id,omitempty"`
+	Data    json.RawMessage `json:"data,omitempty"`
+}
+
+// WebSocket client for real-time communication
+type WebSocketClient struct {
+	conn         *websocket.Conn
+	config       Config
+	jobChan      chan ScanJob
+	shutdown     chan bool
+	mu           sync.Mutex
+	connected    bool
+	reconnectCh  chan bool
+}
+
+func NewWebSocketClient(config Config) *WebSocketClient {
+	return &WebSocketClient{
+		config:      config,
+		jobChan:     make(chan ScanJob, 10),
+		shutdown:    make(chan bool),
+		reconnectCh: make(chan bool, 1),
+	}
+}
+
+// Connect to WebSocket server
+func (ws *WebSocketClient) Connect() error {
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+
+	// Parse hostname to get WebSocket URL
+	wsURL := strings.Replace(ws.config.Hostname, "http://", "ws://", 1)
+	wsURL = strings.Replace(wsURL, "https://", "wss://", 1)
+	wsURL += "/ws/agent?agent_name=" + url.QueryEscape(ws.config.APINickname)
+
+	dialer := websocket.Dialer{
+		HandshakeTimeout: 10 * time.Second,
+	}
+
+	conn, _, err := dialer.Dial(wsURL, nil)
+	if err != nil {
+		return fmt.Errorf("failed to connect to WebSocket: %v", err)
+	}
+
+	ws.conn = conn
+	ws.connected = true
+	log.Printf("Connected to WebSocket at %s", wsURL)
+
+	// Start read and write pumps
+	go ws.readPump()
+	go ws.writePump()
+
+	return nil
+}
+
+// Disconnect from WebSocket server
+func (ws *WebSocketClient) Disconnect() {
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+
+	if ws.conn != nil && ws.connected {
+		// Send shutdown message
+		shutdownMsg := WebSocketMessage{
+			Type: MessageTypeShutdown,
+		}
+		msgBytes, _ := json.Marshal(shutdownMsg)
+		_ = ws.conn.WriteMessage(websocket.TextMessage, msgBytes)
+
+		ws.conn.Close()
+		ws.connected = false
+		log.Println("Disconnected from WebSocket")
+	}
+}
+
+// Read pump handles incoming messages
+func (ws *WebSocketClient) readPump() {
+	defer func() {
+		ws.mu.Lock()
+		ws.connected = false
+		ws.mu.Unlock()
+
+		// Trigger reconnection if not shutting down
+		select {
+		case ws.reconnectCh <- true:
+		default:
+		}
+	}()
+
+	for {
+		var msg WebSocketMessage
+		err := ws.conn.ReadJSON(&msg)
+		if err != nil {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
+				log.Printf("WebSocket read error: %v", err)
+			}
+			break
+		}
+
+		switch msg.Type {
+		case MessageTypeJobAssigned:
+			var job ScanJob
+			if err := json.Unmarshal(msg.Data, &job); err != nil {
+				log.Printf("Failed to parse job data: %v", err)
+				continue
+			}
+
+			// Send job to processing channel
+			select {
+			case ws.jobChan <- job:
+				log.Printf("Received job %d via WebSocket: %s", job.ID, job.IPRange)
+			default:
+				log.Printf("Job channel full, dropping job %d", job.ID)
+			}
+		}
+	}
+}
+
+// Write pump handles outgoing messages and heartbeats
+func (ws *WebSocketClient) writePump() {
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ticker.C:
+			// Send heartbeat
+			ws.SendHeartbeat()
+		case <-ws.shutdown:
+			return
+		}
+	}
+}
+
+// Send heartbeat message
+func (ws *WebSocketClient) SendHeartbeat() {
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+
+	if !ws.connected || ws.conn == nil {
+		return
+	}
+
+	heartbeatMsg := WebSocketMessage{
+		Type: MessageTypeHeartbeat,
+	}
+
+	msgBytes, _ := json.Marshal(heartbeatMsg)
+	if err := ws.conn.WriteMessage(websocket.TextMessage, msgBytes); err != nil {
+		log.Printf("Failed to send heartbeat: %v", err)
+		ws.connected = false
+	}
+}
+
+// Send status update
+func (ws *WebSocketClient) SendStatusUpdate(status string, jobID int64) {
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+
+	if !ws.connected || ws.conn == nil {
+		return
+	}
+
+	statusData := struct {
+		Status    string `json:"status"`
+		JobID     int64  `json:"job_id,omitempty"`
+		Timestamp string `json:"timestamp"`
+		Details   string `json:"details,omitempty"`
+	}{
+		Status:    status,
+		JobID:     jobID,
+		Timestamp: time.Now().Format(time.RFC3339),
+		Details:   fmt.Sprintf("Scanner %s status: %s", ws.config.APINickname, status),
+	}
+
+	statusBytes, _ := json.Marshal(statusData)
+	statusMsg := WebSocketMessage{
+		Type: MessageTypeStatusUpdate,
+		Data: statusBytes,
+	}
+
+	msgBytes, _ := json.Marshal(statusMsg)
+	if err := ws.conn.WriteMessage(websocket.TextMessage, msgBytes); err != nil {
+		log.Printf("Failed to send status update: %v", err)
+		ws.connected = false
+	}
+}
+
+// Start reconnection loop
+func (ws *WebSocketClient) StartReconnectionLoop(ctx context.Context) {
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ws.reconnectCh:
+				if ws.connected {
+					continue
+				}
+
+				log.Println("Attempting to reconnect to WebSocket...")
+				for i := 0; i < 5; i++ {
+					if err := ws.Connect(); err != nil {
+						log.Printf("Reconnection attempt %d failed: %v", i+1, err)
+						time.Sleep(time.Duration(5*(i+1)) * time.Second)
+					} else {
+						log.Println("Successfully reconnected to WebSocket")
+						break
+					}
+				}
+			}
+		}
+	}()
+}
+
 // Global status tracking
 var (
-	currentStatus = "online"
-	statusMutex   sync.RWMutex
-	currentJobID  int64
+	statusMutex sync.RWMutex
 )
 
 // Helper functions for status management
-func setStatus(status string, jobID int64) {
+func setStatus(status string, jobID int64, wsClient *WebSocketClient) {
 	statusMutex.Lock()
 	defer statusMutex.Unlock()
-	currentStatus = status
-	currentJobID = jobID
+
+	// Send real-time status update via WebSocket
+	if wsClient != nil {
+		wsClient.SendStatusUpdate(status, jobID)
+	}
 }
 
-func getStatus() (string, int64) {
-	statusMutex.RLock()
-	defer statusMutex.RUnlock()
-	if currentJobID > 0 {
-		return fmt.Sprintf("scanning: job %d", currentJobID), currentJobID
-	}
-	return currentStatus, currentJobID
-}
 
 type Agent struct {
 	ID        int64  `json:"id"`
@@ -280,11 +502,6 @@ func authenticate(hostname, nickname, key string) (string, error) {
 }
 
 // Extract CPE string from nmap output format
-func extractCPE(cpeString string) string {
-	// Remove "CPE: " prefix if present
-	cpe := strings.TrimPrefix(cpeString, "CPE: ")
-	return cpe
-}
 
 // Convert CPE to CPE 2.3 format for NIST NVD API
 func normalizeCPE(cpe string) string {
@@ -644,104 +861,7 @@ func registerAgent(hostname, nickname, key string) error {
 	return nil
 }
 
-// Send heartbeat to the backend server
-func sendHeartbeat(hostname, nickname, key, status string) error {
-	token, err := authenticate(hostname, nickname, key)
-	if err != nil {
-		return err
-	}
 
-	statusData := map[string]string{
-		"status":     status,
-		"agent_name": nickname,
-	}
-	jsonData, _ := json.Marshal(statusData)
-
-	req, err := http.NewRequest("POST", hostname+"/agent/heartbeat", bytes.NewReader(jsonData))
-	if err != nil {
-		return err
-	}
-
-	req.Header.Add("Content-Type", "application/json")
-	req.AddCookie(&http.Cookie{
-		Name:  "auth",
-		Value: token,
-	})
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	return nil
-}
-
-// Start heartbeat goroutine that runs independently
-func startHeartbeatRoutine(ctx context.Context, config Config) {
-	ticker := time.NewTicker(30 * time.Second) // Send heartbeat every 30 seconds
-	defer ticker.Stop()
-
-	log.Println("Starting heartbeat routine - sending heartbeat every 30 seconds")
-
-	for {
-		select {
-		case <-ctx.Done():
-			log.Println("Heartbeat routine stopping due to context cancellation")
-			return
-		case <-ticker.C:
-			status, _ := getStatus()
-			if err := sendHeartbeat(config.Hostname, config.APINickname, config.APIKey, status); err != nil {
-				log.Printf("Failed to send heartbeat: %s", err.Error())
-			} else {
-				log.Printf("Heartbeat sent with status: %s", status)
-			}
-		}
-	}
-}
-
-// Fetch pending jobs from the backend server
-func fetchPendingJobs(hostname, nickname, key string) ([]ScanJob, error) {
-	token, err := authenticate(hostname, nickname, key)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", hostname+"/agent/jobs/pending?limit=1", nil)
-	if err != nil {
-		return nil, err
-	}
-
-	req.AddCookie(&http.Cookie{
-		Name:  "auth",
-		Value: token,
-	})
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != 200 {
-		return []ScanJob{}, nil // No jobs available
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	var jobs []ScanJob
-	err = json.Unmarshal(body, &jobs)
-	if err != nil {
-		return nil, err
-	}
-
-	return jobs, nil
-}
 
 // Update job status
 func updateJobStatus(hostname, nickname, key string, jobID int64, status string) error {
@@ -800,11 +920,12 @@ func getLocalIP() string {
 }
 
 // executeScanJob performs a scan for a specific job
-func executeScanJob(config Config, job ScanJob, token string) error {
+func executeScanJob(config Config, job ScanJob, token string, wsClient *WebSocketClient) error {
 	fmt.Printf("Executing scan job %d on range %s\n", job.ID, job.IPRange)
 
 	// Set status to scanning
-	setStatus("scanning", job.ID)
+	setStatus("scanning", job.ID, wsClient)
+	wsClient.SendStatusUpdate("starting_scan", job.ID)
 
 	// Convert range format to CIDR format for Windows compatibility
 	cidrRange := convertRangeToCIDR(job.IPRange)
@@ -821,10 +942,13 @@ func executeScanJob(config Config, job ScanJob, token string) error {
 	)
 
 	log.Printf("Executing nmap command: %v", cmd.Args)
+	wsClient.SendStatusUpdate("executing_nmap", job.ID)
+
 	start := time.Now()
 	xmlOut, err := cmd.CombinedOutput()
 	duration := time.Since(start)
 	log.Printf("Nmap completed in %v, output length: %d bytes", duration, len(xmlOut))
+	wsClient.SendStatusUpdate("nmap_completed", job.ID)
 	if err != nil && strings.Contains(strings.ToLower(string(xmlOut)), "unprivileged") {
 		fmt.Println("Lacking privileges, retrying with --unprivileged")
 		cmd := exec.Command(
@@ -856,6 +980,7 @@ func executeScanJob(config Config, job ScanJob, token string) error {
 	}
 
 	log.Printf("Parsed %d hosts from nmap output", len(scan.Hosts))
+	wsClient.SendStatusUpdate("processing_results", job.ID)
 
 	// Convert to API format
 	var apiScan APIScan
@@ -904,9 +1029,10 @@ func executeScanJob(config Config, job ScanJob, token string) error {
 	}
 
 	fmt.Printf("Job %d scan results submitted successfully\n", job.ID)
+	wsClient.SendStatusUpdate("scan_completed", job.ID)
 
 	// Reset status to online after completing scan
-	setStatus("online", 0)
+	setStatus("online", 0, wsClient)
 
 	return nil
 }
@@ -926,7 +1052,10 @@ func main() {
 	var err error
 	var config Config
 	if _, err := os.Stat("settings.toml"); os.IsNotExist(err) {
-		_, err = os.Create("settings.toml")
+		file, err := os.Create("settings.toml")
+		if err == nil {
+			file.Close()
+		}
 	}
 	if err != nil {
 		log.Fatalf("Error creating settings.toml: %s", err.Error())
@@ -951,15 +1080,15 @@ func main() {
 	}
 	if config.Hostname == "" {
 		fmt.Print("Enter hostname/url of backend server (with http/s://): ")
-		fmt.Scanln(&config.Hostname)
+		_, _ = fmt.Scanln(&config.Hostname)
 	}
 	if config.APINickname == "" {
 		fmt.Print("Enter API nickname: ")
-		fmt.Scanln(&config.APINickname)
+		_, _ = fmt.Scanln(&config.APINickname)
 	}
 	if config.APIKey == "" {
 		fmt.Print("Enter API key: ")
-		fmt.Scanln(&config.APIKey)
+		_, _ = fmt.Scanln(&config.APIKey)
 	}
 	if len(os.Args) > 1 {
 		networkRange = os.Args[1]
@@ -1035,45 +1164,57 @@ func main() {
 		}
 		fmt.Println("Agent registered successfully")
 
-		// Start heartbeat goroutine
+		// Initialize WebSocket client
+		wsClient := NewWebSocketClient(config)
+
+		// Setup graceful shutdown
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		go startHeartbeatRoutine(ctx, config)
 
-		// Start polling loop for jobs
-		ticker := time.NewTicker(30 * time.Second) // Poll every 30 seconds for jobs
-		defer ticker.Stop()
+		// Handle shutdown signals
+		sigChan := make(chan os.Signal, 1)
+		signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+		go func() {
+			<-sigChan
+			log.Println("Received shutdown signal, cleaning up...")
+			wsClient.Disconnect()
+			cancel()
+		}()
 
+		// Connect to WebSocket
+		if err := wsClient.Connect(); err != nil {
+			log.Fatalf("Failed to connect to WebSocket: %v", err)
+		}
+
+		// Start reconnection loop
+		wsClient.StartReconnectionLoop(ctx)
+
+		// Process jobs from WebSocket
 		for {
 			select {
-			case <-ticker.C:
-				// Fetch pending jobs
-				jobs, err := fetchPendingJobs(config.Hostname, config.APINickname, config.APIKey)
-				if err != nil {
-					log.Printf("Failed to fetch jobs: %s", err.Error())
+			case <-ctx.Done():
+				log.Println("Shutting down...")
+				wsClient.Disconnect()
+				return
+
+			case job := <-wsClient.jobChan:
+				fmt.Printf("Processing job %d: %s\n", job.ID, job.IPRange)
+
+				// Update job status to running
+				if err := updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "running"); err != nil {
+					log.Printf("Failed to update job status: %s", err.Error())
 					continue
 				}
 
-				// Process each job
-				for _, job := range jobs {
-					fmt.Printf("Processing job %d: %s\n", job.ID, job.IPRange)
-
-					// Update job status to running
-					if err := updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "running"); err != nil {
-						log.Printf("Failed to update job status: %s", err.Error())
-						continue
-					}
-
-					// Execute scan for this job
-					if err := executeScanJob(config, job, token); err != nil {
-						log.Printf("Job %d failed: %s", job.ID, err.Error())
-						updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "failed")
-						// Reset status to online on error
-						setStatus("online", 0)
-					} else {
-						fmt.Printf("Job %d completed successfully\n", job.ID)
-						updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "completed")
-					}
+				// Execute scan for this job
+				if err := executeScanJob(config, job, token, wsClient); err != nil {
+					log.Printf("Job %d failed: %s", job.ID, err.Error())
+					_ = updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "failed")
+					// Reset status to online on error
+					setStatus("online", 0, wsClient)
+				} else {
+					fmt.Printf("Job %d completed successfully\n", job.ID)
+					_ = updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "completed")
 				}
 			}
 		}
@@ -1165,3 +1306,4 @@ func main() {
 
 	fmt.Println("Scan submitted")
 }
+

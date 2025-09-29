@@ -19,14 +19,17 @@ import PreviousScan from "../components/PreviousScan";
 import TopBar from "../components/TopBar";
 import {
   useScanHistory,
-  useAgents,
   createScanJob,
   useSchedules,
   createSchedule,
   updateScheduleStatus,
-  useScanJobs,
-  usePendingJobs,
 } from "../hooks/useApi";
+import {
+  useAgentsRealtime,
+  useScanJobsRealtime,
+  usePendingJobsRealtime,
+  useRealtimeSync,
+} from "../hooks/useRealtimeApi";
 export default function Scans() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -40,6 +43,9 @@ export default function Scans() {
   const [viewMode, setViewMode] = useState("history"); // "history", "schedules", or "jobs"
   const [selectedAgent, setSelectedAgent] = useState(null);
 
+  // Initialize websocket connection
+  const { isConnected } = useRealtimeSync();
+
   const {
     data: history,
     error,
@@ -48,11 +54,12 @@ export default function Scans() {
   } = useScanHistory();
   const historyArray = Array.isArray(history) ? history : [];
 
+  // Use real-time agents hook
   const {
     data: agents,
     error: agentsError,
     isLoading: agentsLoading,
-  } = useAgents();
+  } = useAgentsRealtime();
   const agentsArray = Array.isArray(agents) ? agents : [];
 
   const {
@@ -63,12 +70,13 @@ export default function Scans() {
   } = useSchedules();
   const schedulesArray = Array.isArray(schedules) ? schedules : [];
 
+  // Use real-time jobs hooks
   const {
     data: jobs,
     error: _jobsError,
     isLoading: jobsLoading,
     mutate: refreshJobs,
-  } = useScanJobs();
+  } = useScanJobsRealtime();
   const jobsArray = Array.isArray(jobs) ? jobs : [];
 
   const {
@@ -76,7 +84,7 @@ export default function Scans() {
     error: _pendingJobsError,
     isLoading: _pendingJobsLoading,
     mutate: refreshPendingJobs,
-  } = usePendingJobs();
+  } = usePendingJobsRealtime();
   const pendingJobsArray = Array.isArray(pendingJobs) ? pendingJobs : [];
 
   const handleStartScan = async () => {
@@ -95,7 +103,8 @@ export default function Scans() {
     if (!agentToUse) {
       agentToUse = agentsArray.find(
         (agent) =>
-          agent.status === "online" || agent.status.startsWith("scanning")
+          agent.status === "online" ||
+          (agent.status && agent.status.startsWith("scanning"))
       );
     }
 
@@ -109,7 +118,7 @@ export default function Scans() {
     // Verify the selected agent is still available
     if (
       agentToUse.status !== "online" &&
-      !agentToUse.status.startsWith("scanning")
+      !(agentToUse.status && agentToUse.status.startsWith("scanning"))
     ) {
       setScanError(
         `Selected agent "${agentToUse.agent_name}" is not available (status: ${agentToUse.status}).`
@@ -173,6 +182,8 @@ export default function Scans() {
         onBack={() => navigation.goBack()}
         onNotifications={() => {}}
         onSettings={() => {}}
+        showConnectionStatus={true}
+        isConnected={isConnected}
       />
       <View className="px-lg -mr-2 -ml-2 flex-1">
         <View className="bg-surface rounded-lg p-lg mb-lg gap-sm">
@@ -221,7 +232,19 @@ export default function Scans() {
 
           {/* Agent Selection */}
           <View className="gap-sm">
-            <UIText className="text-body font-bold">Select Agent</UIText>
+            <View className="flex-row items-center justify-between">
+              <UIText className="text-body font-bold">Select Agent</UIText>
+              <View className="flex-row items-center">
+                <View
+                  className={`w-2 h-2 rounded-full mr-xs ${
+                    isConnected ? "bg-green-500" : "bg-red-500"
+                  }`}
+                />
+                <UIText className="text-xs text-gray-500">
+                  {isConnected ? "Real-time" : "Offline"}
+                </UIText>
+              </View>
+            </View>
             {agentsLoading ? (
               <UIText className="text-caption">Loading agents...</UIText>
             ) : agentsArray.length === 0 ? (
@@ -232,7 +255,7 @@ export default function Scans() {
                   .filter(
                     (agent) =>
                       agent.status === "online" ||
-                      agent.status.startsWith("scanning")
+                      (agent.status && agent.status.startsWith("scanning"))
                   )
                   .map((agent) => (
                     <Button
@@ -325,7 +348,7 @@ export default function Scans() {
               </UIText>
               {agentsArray.map((agent) => (
                 <View
-                  key={agent.id}
+                  key={`${agent.id}-${agent.status}-${agent._lastStatusUpdate || "no-update"}`}
                   className="flex-row justify-between items-center bg-white p-sm rounded mb-xs"
                 >
                   <View className="flex-1">
@@ -338,7 +361,7 @@ export default function Scans() {
                     className={`px-sm py-xs rounded ${
                       agent.status === "online"
                         ? "bg-green-100"
-                        : agent.status.startsWith("scanning")
+                        : agent.status && agent.status.startsWith("scanning")
                           ? "bg-blue-100"
                           : "bg-red-100"
                     }`}
@@ -347,12 +370,12 @@ export default function Scans() {
                       className={`text-xs font-bold ${
                         agent.status === "online"
                           ? "text-green-800"
-                          : agent.status.startsWith("scanning")
+                          : agent.status && agent.status.startsWith("scanning")
                             ? "text-blue-800"
                             : "text-red-800"
                       }`}
                     >
-                      {agent.status.toUpperCase()}
+                      {(agent.status || "unknown").toUpperCase()}
                     </UIText>
                   </View>
                 </View>

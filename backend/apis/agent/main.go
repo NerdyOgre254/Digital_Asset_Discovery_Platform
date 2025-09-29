@@ -4,26 +4,207 @@ import (
 	"api/db"
 	"context"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/netip"
 	"os"
+	"os/signal"
 	"strconv"
+	"sync"
+	"syscall"
 	"time"
 
 	authenticate "api/middleware"
 
+	"github.com/fasthttp/websocket"
 	"github.com/gofiber/fiber/v3"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/valyala/fasthttp"
 )
 
 type Server struct {
-	queries *db.Queries
+	queries     *db.Queries
+	hub         *WebSocketHub
+	frontendHub *FrontendHub
 }
 
 const (
 	StatusOnline = "online"
 )
+
+// WebSocket message types.
+type MessageType string
+
+const (
+	MessageTypeJobAssigned  MessageType = "job_assigned"
+	MessageTypeStatusUpdate MessageType = "status_update"
+	MessageTypeHeartbeat    MessageType = "heartbeat"
+	MessageTypeShutdown     MessageType = "shutdown"
+)
+
+// WebSocket message structure.
+type WebSocketMessage struct {
+	Type    MessageType     `json:"type"`
+	AgentID int64           `json:"agent_id,omitempty"`
+	Data    json.RawMessage `json:"data,omitempty"`
+}
+
+// Agent connection.
+type AgentConnection struct {
+	AgentID    int64
+	AgentName  string
+	Connection *websocket.Conn
+	Send       chan []byte
+	closed     bool
+	mu         sync.Mutex
+}
+
+// WebSocket hub for managing agent connections.
+type WebSocketHub struct {
+	agents     map[int64]*AgentConnection
+	register   chan *AgentConnection
+	unregister chan *AgentConnection
+	broadcast  chan []byte
+	mu         sync.RWMutex
+}
+
+// Frontend WebSocket connection.
+type FrontendConnection struct {
+	ID         string
+	Connection *websocket.Conn
+	Send       chan []byte
+	closed     bool
+	mu         sync.Mutex
+}
+
+// Frontend WebSocket hub for managing frontend connections.
+type FrontendHub struct {
+	clients    map[string]*FrontendConnection
+	register   chan *FrontendConnection
+	unregister chan *FrontendConnection
+	broadcast  chan []byte
+	mu         sync.RWMutex
+}
+
+func NewFrontendHub() *FrontendHub {
+	return &FrontendHub{
+		clients:    make(map[string]*FrontendConnection),
+		register:   make(chan *FrontendConnection),
+		unregister: make(chan *FrontendConnection),
+		broadcast:  make(chan []byte, 256),
+	}
+}
+
+func (h *FrontendHub) Run() {
+	for {
+		select {
+		case client := <-h.register:
+			h.mu.Lock()
+			h.clients[client.ID] = client
+			h.mu.Unlock()
+			log.Printf("Frontend WebSocket client %s connected", client.ID)
+
+		case client := <-h.unregister:
+			h.mu.Lock()
+			if _, ok := h.clients[client.ID]; ok {
+				delete(h.clients, client.ID)
+				close(client.Send)
+				log.Printf("Frontend WebSocket client %s disconnected", client.ID)
+			}
+			h.mu.Unlock()
+
+		case message := <-h.broadcast:
+			h.mu.RLock()
+			for _, client := range h.clients {
+				select {
+				case client.Send <- message:
+				default:
+					close(client.Send)
+					delete(h.clients, client.ID)
+				}
+			}
+			h.mu.RUnlock()
+		}
+	}
+}
+
+func (h *FrontendHub) BroadcastEvent(eventType string, data interface{}) {
+	event := map[string]interface{}{
+		"type":      eventType,
+		"data":      data,
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	eventBytes, _ := json.Marshal(event)
+	select {
+	case h.broadcast <- eventBytes:
+	default:
+		log.Println("Frontend WebSocket broadcast channel full, dropping event")
+	}
+}
+
+func NewWebSocketHub() *WebSocketHub {
+	return &WebSocketHub{
+		agents:     make(map[int64]*AgentConnection),
+		register:   make(chan *AgentConnection),
+		unregister: make(chan *AgentConnection),
+		broadcast:  make(chan []byte, 256),
+	}
+}
+
+func (h *WebSocketHub) Run() {
+	for {
+		select {
+		case agent := <-h.register:
+			h.mu.Lock()
+			h.agents[agent.AgentID] = agent
+			h.mu.Unlock()
+			log.Printf("Agent %d (%s) connected via WebSocket", agent.AgentID, agent.AgentName)
+
+		case agent := <-h.unregister:
+			h.mu.Lock()
+			if _, ok := h.agents[agent.AgentID]; ok {
+				delete(h.agents, agent.AgentID)
+				close(agent.Send)
+				log.Printf("Agent %d (%s) disconnected from WebSocket", agent.AgentID, agent.AgentName)
+			}
+			h.mu.Unlock()
+
+		case message := <-h.broadcast:
+			h.mu.RLock()
+			for _, agent := range h.agents {
+				select {
+				case agent.Send <- message:
+				default:
+					close(agent.Send)
+					delete(h.agents, agent.AgentID)
+				}
+			}
+			h.mu.RUnlock()
+		}
+	}
+}
+
+func (h *WebSocketHub) SendToAgent(agentID int64, message []byte) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+
+	if agent, ok := h.agents[agentID]; ok {
+		select {
+		case agent.Send <- message:
+		default:
+			close(agent.Send)
+			delete(h.agents, agentID)
+		}
+	}
+}
+
+func (h *WebSocketHub) IsAgentConnected(agentID int64) bool {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	_, connected := h.agents[agentID]
+	return connected
+}
 
 type AgentRequest struct {
 	AgentName    string                 `json:"agent_name"`
@@ -58,10 +239,24 @@ func main() {
 		log.Fatal("Could not connect to db")
 	}
 	defer conn.Close()
-	server := &Server{db.New(conn)}
+
+	// Initialize WebSocket hub and Frontend hub
+	hub := NewWebSocketHub()
+	frontendHub := NewFrontendHub()
+	server := &Server{db.New(conn), hub, frontendHub}
+
+	// Start WebSocket hub and Frontend hub
+	go hub.Run()
+	go frontendHub.Run()
 
 	// Start background heartbeat monitor
 	go server.startHeartbeatMonitor(pgctx)
+
+	// WebSocket route (no auth middleware for WebSocket upgrade)
+	app.Get("/ws/agent", server.handleWebSocketUpgrade)
+
+	// WebSocket route for frontend real-time updates (no auth middleware for WebSocket)
+	app.Get("/ws/frontend", server.handleFrontendWebSocket)
 
 	app.Use(authenticate.RequireLogin)
 
@@ -86,6 +281,15 @@ func main() {
 	app.Get("/agent/:id/schedules", server.getSchedulesForAgent)
 	app.Put("/agent/schedule/:id/active", server.updateScheduleStatus)
 	app.Delete("/agent/schedule/:id", server.deleteSchedule)
+
+	// Handle shutdown signals
+	go func() {
+		sigterm := make(chan os.Signal, 1)
+		signal.Notify(sigterm, syscall.SIGTERM, syscall.SIGINT)
+		<-sigterm
+		log.Println("Shutting down agent service...")
+		_ = app.Shutdown()
+	}()
 
 	if err := app.Listen(":8080"); err != nil {
 		log.Printf("Failed to start server: %v", err)
@@ -126,7 +330,294 @@ func (s *Server) registerAgent(c fiber.Ctx) error {
 		return c.Status(500).SendString("Failed to register agent")
 	}
 
+	// Broadcast new agent registration to frontend via WebSocket
+	s.frontendHub.BroadcastEvent("agent_registered", agent)
+
 	return c.JSON(agent)
+}
+
+func getUpgrader() websocket.FastHTTPUpgrader {
+	return websocket.FastHTTPUpgrader{
+		CheckOrigin: func(ctx *fasthttp.RequestCtx) bool {
+			return true // Allow all origins for now
+		},
+	}
+}
+
+// WebSocket handler for agent connections.
+func (s *Server) handleWebSocketUpgrade(c fiber.Ctx) error {
+	// Get authentication from query parameters
+	agentName := c.Query("agent_name")
+	if agentName == "" {
+		log.Println("WebSocket connection rejected: missing agent_name")
+		return c.Status(400).SendString("Missing agent_name parameter")
+	}
+
+	// Get agent by name to get agent ID
+	agent, err := s.queries.GetAgentByName(context.Background(), agentName)
+	if err != nil {
+		log.Printf("WebSocket connection rejected: agent %s not found", agentName)
+		return c.Status(404).SendString("Agent not found")
+	}
+
+	// Upgrade the connection
+	upgrader := getUpgrader()
+	err = upgrader.Upgrade(c.RequestCtx(), func(conn *websocket.Conn) {
+		defer conn.Close()
+
+		// Create agent connection
+		agentConn := &AgentConnection{
+			AgentID:    agent.ID,
+			AgentName:  agentName,
+			Connection: conn,
+			Send:       make(chan []byte, 256),
+		}
+
+		// Register the agent
+		s.hub.register <- agentConn
+
+		// Update agent status to online in database and broadcast to frontend
+		err = s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
+			ID:     agent.ID,
+			Status: StatusOnline,
+		})
+		if err != nil {
+			log.Printf("Failed to update agent status to online: %v", err)
+		} else {
+			// Broadcast connection event to frontend immediately
+			connectionUpdate := map[string]interface{}{
+				"agent_id":  agent.ID,
+				"status":    StatusOnline,
+				"timestamp": time.Now().Format(time.RFC3339),
+			}
+			s.frontendHub.BroadcastEvent("agent_heartbeat", connectionUpdate)
+			log.Printf("Agent %d (%s) status updated to online and broadcasted to frontend", agent.ID, agentName)
+		}
+
+		// Start goroutines for reading and writing
+		go agentConn.writePump()
+		agentConn.readPump(s) // This blocks
+	})
+
+	if err != nil {
+		log.Printf("WebSocket upgrade failed: %v", err)
+		return c.Status(500).SendString("WebSocket upgrade failed")
+	}
+
+	return nil
+}
+
+// Frontend WebSocket handler.
+func (s *Server) handleFrontendWebSocket(c fiber.Ctx) error {
+	// Upgrade the connection
+	upgrader := getUpgrader()
+	err := upgrader.Upgrade(c.RequestCtx(), func(conn *websocket.Conn) {
+		defer conn.Close()
+
+		// Generate client ID
+		clientID := fmt.Sprintf("frontend_%d", time.Now().UnixNano())
+
+		// Create frontend connection
+		frontendConn := &FrontendConnection{
+			ID:         clientID,
+			Connection: conn,
+			Send:       make(chan []byte, 256),
+		}
+
+		// Register the frontend client
+		s.frontendHub.register <- frontendConn
+
+		// Start goroutines for reading and writing
+		go frontendConn.writePump(s)
+		frontendConn.readPump(s) // This blocks
+	})
+
+	if err != nil {
+		log.Printf("Frontend WebSocket upgrade failed: %v", err)
+		return c.Status(500).SendString("WebSocket upgrade failed")
+	}
+
+	return nil
+}
+
+// Write pump for frontend connections.
+func (fc *FrontendConnection) writePump(_ *Server) {
+	defer func() {
+		fc.mu.Lock()
+		if !fc.closed {
+			fc.Connection.Close()
+			fc.closed = true
+		}
+		fc.mu.Unlock()
+	}()
+
+	for message := range fc.Send {
+		fc.mu.Lock()
+		if fc.closed {
+			fc.mu.Unlock()
+			return
+		}
+
+		_ = fc.Connection.WriteMessage(websocket.TextMessage, message)
+		fc.mu.Unlock()
+	}
+}
+
+// Read pump for frontend connections.
+func (fc *FrontendConnection) readPump(s *Server) {
+	defer func() {
+		s.frontendHub.unregister <- fc
+		fc.mu.Lock()
+		if !fc.closed {
+			fc.Connection.Close()
+			fc.closed = true
+		}
+		fc.mu.Unlock()
+	}()
+
+	for {
+		var msg map[string]interface{}
+		err := fc.Connection.ReadJSON(&msg)
+		if err != nil {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
+				log.Printf("Frontend WebSocket error: %v", err)
+			}
+			break
+		}
+
+		// Handle frontend messages if needed
+		log.Printf("Received message from frontend client %s: %v", fc.ID, msg)
+	}
+}
+
+// Write pump handles sending messages to the agent.
+func (ac *AgentConnection) writePump() {
+	defer func() {
+		ac.mu.Lock()
+		if !ac.closed {
+			ac.Connection.Close()
+			ac.closed = true
+		}
+		ac.mu.Unlock()
+	}()
+
+	for message := range ac.Send {
+		ac.mu.Lock()
+		if ac.closed {
+			ac.mu.Unlock()
+			return
+		}
+
+		_ = ac.Connection.WriteMessage(websocket.TextMessage, message)
+		ac.mu.Unlock()
+	}
+}
+
+// Read pump handles receiving messages from the agent.
+func (ac *AgentConnection) readPump(s *Server) {
+	defer func() {
+		s.hub.unregister <- ac
+		ac.mu.Lock()
+		if !ac.closed {
+			ac.Connection.Close()
+			ac.closed = true
+		}
+		ac.mu.Unlock()
+	}()
+
+	for {
+		var msg WebSocketMessage
+		err := ac.Connection.ReadJSON(&msg)
+		if err != nil {
+			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
+				log.Printf("WebSocket error: %v", err)
+			}
+			break
+		}
+
+		// Handle different message types
+		switch msg.Type {
+		case MessageTypeStatusUpdate:
+			s.handleStatusUpdate(ac.AgentID, msg.Data)
+		case MessageTypeHeartbeat:
+			s.handleWebSocketHeartbeat(ac.AgentID)
+		case MessageTypeShutdown:
+			s.handleAgentShutdown(ac.AgentID)
+			return
+		}
+	}
+}
+
+// Handle status updates from agents.
+func (s *Server) handleStatusUpdate(agentID int64, data json.RawMessage) {
+	var statusData struct {
+		Status string `json:"status"`
+		JobID  int64  `json:"job_id,omitempty"`
+	}
+
+	if err := json.Unmarshal(data, &statusData); err != nil {
+		log.Printf("Failed to parse status update: %v", err)
+		return
+	}
+
+	// Update agent status in database
+	err := s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
+		ID:     agentID,
+		Status: statusData.Status,
+	})
+	if err != nil {
+		log.Printf("Failed to update agent status: %v", err)
+	}
+
+	log.Printf("Agent %d status updated to: %s", agentID, statusData.Status)
+
+	// Broadcast status update to frontend via WebSocket
+	statusUpdate := map[string]interface{}{
+		"agent_id":  agentID,
+		"status":    statusData.Status,
+		"job_id":    statusData.JobID,
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	s.frontendHub.BroadcastEvent("agent_status", statusUpdate)
+}
+
+// Handle WebSocket heartbeats.
+func (s *Server) handleWebSocketHeartbeat(agentID int64) {
+	err := s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
+		ID:     agentID,
+		Status: StatusOnline,
+	})
+	if err != nil {
+		log.Printf("Failed to update agent heartbeat: %v", err)
+	}
+
+	// Broadcast heartbeat to frontend via WebSocket
+	heartbeatUpdate := map[string]interface{}{
+		"agent_id":  agentID,
+		"status":    StatusOnline,
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	s.frontendHub.BroadcastEvent("agent_heartbeat", heartbeatUpdate)
+}
+
+// Handle agent shutdown.
+func (s *Server) handleAgentShutdown(agentID int64) {
+	err := s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
+		ID:     agentID,
+		Status: "offline",
+	})
+	if err != nil {
+		log.Printf("Failed to update agent status to offline: %v", err)
+	}
+	log.Printf("Agent %d reported shutdown, marked as offline", agentID)
+
+	// Broadcast shutdown event to frontend via WebSocket
+	shutdownUpdate := map[string]interface{}{
+		"agent_id":  agentID,
+		"status":    "offline",
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	s.frontendHub.BroadcastEvent("agent_shutdown", shutdownUpdate)
 }
 
 // @Router /agent/list [get].
@@ -189,6 +680,14 @@ func (s *Server) updateHeartbeat(c fiber.Ctx) error {
 		return c.Status(500).SendString("Failed to update heartbeat")
 	}
 
+	// Broadcast heartbeat update to frontend via WebSocket
+	heartbeatUpdate := map[string]interface{}{
+		"agent_id":  id,
+		"status":    status,
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	s.frontendHub.BroadcastEvent("agent_heartbeat", heartbeatUpdate)
+
 	return c.SendString("Heartbeat updated")
 }
 
@@ -227,6 +726,14 @@ func (s *Server) agentHeartbeat(c fiber.Ctx) error {
 		log.Printf("Failed to update heartbeat for agent %s: %v", req.AgentName, err)
 		return c.Status(500).SendString("Failed to update heartbeat")
 	}
+
+	// Broadcast heartbeat update to frontend via WebSocket
+	heartbeatUpdate := map[string]interface{}{
+		"agent_id":  agent.ID,
+		"status":    status,
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	s.frontendHub.BroadcastEvent("agent_heartbeat", heartbeatUpdate)
 
 	return c.SendString("Heartbeat updated")
 }
@@ -290,6 +797,24 @@ func (s *Server) createJob(c fiber.Ctx) error {
 		log.Printf("Failed to create job: %v", err)
 		return c.Status(500).SendString("Failed to create job")
 	}
+
+	// Send job to agent via WebSocket if connected
+	if s.hub.IsAgentConnected(req.AgentID) {
+		jobData, _ := json.Marshal(job)
+		message := WebSocketMessage{
+			Type:    MessageTypeJobAssigned,
+			AgentID: req.AgentID,
+			Data:    jobData,
+		}
+		messageBytes, _ := json.Marshal(message)
+		s.hub.SendToAgent(req.AgentID, messageBytes)
+		log.Printf("Job %d pushed to agent %d via WebSocket", job.ID, req.AgentID)
+	} else {
+		log.Printf("Job %d created for agent %d (not connected, will be polled)", job.ID, req.AgentID)
+	}
+
+	// Broadcast new job creation to frontend via WebSocket
+	s.frontendHub.BroadcastEvent("job_created", job)
 
 	return c.JSON(job)
 }
@@ -375,6 +900,14 @@ func (s *Server) updateJobStatus(c fiber.Ctx) error {
 		log.Printf("Failed to update job status %d: %v", id, err)
 		return c.Status(500).SendString("Failed to update job status")
 	}
+
+	// Broadcast job status update to frontend via WebSocket
+	jobUpdate := map[string]interface{}{
+		"job_id":    id,
+		"status":    req.Status,
+		"timestamp": time.Now().Format(time.RFC3339),
+	}
+	s.frontendHub.BroadcastEvent("job_status", jobUpdate)
 
 	return c.SendString("Job status updated")
 }
@@ -512,9 +1045,38 @@ func (s *Server) startHeartbeatMonitor(ctx context.Context) {
 			log.Println("Heartbeat monitor stopping due to context cancellation")
 			return
 		case <-ticker.C:
-			err := s.queries.UpdateStaleAgentsOffline(ctx)
+			// Get agents that were marked offline and broadcast the change
+			staleAgents, err := s.queries.GetAndUpdateStaleAgentsOffline(ctx)
 			if err != nil {
 				log.Printf("Failed to update stale agents: %v", err)
+				continue
+			}
+
+			// Broadcast offline status for each agent that was marked stale
+			for _, agent := range staleAgents {
+				log.Printf("Agent %d (%s) marked offline due to stale heartbeat", agent.ID, agent.AgentName)
+
+				// Close stale WebSocket connection to force reconnection
+				s.hub.mu.RLock()
+				if agentConn, exists := s.hub.agents[agent.ID]; exists {
+					log.Printf("Closing stale WebSocket connection for agent %d", agent.ID)
+					agentConn.mu.Lock()
+					if !agentConn.closed {
+						agentConn.Connection.Close()
+						agentConn.closed = true
+					}
+					agentConn.mu.Unlock()
+					// The readPump defer will handle unregistering the agent
+				}
+				s.hub.mu.RUnlock()
+
+				// Broadcast offline status to frontend
+				offlineUpdate := map[string]interface{}{
+					"agent_id":  agent.ID,
+					"status":    "offline",
+					"timestamp": time.Now().Format(time.RFC3339),
+				}
+				s.frontendHub.BroadcastEvent("agent_heartbeat", offlineUpdate)
 			}
 		}
 	}
