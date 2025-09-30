@@ -17,6 +17,19 @@ type Server struct {
 	queries *db.Queries
 }
 
+type DeviceCVEResponse struct {
+	ID            int64   `json:"id"`
+	DeviceID      int64   `json:"device_id"`
+	CveID         string  `json:"cve_id"`
+	MatchedCpe    string  `json:"matched_cpe"`
+	DetectedAt    string  `json:"detected_at,omitempty"`
+	Description   string  `json:"description"`
+	BaseScore     float64 `json:"base_score"`
+	BaseSeverity  string  `json:"base_severity"`
+	VectorString  string  `json:"vector_string,omitempty"`
+	PublishedDate string  `json:"published_date,omitempty"`
+}
+
 // @host localhost.
 func main() {
 	pgctx := context.Background()
@@ -69,7 +82,51 @@ func (s *Server) getDeviceCVEs(c fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"error": "Failed to get device CVEs"})
 	}
 
-	return c.JSON(cves)
+	// Convert pgtype fields to JSON-friendly types
+	response := make([]DeviceCVEResponse, len(cves))
+	for i, cve := range cves {
+		response[i] = DeviceCVEResponse{
+			ID:           cve.ID,
+			DeviceID:     cve.DeviceID,
+			CveID:        cve.CveID,
+			MatchedCpe:   cve.MatchedCpe,
+			Description:  cve.Description,
+			BaseScore:    0,
+			BaseSeverity: "",
+			VectorString: "",
+			DetectedAt:   "",
+			PublishedDate: "",
+		}
+
+		// Convert BaseScore (pgtype.Numeric to float64)
+		if cve.BaseScore.Valid {
+			if val, err := cve.BaseScore.Float64Value(); err == nil {
+				response[i].BaseScore = val.Float64
+			}
+		}
+
+		// Convert BaseSeverity (pgtype.Text to string)
+		if cve.BaseSeverity.Valid {
+			response[i].BaseSeverity = cve.BaseSeverity.String
+		}
+
+		// Convert VectorString (pgtype.Text to string)
+		if cve.VectorString.Valid {
+			response[i].VectorString = cve.VectorString.String
+		}
+
+		// Convert DetectedAt (pgtype.Timestamp to string)
+		if cve.DetectedAt.Valid {
+			response[i].DetectedAt = cve.DetectedAt.Time.Format("2006-01-02T15:04:05Z")
+		}
+
+		// Convert PublishedDate (pgtype.Timestamp to string)
+		if cve.PublishedDate.Valid {
+			response[i].PublishedDate = cve.PublishedDate.Time.Format("2006-01-02T15:04:05Z")
+		}
+	}
+
+	return c.JSON(response)
 }
 
 // @Router /access/devices/vulnerable [get].
