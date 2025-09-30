@@ -1,16 +1,16 @@
 import { View, FlatList, ActivityIndicator, Platform } from "react-native";
-import { Button } from "@/components/ui/button";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { printToFileAsync } from "expo-print";
+import { shareAsync } from "expo-sharing";
+import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
 import TopBar from "../components/TopBar";
 import Screen from "../components/Screen";
 import Taskbar from "../components/Taskbar";
 import ShowDevice from "../components/ShowDevice";
-import { Text as UIText } from "@/components/ui/text";
 import { useDevices } from "../hooks/useApi";
-import { printToFileAsync } from "expo-print";
-import { shareAsync } from "expo-sharing";
 
 export default function Assets() {
   const navigation = useNavigation();
@@ -18,32 +18,30 @@ export default function Assets() {
   const {
     data: devices,
     error,
-    isLoading: loading,
+    isLoading,
     mutate: refreshDevices,
   } = useDevices();
 
   const devicesArray = Array.isArray(devices) ? devices : [];
 
-  // Makes a <p> element for each device in the array
-  function makeHtml(devicesArray) {
+  const generatePdf = async () => {
     const content = devicesArray
-      .map((item) => {
-        // Adds a break before and after each device
-        return [
-          "<br/> ",
-          `Device ID: ${item.id}`,
-          `Hostname: ${item.hostname}`,
-          `IPv4: ${item.ipfour}`,
-          `IPv6: ${item.ipsix}`,
-          `MAC: ${item.mac}`,
-          `First Seen: ${item.firstscanned}`,
-          `Last Seen: ${item.lastscanned}`,
-          `CVE Count: ${item.cve_count}`,
-        ].join("<br/> ");
-      })
-      .join(" <br/> ");
+      .map((device) =>
+        [
+          "<br/>",
+          `Device ID: ${device.id}`,
+          `Hostname: ${device.hostname}`,
+          `IPv4: ${device.ipfour}`,
+          `IPv6: ${device.ipsix}`,
+          `MAC: ${device.mac}`,
+          `First Seen: ${device.firstscanned}`,
+          `Last Seen: ${device.lastscanned}`,
+          `CVE Count: ${device.cve_count}`,
+        ].join("<br/>")
+      )
+      .join("<br/>");
 
-    return `
+    const html = `
       <html>
         <head>
           <meta charset="utf-8"/>
@@ -55,18 +53,8 @@ export default function Assets() {
           <p>${content}</p>
         </body>
       </html>`;
-  }
 
-  // Takes in the array of devices, passes it to make html file
-  const generatePdf = async (devicesArray) => {
-    const html = makeHtml(devicesArray);
-    const file = await printToFileAsync({
-      html,
-      base64: false,
-    });
-
-    // Opens the platforms share sheet to allow the user to pick where to send the file
-    // file.uri is local path of html
+    const file = await printToFileAsync({ html, base64: false });
     await shareAsync(file.uri);
   };
 
@@ -78,41 +66,31 @@ export default function Assets() {
         onNotifications={() => {}}
         onSettings={() => {}}
       />
-      <View className="bg-surface rounded-lg mx-lg flex-1 p-lg mr-4 ml-4">
-        <View className="flex-row justify-between items-center mb-lg">
-          <UIText className="font-semibold text-lg mr-3">
-            Discovered Devices
-          </UIText>
-          <Button
-            onPress={() => generatePdf(devicesArray)}
-            className="bg-background rounded-md px-md py-sm flex-row items-center gap-xs ml-xs"
-          >
-            <MaterialCommunityIcons name="download" size={20} color="white" />
-          </Button>
-          <Button
-            className="bg-primary rounded-md px-md py-sm flex-row items-center gap-xs ml-xs"
-            onPress={refreshDevices}
-          >
-            <MaterialCommunityIcons name="refresh" size={20} color="white" />
-            <UIText
-              style={{ color: "white" }}
-              className="text-button font-bold"
-            >
-              Refresh
-            </UIText>
-          </Button>
+
+      <View className="flex-1 px-4">
+        <View className="flex-row justify-between items-center mb-4">
+          <Text className="font-semibold text-lg">Discovered Devices</Text>
+          <View className="flex-row gap-2">
+            <Button onPress={generatePdf} size="icon" variant="secondary">
+              <MaterialCommunityIcons name="download" size={20} color="white" />
+            </Button>
+            <Button onPress={refreshDevices}>
+              <MaterialCommunityIcons name="refresh" size={20} color="white" />
+              <Text className="text-white font-bold ml-2">Refresh</Text>
+            </Button>
+          </View>
         </View>
 
         {error && (
-          <View className="items-center gap-xs py-lg">
+          <View className="items-center gap-2 py-4">
             <MaterialCommunityIcons
               name="alert-circle"
               size={28}
               color="#ef4444"
             />
-            <UIText className="text-status-error text-sm text-center">
+            <Text className="text-status-error text-sm text-center">
               {error.message || error}
-            </UIText>
+            </Text>
           </View>
         )}
 
@@ -122,16 +100,16 @@ export default function Assets() {
           renderItem={({ item }) => <ShowDevice {...item} />}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            loading ? (
+            isLoading ? (
               <ActivityIndicator
                 size="large"
                 color="#f9fafb"
-                className="my-lg"
+                className="my-8"
               />
             ) : (
-              <UIText className="text-text-secondary text-body italic my-lg text-center">
+              <Text className="text-muted-foreground italic my-8 text-center">
                 No devices found
-              </UIText>
+              </Text>
             )
           }
           contentContainerStyle={{
@@ -146,6 +124,7 @@ export default function Assets() {
           windowSize={10}
         />
       </View>
+
       <Taskbar />
     </Screen>
   );

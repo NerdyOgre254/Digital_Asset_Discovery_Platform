@@ -1,10 +1,6 @@
-import {
-  View,
-  TouchableOpacity,
-  FlatList,
-  ActivityIndicator,
-} from "react-native";
+import { View, FlatList, ActivityIndicator } from "react-native";
 import { Text as UIText } from "@/components/ui/text";
+import { Button } from "@/components/ui/button";
 import { useNavigation } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import Screen from "../components/Screen";
@@ -32,17 +28,18 @@ export default function ShowScan() {
             <UIText className="text-text text-title-small font-bold">
               Discovered Devices
             </UIText>
-            <TouchableOpacity
+            <Button
               onPress={() => mutate()}
               disabled={isLoading}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              variant="ghost"
+              size="icon"
             >
               <MaterialCommunityIcons
                 name={isLoading ? "loading" : "refresh"}
                 size={22}
                 color="#6b7280"
               />
-            </TouchableOpacity>
+            </Button>
           </View>
 
           {error && (

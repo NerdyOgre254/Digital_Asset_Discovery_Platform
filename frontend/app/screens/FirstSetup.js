@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   Platform,
   Alert,
-  TouchableOpacity,
 } from "react-native";
 import { Input } from "@/components/ui/input";
 import { useForm, Controller } from "react-hook-form";
@@ -104,11 +103,16 @@ export default function FirstSetupScreen() {
             <ServerUrl />
             {/* Tiny backend status row */}
             <View className="flex-row items-center justify-between mb-sm w-full">
-              <TouchableOpacity onPress={checkBackend} disabled={checking}>
+              <UIButton
+                onPress={checkBackend}
+                disabled={checking}
+                variant="link"
+                className="h-auto py-0"
+              >
                 <UIText className="text-status-success mt-sm underline">
                   {checking ? "Checking server…" : "Check backend status"}
                 </UIText>
-              </TouchableOpacity>
+              </UIButton>
               <View
                 className={`w-2.5 h-2.5 rounded-sm mr-xs mt-sm ${
                   health === "ok"

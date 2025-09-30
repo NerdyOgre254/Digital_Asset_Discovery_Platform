@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, ActivityIndicator, Alert, TouchableOpacity } from "react-native";
+import { View, ActivityIndicator, Alert } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useNavigation } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -101,16 +101,18 @@ export default function LoginPage() {
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <TouchableOpacity
+                <Button
                   onPress={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3"
+                  className="absolute right-1 top-1 bg-gray-100/80 rounded-md"
+                  variant="ghost"
+                  size="icon"
                 >
                   <MaterialCommunityIcons
                     name={showPassword ? "eye-off" : "eye"}
                     size={22}
                     color="#666"
                   />
-                </TouchableOpacity>
+                </Button>
               </View>
 
               {errorMsg && (
@@ -125,12 +127,13 @@ export default function LoginPage() {
                 </Button>
               )}
 
-              <TouchableOpacity
+              <Button
                 onPress={() => navigation.navigate("ForgotPass")}
-                className="items-center py-md"
+                className="items-center py-md h-auto"
+                variant="link"
               >
                 <UIText className="text-primary">FORGOT PASSWORD?</UIText>
-              </TouchableOpacity>
+              </Button>
             </CardContent>
           </Card>
         </View>
