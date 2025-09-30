@@ -1,13 +1,6 @@
 import { useState } from "react";
-import {
-  View,
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  Platform,
-} from "react-native";
+import { View, ActivityIndicator, ScrollView } from "react-native";
 import { Button } from "@/components/ui/button";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Screen from "../components/Screen";
 import { useNavigation } from "@react-navigation/native";
 import Taskbar from "../components/Taskbar";
@@ -23,6 +16,7 @@ import {
   useSchedules,
   createSchedule,
   updateScheduleStatus,
+  deleteSchedule,
 } from "../hooks/useApi";
 import {
   useAgentsRealtime,
@@ -32,7 +26,6 @@ import {
 } from "../hooks/useRealtimeApi";
 export default function Scans() {
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const [firstIP, setFirstIP] = useState("");
   const [lastIP, setLastIP] = useState("");
   const [isScanning, setIsScanning] = useState(false);
@@ -175,6 +168,15 @@ export default function Scans() {
     }
   };
 
+  const handleDeleteSchedule = async (scheduleId) => {
+    try {
+      await deleteSchedule(scheduleId);
+      refreshSchedules();
+    } catch (err) {
+      setScanError(err.message || "Failed to delete schedule");
+    }
+  };
+
   return (
     <Screen className="bg-background flex-1">
       <TopBar
@@ -185,7 +187,10 @@ export default function Scans() {
         showConnectionStatus={true}
         isConnected={isConnected}
       />
-      <View className="px-lg -mr-2 -ml-2 flex-1">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingHorizontal: 16 }}
+      >
         <View className="bg-surface rounded-lg p-lg mb-lg gap-sm">
           <UIText className="text-body font-bold mb-sm text-center">
             {isScheduleMode ? "Schedule a Scan" : "Start Immediate Scan"}
@@ -497,255 +502,230 @@ export default function Scans() {
           )}
 
           {viewMode === "history" && !loading && (
-            <FlatList
-              data={historyArray}
-              keyExtractor={(item) => String(item.id)}
-              contentContainerStyle={{
-                paddingBottom:
-                  80 +
-                  Math.max(insets.bottom, Platform.OS === "ios" ? 8 : 4) +
-                  24,
-              }}
-              refreshControl={
-                <RefreshControl
-                  refreshing={loading}
-                  onRefresh={refreshHistory}
-                />
-              }
-              renderItem={({ item }) => {
-                const started = new Date(item.started_at);
-                const finished = item.completed_at
-                  ? new Date(item.completed_at)
-                  : null;
-                const duration =
-                  finished && !isNaN(finished) && !isNaN(started)
-                    ? Math.max(1, Math.round((finished - started) / 1000))
-                    : null;
-
-                // Extract metadata for display
-                const metadata = item.scan_metadata || {};
-                const target =
-                  metadata.target || metadata.ip_range || "Unknown";
-
-                const subtitle = [
-                  `${item.scanner_source}`,
-                  `${target}`,
-                  !isNaN(started) &&
-                    `${started.toLocaleDateString()} ${started.toLocaleTimeString()}`,
-                  duration && `${duration}s`,
-                  `${item.total_hosts} hosts`,
-                  item.total_cves > 0 && `${item.total_cves} CVEs`,
-                ]
-                  .filter(Boolean)
-                  .join(" • ");
-
-                return (
-                  <PreviousScan
-                    title={item.scan_name || `Scan #${item.id}`}
-                    subtitle={subtitle}
-                    status={item.status}
-                  />
-                );
-              }}
-              ListEmptyComponent={
+            <>
+              {historyArray.length === 0 ? (
                 <UIText className="text-center py-lg">
                   No previous scans yet.
                 </UIText>
-              }
-            />
+              ) : (
+                historyArray.map((item) => {
+                  const started = new Date(item.started_at);
+                  const finished = item.completed_at
+                    ? new Date(item.completed_at)
+                    : null;
+                  const duration =
+                    finished && !isNaN(finished) && !isNaN(started)
+                      ? Math.max(1, Math.round((finished - started) / 1000))
+                      : null;
+
+                  // Extract metadata for display
+                  const metadata = item.scan_metadata || {};
+                  const target =
+                    metadata.target || metadata.ip_range || "Unknown";
+
+                  const subtitle = [
+                    `${item.scanner_source}`,
+                    `${target}`,
+                    !isNaN(started) &&
+                      `${started.toLocaleDateString()} ${started.toLocaleTimeString()}`,
+                    duration && `${duration}s`,
+                    `${item.total_hosts} hosts`,
+                    item.total_cves > 0 && `${item.total_cves} CVEs`,
+                  ]
+                    .filter(Boolean)
+                    .join(" • ");
+
+                  return (
+                    <PreviousScan
+                      key={item.id}
+                      title={item.scan_name || `Scan #${item.id}`}
+                      subtitle={subtitle}
+                      status={item.status}
+                    />
+                  );
+                })
+              )}
+            </>
           )}
 
           {viewMode === "jobs" && !jobsLoading && (
-            <FlatList
-              data={jobsArray}
-              keyExtractor={(item) => String(item.id)}
-              contentContainerStyle={{
-                paddingBottom:
-                  80 +
-                  Math.max(insets.bottom, Platform.OS === "ios" ? 8 : 4) +
-                  24,
-              }}
-              refreshControl={
-                <RefreshControl
-                  refreshing={jobsLoading}
-                  onRefresh={refreshJobs}
-                />
-              }
-              renderItem={({ item }) => {
-                const createdAt = new Date(item.created_at);
-                const scheduledAt = item.scheduled_at
-                  ? new Date(item.scheduled_at)
-                  : null;
-                const startedAt = item.started_at
-                  ? new Date(item.started_at)
-                  : null;
-                const completedAt = item.completed_at
-                  ? new Date(item.completed_at)
-                  : null;
-
-                const getStatusColor = (status) => {
-                  switch (status) {
-                    case "pending":
-                      return "bg-yellow-100 text-yellow-800";
-                    case "running":
-                      return "bg-blue-100 text-blue-800";
-                    case "completed":
-                      return "bg-green-100 text-green-800";
-                    case "failed":
-                      return "bg-red-100 text-red-800";
-                    default:
-                      return "bg-gray-100 text-gray-800";
-                  }
-                };
-
-                return (
-                  <View className="bg-white p-md rounded mb-sm">
-                    <View className="flex-row justify-between items-start mb-sm">
-                      <View className="flex-1">
-                        <UIText className="font-bold">Job #{item.id}</UIText>
-                        <UIText className="text-caption">
-                          {item.ip_range} • {item.scan_type}
-                        </UIText>
-                        <UIText className="text-caption">
-                          Created:{" "}
-                          {!isNaN(createdAt)
-                            ? createdAt.toLocaleDateString() +
-                              " " +
-                              createdAt.toLocaleTimeString()
-                            : "Unknown"}
-                        </UIText>
-                        {scheduledAt && !isNaN(scheduledAt) && (
-                          <UIText className="text-caption">
-                            Scheduled:{" "}
-                            {scheduledAt.toLocaleDateString() +
-                              " " +
-                              scheduledAt.toLocaleTimeString()}
-                          </UIText>
-                        )}
-                        {startedAt && !isNaN(startedAt) && (
-                          <UIText className="text-caption">
-                            Started:{" "}
-                            {startedAt.toLocaleDateString() +
-                              " " +
-                              startedAt.toLocaleTimeString()}
-                          </UIText>
-                        )}
-                        {completedAt && !isNaN(completedAt) && (
-                          <UIText className="text-caption">
-                            Completed:{" "}
-                            {completedAt.toLocaleDateString() +
-                              " " +
-                              completedAt.toLocaleTimeString()}
-                          </UIText>
-                        )}
-                        {item.error_message && (
-                          <UIText className="text-caption text-red-600">
-                            Error: {item.error_message}
-                          </UIText>
-                        )}
-                      </View>
-                      <View
-                        className={`px-sm py-xs rounded ${getStatusColor(item.status)}`}
-                      >
-                        <UIText className="text-xs font-bold">
-                          {item.status.toUpperCase()}
-                        </UIText>
-                      </View>
-                    </View>
-                    {item.scan_history_id && (
-                      <UIText className="text-caption">
-                        Scan History ID: {item.scan_history_id}
-                      </UIText>
-                    )}
-                  </View>
-                );
-              }}
-              ListEmptyComponent={
+            <>
+              {jobsArray.length === 0 ? (
                 <UIText className="text-center py-lg">No scan jobs yet.</UIText>
-              }
-            />
+              ) : (
+                jobsArray.map((item) => {
+                  const createdAt = new Date(item.created_at);
+                  const scheduledAt = item.scheduled_at
+                    ? new Date(item.scheduled_at)
+                    : null;
+                  const startedAt = item.started_at
+                    ? new Date(item.started_at)
+                    : null;
+                  const completedAt = item.completed_at
+                    ? new Date(item.completed_at)
+                    : null;
+
+                  const getStatusColor = (status) => {
+                    switch (status) {
+                      case "pending":
+                        return "bg-yellow-100 text-yellow-800";
+                      case "running":
+                        return "bg-blue-100 text-blue-800";
+                      case "completed":
+                        return "bg-green-100 text-green-800";
+                      case "failed":
+                        return "bg-red-100 text-red-800";
+                      default:
+                        return "bg-gray-100 text-gray-800";
+                    }
+                  };
+
+                  return (
+                    <View key={item.id} className="bg-white p-md rounded mb-sm">
+                      <View className="flex-row justify-between items-start mb-sm">
+                        <View className="flex-1">
+                          <UIText className="font-bold">Job #{item.id}</UIText>
+                          <UIText className="text-caption">
+                            {item.ip_range} • {item.scan_type}
+                          </UIText>
+                          <UIText className="text-caption">
+                            Created:{" "}
+                            {!isNaN(createdAt)
+                              ? createdAt.toLocaleDateString() +
+                                " " +
+                                createdAt.toLocaleTimeString()
+                              : "Unknown"}
+                          </UIText>
+                          {scheduledAt && !isNaN(scheduledAt) && (
+                            <UIText className="text-caption">
+                              Scheduled:{" "}
+                              {scheduledAt.toLocaleDateString() +
+                                " " +
+                                scheduledAt.toLocaleTimeString()}
+                            </UIText>
+                          )}
+                          {startedAt && !isNaN(startedAt) && (
+                            <UIText className="text-caption">
+                              Started:{" "}
+                              {startedAt.toLocaleDateString() +
+                                " " +
+                                startedAt.toLocaleTimeString()}
+                            </UIText>
+                          )}
+                          {completedAt && !isNaN(completedAt) && (
+                            <UIText className="text-caption">
+                              Completed:{" "}
+                              {completedAt.toLocaleDateString() +
+                                " " +
+                                completedAt.toLocaleTimeString()}
+                            </UIText>
+                          )}
+                          {item.error_message && (
+                            <UIText className="text-caption text-red-600">
+                              Error: {item.error_message}
+                            </UIText>
+                          )}
+                        </View>
+                        <View
+                          className={`px-sm py-xs rounded ${getStatusColor(item.status)}`}
+                        >
+                          <UIText className="text-xs font-bold">
+                            {item.status.toUpperCase()}
+                          </UIText>
+                        </View>
+                      </View>
+                      {item.scan_history_id && (
+                        <UIText className="text-caption">
+                          Scan History ID: {item.scan_history_id}
+                        </UIText>
+                      )}
+                    </View>
+                  );
+                })
+              )}
+            </>
           )}
 
           {viewMode === "schedules" && !schedulesLoading && (
-            <FlatList
-              data={schedulesArray}
-              keyExtractor={(item) => String(item.id)}
-              contentContainerStyle={{
-                paddingBottom:
-                  80 +
-                  Math.max(insets.bottom, Platform.OS === "ios" ? 8 : 4) +
-                  24,
-              }}
-              refreshControl={
-                <RefreshControl
-                  refreshing={schedulesLoading}
-                  onRefresh={refreshSchedules}
-                />
-              }
-              renderItem={({ item }) => {
-                const nextRun = new Date(item.next_run_at);
-                const lastRun = item.last_run_at
-                  ? new Date(item.last_run_at)
-                  : null;
-
-                return (
-                  <View className="bg-white p-md rounded mb-sm">
-                    <View className="flex-row justify-between items-start">
-                      <View className="flex-1">
-                        <UIText className="font-bold">
-                          {item.schedule_name}
-                        </UIText>
-                        <UIText className="text-caption">
-                          {item.ip_range} • {item.scan_type}
-                        </UIText>
-                        <UIText className="text-caption">
-                          Cron: {item.cron_expression}
-                        </UIText>
-                        <UIText className="text-caption">
-                          Next:{" "}
-                          {!isNaN(nextRun)
-                            ? nextRun.toLocaleDateString() +
-                              " " +
-                              nextRun.toLocaleTimeString()
-                            : "Unknown"}
-                        </UIText>
-                        {lastRun && !isNaN(lastRun) && (
-                          <UIText className="text-caption">
-                            Last:{" "}
-                            {lastRun.toLocaleDateString() +
-                              " " +
-                              lastRun.toLocaleTimeString()}
-                          </UIText>
-                        )}
-                      </View>
-                      <Button
-                        variant={item.is_active ? "default" : "outline"}
-                        onPress={() =>
-                          handleToggleSchedule(item.id, item.is_active)
-                        }
-                        size="sm"
-                      >
-                        <UIText
-                          className={
-                            item.is_active ? "text-white" : "text-primary"
-                          }
-                        >
-                          {item.is_active ? "Active" : "Paused"}
-                        </UIText>
-                      </Button>
-                    </View>
-                  </View>
-                );
-              }}
-              ListEmptyComponent={
+            <>
+              {schedulesArray.length === 0 ? (
                 <UIText className="text-center py-lg">
                   No scheduled scans yet.
                 </UIText>
-              }
-            />
+              ) : (
+                schedulesArray.map((item) => {
+                  const nextRun = new Date(item.next_run_at);
+                  const lastRun = item.last_run_at
+                    ? new Date(item.last_run_at)
+                    : null;
+
+                  return (
+                    <View key={item.id} className="bg-white p-md rounded mb-sm">
+                      <View className="flex-row justify-between items-start">
+                        <View className="flex-1">
+                          <UIText className="font-bold">
+                            {item.schedule_name}
+                          </UIText>
+                          <UIText className="text-caption">
+                            {item.ip_range} • {item.scan_type}
+                          </UIText>
+                          <UIText className="text-caption">
+                            Cron: {item.cron_expression}
+                          </UIText>
+                          <UIText className="text-caption">
+                            Next:{" "}
+                            {!isNaN(nextRun)
+                              ? nextRun.toLocaleDateString() +
+                                " " +
+                                nextRun.toLocaleTimeString()
+                              : "Unknown"}
+                          </UIText>
+                          {lastRun && !isNaN(lastRun) && (
+                            <UIText className="text-caption">
+                              Last:{" "}
+                              {lastRun.toLocaleDateString() +
+                                " " +
+                                lastRun.toLocaleTimeString()}
+                            </UIText>
+                          )}
+                        </View>
+                        <View className="flex-row gap-xs">
+                          <Button
+                            variant={item.is_active ? "default" : "outline"}
+                            onPress={() =>
+                              handleToggleSchedule(item.id, item.is_active)
+                            }
+                            size="sm"
+                          >
+                            <UIText
+                              className={
+                                item.is_active ? "text-white" : "text-primary"
+                              }
+                            >
+                              {item.is_active ? "Active" : "Paused"}
+                            </UIText>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onPress={() => handleDeleteSchedule(item.id)}
+                          >
+                            <MaterialCommunityIcons
+                              name="delete"
+                              size={18}
+                              color="#dc2626"
+                            />
+                          </Button>
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })
+              )}
+            </>
           )}
         </View>
-      </View>
+      </ScrollView>
       <Taskbar />
     </Screen>
   );

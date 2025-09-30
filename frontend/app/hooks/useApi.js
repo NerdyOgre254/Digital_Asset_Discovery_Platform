@@ -262,7 +262,7 @@ export const registerAgent = async (
 };
 
 export const useSchedules = () => {
-  return useSWR("/agent/schedules", fetcherWithAuth, {
+  return useSWR("/agent/schedule/list", fetcherWithAuth, {
     refreshInterval: 30000,
     revalidateOnFocus: true,
     errorRetryCount: 3,
@@ -306,6 +306,29 @@ export const updateScheduleStatus = async (scheduleId, active) => {
       body: JSON.stringify({ active }),
     }
   );
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => "");
+    throw new Error(`API request failed: ${response.status} ${text}`);
+  }
+
+  return response.text();
+};
+
+export const deleteSchedule = async (scheduleId) => {
+  const baseUrl = await SecureStore.getItemAsync("app.baseUrl");
+  const token = await SecureStore.getItemAsync("authToken");
+
+  if (!baseUrl || !token) {
+    throw new Error("Missing authentication or server configuration");
+  }
+
+  const response = await fetch(`${baseUrl}/agent/schedule/${scheduleId}`, {
+    method: "DELETE",
+    headers: {
+      Cookie: `auth=${token}`,
+    },
+  });
 
   if (!response.ok) {
     const text = await response.text().catch(() => "");
