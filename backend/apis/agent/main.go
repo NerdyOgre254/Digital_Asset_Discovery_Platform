@@ -15,6 +15,7 @@ import (
 	"time"
 
 	authenticate "api/middleware"
+
 	"github.com/robfig/cron/v3"
 
 	"github.com/fasthttp/websocket"
@@ -1115,7 +1116,7 @@ func (s *Server) startHeartbeatMonitor(ctx context.Context) {
 	}
 }
 
-// loadExistingSchedules loads all active schedules from the database and adds them to the cron scheduler
+// loadExistingSchedules loads all active schedules from the database and adds them to the cron scheduler.
 func (s *Server) loadExistingSchedules(ctx context.Context) {
 	log.Println("Loading existing active schedules...")
 
@@ -1139,7 +1140,7 @@ func (s *Server) loadExistingSchedules(ctx context.Context) {
 	log.Printf("Loaded %d active schedules out of %d total", activeCount, len(schedules))
 }
 
-// addScheduleToCron adds a schedule to the cron scheduler
+// addScheduleToCron adds a schedule to the cron scheduler.
 func (s *Server) addScheduleToCron(schedule db.ScanSchedule) {
 	// Add the schedule to cron
 	_, err := s.scheduler.AddFunc(schedule.CronExpression, func() {
@@ -1155,7 +1156,7 @@ func (s *Server) addScheduleToCron(schedule db.ScanSchedule) {
 		schedule.ID, schedule.ScheduleName, schedule.CronExpression)
 }
 
-// executeScheduledScan executes a scheduled scan
+// executeScheduledScan executes a scheduled scan.
 func (s *Server) executeScheduledScan(schedule db.ScanSchedule) {
 	log.Printf("Executing scheduled scan: %s (ID: %d)", schedule.ScheduleName, schedule.ID)
 
