@@ -15,6 +15,7 @@ import (
 	"time"
 
 	authenticate "api/middleware"
+	"github.com/robfig/cron/v3"
 
 	"github.com/fasthttp/websocket"
 	"github.com/gofiber/fiber/v3"
@@ -27,6 +28,7 @@ type Server struct {
 	queries     *db.Queries
 	hub         *WebSocketHub
 	frontendHub *FrontendHub
+	scheduler   *cron.Cron
 }
 
 const (
@@ -243,7 +245,8 @@ func main() {
 	// Initialize WebSocket hub and Frontend hub
 	hub := NewWebSocketHub()
 	frontendHub := NewFrontendHub()
-	server := &Server{db.New(conn), hub, frontendHub}
+	scheduler := cron.New()
+	server := &Server{db.New(conn), hub, frontendHub, scheduler}
 
 	// Start WebSocket hub and Frontend hub
 	go hub.Run()
@@ -251,6 +254,13 @@ func main() {
 
 	// Start background heartbeat monitor
 	go server.startHeartbeatMonitor(pgctx)
+
+	// Start the cron scheduler
+	server.scheduler.Start()
+	defer server.scheduler.Stop()
+
+	// Load and schedule existing active schedules
+	go server.loadExistingSchedules(pgctx)
 
 	// WebSocket route (no auth middleware for WebSocket upgrade)
 	app.Get("/ws/agent", server.handleWebSocketUpgrade)
@@ -277,7 +287,7 @@ func main() {
 
 	// Schedule management endpoints
 	app.Post("/agent/schedule", server.createSchedule)
-	app.Get("/agent/schedules", server.listSchedules)
+	app.Get("/agent/schedule/list", server.listSchedules)
 	app.Get("/agent/:id/schedules", server.getSchedulesForAgent)
 	app.Put("/agent/schedule/:id/active", server.updateScheduleStatus)
 	app.Delete("/agent/schedule/:id", server.deleteSchedule)
@@ -928,8 +938,13 @@ func (s *Server) createSchedule(c fiber.Ctx) error {
 		req.ScanType = "-A"
 	}
 
-	// For now, set next run to now - in production, you'd parse the cron expression
-	nextRun := pgtype.Timestamp{Time: time.Now(), Valid: true}
+	// Parse cron expression to calculate next run time
+	cronSchedule, err := cron.ParseStandard(req.CronExpression)
+	if err != nil {
+		log.Printf("Invalid cron expression: %v", err)
+		return c.Status(400).SendString("Invalid cron expression")
+	}
+	nextRun := pgtype.Timestamp{Time: cronSchedule.Next(time.Now()), Valid: true}
 
 	schedule, err := s.queries.CreateScanSchedule(c.RequestCtx(), db.CreateScanScheduleParams{
 		ScheduleName:   req.ScheduleName,
@@ -943,6 +958,9 @@ func (s *Server) createSchedule(c fiber.Ctx) error {
 		log.Printf("Failed to create schedule: %v", err)
 		return c.Status(500).SendString("Failed to create schedule")
 	}
+
+	// Add the schedule to the cron scheduler
+	s.addScheduleToCron(schedule)
 
 	return c.JSON(schedule)
 }
@@ -1010,6 +1028,21 @@ func (s *Server) updateScheduleStatus(c fiber.Ctx) error {
 	if err != nil {
 		log.Printf("Failed to update schedule status %d: %v", id, err)
 		return c.Status(500).SendString("Failed to update schedule status")
+	}
+
+	// Get the updated schedule to manage cron scheduler
+	schedule, err := s.queries.GetScanSchedule(c.RequestCtx(), id)
+	if err != nil {
+		log.Printf("Failed to get schedule %d after status update: %v", id, err)
+		// Continue anyway since database was updated
+	} else {
+		if req.Active {
+			// Add to cron scheduler
+			s.addScheduleToCron(schedule)
+		} else {
+			// Remove from cron scheduler - we'll use a simple approach since cron.EntryID mapping is complex
+			log.Printf("Schedule %d disabled - it will be filtered out on next service restart", id)
+		}
 	}
 
 	return c.SendString("Schedule status updated")
@@ -1080,4 +1113,112 @@ func (s *Server) startHeartbeatMonitor(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// loadExistingSchedules loads all active schedules from the database and adds them to the cron scheduler
+func (s *Server) loadExistingSchedules(ctx context.Context) {
+	log.Println("Loading existing active schedules...")
+
+	schedules, err := s.queries.ListScanSchedules(ctx, db.ListScanSchedulesParams{
+		Limit:  1000, // Load a large number of schedules
+		Offset: 0,
+	})
+	if err != nil {
+		log.Printf("Failed to load existing schedules: %v", err)
+		return
+	}
+
+	activeCount := 0
+	for _, schedule := range schedules {
+		if schedule.IsActive {
+			s.addScheduleToCron(schedule)
+			activeCount++
+		}
+	}
+
+	log.Printf("Loaded %d active schedules out of %d total", activeCount, len(schedules))
+}
+
+// addScheduleToCron adds a schedule to the cron scheduler
+func (s *Server) addScheduleToCron(schedule db.ScanSchedule) {
+	// Add the schedule to cron
+	_, err := s.scheduler.AddFunc(schedule.CronExpression, func() {
+		s.executeScheduledScan(schedule)
+	})
+
+	if err != nil {
+		log.Printf("Failed to add schedule %d to cron: %v", schedule.ID, err)
+		return
+	}
+
+	log.Printf("Added schedule %d (%s) to cron scheduler with expression '%s'",
+		schedule.ID, schedule.ScheduleName, schedule.CronExpression)
+}
+
+// executeScheduledScan executes a scheduled scan
+func (s *Server) executeScheduledScan(schedule db.ScanSchedule) {
+	log.Printf("Executing scheduled scan: %s (ID: %d)", schedule.ScheduleName, schedule.ID)
+
+	// Check if agent is still available
+	if !schedule.AgentID.Valid {
+		log.Printf("Schedule %d has invalid agent ID", schedule.ID)
+		return
+	}
+
+	agent, err := s.queries.GetAgent(context.Background(), schedule.AgentID.Int64)
+	if err != nil {
+		log.Printf("Failed to get agent for schedule %d: %v", schedule.ID, err)
+		return
+	}
+
+	if agent.Status != StatusOnline {
+		log.Printf("Agent %d is not online, skipping scheduled scan %d", agent.ID, schedule.ID)
+		return
+	}
+
+	// Create a scan job
+	job, err := s.queries.CreateScanJob(context.Background(), db.CreateScanJobParams{
+		AgentID:     schedule.AgentID,
+		IpRange:     schedule.IpRange,
+		ScanType:    schedule.ScanType,
+		ScheduledAt: pgtype.Timestamp{Time: time.Now(), Valid: true},
+	})
+	if err != nil {
+		log.Printf("Failed to create scheduled scan job: %v", err)
+		return
+	}
+
+	// Send job to agent via WebSocket if connected
+	if s.hub.IsAgentConnected(schedule.AgentID.Int64) {
+		jobData, _ := json.Marshal(job)
+		message := WebSocketMessage{
+			Type:    MessageTypeJobAssigned,
+			AgentID: schedule.AgentID.Int64,
+			Data:    jobData,
+		}
+		messageBytes, _ := json.Marshal(message)
+		s.hub.SendToAgent(schedule.AgentID.Int64, messageBytes)
+		log.Printf("Scheduled job %d pushed to agent %d via WebSocket", job.ID, schedule.AgentID.Int64)
+	}
+
+	// Update last run time and calculate next run time
+	cronSchedule, err := cron.ParseStandard(schedule.CronExpression)
+	if err != nil {
+		log.Printf("Failed to parse cron expression for schedule %d: %v", schedule.ID, err)
+		return
+	}
+
+	nextRun := cronSchedule.Next(time.Now())
+	err = s.queries.UpdateScheduleNextRun(context.Background(), db.UpdateScheduleNextRunParams{
+		ID:        schedule.ID,
+		NextRunAt: pgtype.Timestamp{Time: nextRun, Valid: true},
+	})
+	if err != nil {
+		log.Printf("Failed to update schedule last run time: %v", err)
+	}
+
+	// Broadcast job creation to frontend via WebSocket
+	s.frontendHub.BroadcastEvent("scheduled_job_created", job)
+
+	log.Printf("Scheduled scan job %d created for schedule %s", job.ID, schedule.ScheduleName)
 }

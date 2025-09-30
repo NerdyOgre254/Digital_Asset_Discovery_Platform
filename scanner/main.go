@@ -1186,6 +1186,10 @@ func main() {
 			log.Fatalf("Failed to connect to WebSocket: %v", err)
 		}
 
+		// Send initial status update to indicate agent is online and ready
+		wsClient.SendStatusUpdate("online", 0)
+		log.Println("Sent initial online status update")
+
 		// Start reconnection loop
 		wsClient.StartReconnectionLoop(ctx)
 
