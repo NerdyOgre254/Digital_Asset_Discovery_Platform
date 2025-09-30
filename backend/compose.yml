@@ -3,14 +3,14 @@ services:
     image: postgres
     restart: always
     environment:
-      POSTGRES_USER: notroot
-      POSTGRES_PASSWORD: secret
-      POSTGRES_DB: daddb
+      POSTGRES_USER: ${POSTGRES_USER} 
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} 
+      POSTGRES_DB: ${POSTGRES_DB} 
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks: [web]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U notroot -d daddb"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -43,7 +43,7 @@ services:
     volumes:
       - ./docs:/swagger
     environment:
-      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
+      DATABASE_URL: ${DATABASE_URL} 
     develop:
       watch:
         - path: ./apis/status/
@@ -57,8 +57,8 @@ services:
     volumes:
       - ./docs:/swagger
     environment:
-      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
-      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
     develop:
       watch:
         - path: ./apis/auth/
@@ -75,8 +75,8 @@ services:
     volumes:
       - ./docs:/swagger
     environment:
-      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
-      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
     develop:
       watch:
         - path: ./apis/setup/
@@ -92,8 +92,8 @@ services:
     volumes:
       - ./docs:/swagger
     environment:
-      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
-      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
     develop:
       watch:
         - path: ./apis/access/
@@ -104,8 +104,8 @@ services:
       context: ./apis
       args: { SERVICE: scan }
     environment:
-      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
-      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
     develop:
       watch:
         - path: ./apis/scan/
@@ -117,8 +117,8 @@ services:
       context: ./apis
       args: { SERVICE: agent }
     environment:
-      DATABASE_URL: postgres://notroot:secret@db:5432/daddb?sslmode=disable
-      JWT_SECRET: EkgcOOvdKHnAhfdREwONmHAtXWudvD
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
     develop:
       watch:
         - path: ./apis/agent/
@@ -133,4 +133,3 @@ volumes:
   pgdata:
   caddy_data:
   caddy_config:
-
