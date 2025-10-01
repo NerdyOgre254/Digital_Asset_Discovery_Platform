@@ -45,7 +45,7 @@ const CVEItem = ({ cve }) => {
   };
 
   return (
-    <Card className="gap-3">
+    <Card className="gap-3 w-full">
       <CardHeader className="pb-0">
         <View className="flex-row justify-between items-center">
           <CardTitle className="flex-1">{cve.cve_id}</CardTitle>
