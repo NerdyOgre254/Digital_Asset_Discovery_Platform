@@ -166,7 +166,14 @@ export default function DeviceDetails() {
 
             {!isLoading && !error && cves && cves.length > 0 && (
               <FlatList
-                data={cves}
+                data={[...cves].sort((a, b) => {
+                  const scoreA = a.base_score || 0;
+                  const scoreB = b.base_score || 0;
+                  if (scoreA === 0 && scoreB === 0) return 0;
+                  if (scoreA === 0) return 1;
+                  if (scoreB === 0) return -1;
+                  return scoreB - scoreA;
+                })}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
                   <CVERow item={item} onPress={handleCVEPress} />
