@@ -67,13 +67,15 @@ DELETE FROM events WHERE id = $1;
 -- =========================== END EVENTS TABLE QUERIES ===========================
 
 -- name: AddDevice :one
-INSERT INTO devices (hostname, ipfour, ipsix, mac)
-VALUES ($1::text, $2::inet, $3::inet, $4::text)
+INSERT INTO devices (hostname, ipfour, ipsix, mac, os, vendor)
+VALUES ($1::text, $2::inet, $3::inet, $4::text, $5::text, $6::text)
 ON CONFLICT (mac)
 DO UPDATE SET
   hostname   = EXCLUDED.hostname,
   ipfour     = EXCLUDED.ipfour,
   ipsix      = EXCLUDED.ipsix,
+  os         = EXCLUDED.os,
+  vendor     = EXCLUDED.vendor,
   lastscanned = NOW()
 RETURNING id;
   
@@ -87,7 +89,7 @@ SELECT
     COALESCE(COUNT(dc.device_id), 0) as cve_count
 FROM devices d
 LEFT JOIN device_cves dc ON d.id = dc.device_id
-GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned
+GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.os, d.vendor, d.firstscanned, d.lastscanned
 ORDER BY cve_count DESC, d.id ASC;
 
 -- =========================== API USERS TABLE QUERIES ===========================

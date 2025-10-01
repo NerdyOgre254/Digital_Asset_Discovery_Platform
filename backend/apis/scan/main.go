@@ -35,6 +35,7 @@ type Host struct {
 	IPv6     string `json:"ipv6,omitempty"`
 	MAC      string `json:"mac"`
 	OS       string `json:"os,omitempty"`
+	Vendor   string `json:"vendor,omitempty"`
 	CVEs     []CVE  `json:"cves,omitempty"`
 }
 
@@ -137,6 +138,8 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 			Column2: ipfour,
 			Column3: ipsix,
 			Column4: device.MAC,
+			Column5: device.OS,
+			Column6: device.Vendor,
 		}
 
 		deviceID, err := s.queries.AddDevice(c, dbdev)

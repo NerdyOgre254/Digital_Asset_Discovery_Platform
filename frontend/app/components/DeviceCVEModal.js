@@ -24,8 +24,8 @@ const DeviceCVEModal = ({ visible, onClose, device }) => {
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-center items-center bg-modal-overlay">
-        <View className="bg-background-light rounded-lg p-lg m-lg max-w-full max-h-full">
+      <View className="flex-1 justify-center items-center bg-modal-overlay px-4">
+        <View className="bg-background-light rounded-lg max-w-full max-h-full w-full">
           <DeviceCVEs
             deviceName={getDeviceName()}
             cves={cvesArray}

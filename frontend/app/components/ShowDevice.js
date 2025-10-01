@@ -11,6 +11,8 @@ const ShowDevice = ({
   ipfour,
   ipsix,
   mac,
+  os,
+  vendor,
   firstscanned,
   lastscanned,
   cve_count = 0,
@@ -80,6 +82,22 @@ const ShowDevice = ({
                 {mac}
               </Text>
             )}
+            {os && (
+              <Text className="text-sm">
+                <Text className="text-muted-foreground font-semibold">
+                  OS:{" "}
+                </Text>
+                {os}
+              </Text>
+            )}
+            {vendor && (
+              <Text className="text-sm">
+                <Text className="text-muted-foreground font-semibold">
+                  Vendor:{" "}
+                </Text>
+                {vendor}
+              </Text>
+            )}
             <Text className="text-sm">
               <Text className="text-muted-foreground font-semibold">
                 First seen:{" "}
@@ -105,6 +123,8 @@ const ShowDevice = ({
           ipfour,
           ipsix,
           mac,
+          os,
+          vendor,
           firstscanned,
           lastscanned,
           cve_count,
