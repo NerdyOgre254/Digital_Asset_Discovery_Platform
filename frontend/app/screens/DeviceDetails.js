@@ -103,6 +103,11 @@ export default function DeviceDetails() {
                   OS: {device.os}
                 </Text>
               )}
+              {device.vendor && (
+                <Text className="text-text-secondary text-body-small">
+                  Vendor: {device.vendor}
+                </Text>
+              )}
             </View>
           </View>
 

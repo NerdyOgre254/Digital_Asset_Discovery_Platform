@@ -142,6 +142,7 @@ type APIHost struct {
 	IPv6     string `json:"ipv6,omitempty"`
 	MAC      string `json:"mac,omitempty"`
 	OS       string `json:"os,omitempty"`
+	Vendor   string `json:"vendor,omitempty"`
 	CVEs     []CVE  `json:"cves,omitempty"` // Associated CVEs
 }
 
@@ -676,6 +677,27 @@ func processHost(h Host) APIHost {
 	// Extract OS info
 	if len(h.OS.Matches) > 0 {
 		host.OS = h.OS.Matches[0].Name
+		// Extract vendor from OS name (e.g., "Linux 3.2 - 4.9" -> "Linux", "Microsoft Windows 10" -> "Microsoft")
+		if osName := h.OS.Matches[0].Name; osName != "" {
+			parts := strings.Fields(osName)
+			if len(parts) > 0 {
+				// Common vendor patterns
+				if strings.Contains(strings.ToLower(osName), "microsoft") || strings.Contains(strings.ToLower(osName), "windows") {
+					host.Vendor = "Microsoft"
+				} else if strings.Contains(strings.ToLower(osName), "linux") {
+					host.Vendor = "Linux"
+				} else if strings.Contains(strings.ToLower(osName), "apple") || strings.Contains(strings.ToLower(osName), "mac os") || strings.Contains(strings.ToLower(osName), "macos") {
+					host.Vendor = "Apple"
+				} else if strings.Contains(strings.ToLower(osName), "cisco") {
+					host.Vendor = "Cisco"
+				} else if strings.Contains(strings.ToLower(osName), "juniper") {
+					host.Vendor = "Juniper"
+				} else {
+					// Default to first word as vendor
+					host.Vendor = parts[0]
+				}
+			}
+		}
 		// Add OS-level CPEs
 		cpes = append(cpes, h.OS.Matches[0].CPE...)
 	}

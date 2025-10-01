@@ -56,6 +56,8 @@ type Device struct {
 	Mac          pgtype.Text      `json:"mac"`
 	Firstscanned pgtype.Timestamp `json:"firstscanned"`
 	Lastscanned  pgtype.Timestamp `json:"lastscanned"`
+	Os           pgtype.Text      `json:"os"`
+	Vendor       pgtype.Text      `json:"vendor"`
 }
 
 type DeviceCfe struct {

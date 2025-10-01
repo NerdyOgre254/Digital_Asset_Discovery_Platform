@@ -14,13 +14,15 @@ import (
 
 const addDevice = `-- name: AddDevice :one
 
-INSERT INTO devices (hostname, ipfour, ipsix, mac)
-VALUES ($1::text, $2::inet, $3::inet, $4::text)
+INSERT INTO devices (hostname, ipfour, ipsix, mac, os, vendor)
+VALUES ($1::text, $2::inet, $3::inet, $4::text, $5::text, $6::text)
 ON CONFLICT (mac)
 DO UPDATE SET
   hostname   = EXCLUDED.hostname,
   ipfour     = EXCLUDED.ipfour,
   ipsix      = EXCLUDED.ipsix,
+  os         = EXCLUDED.os,
+  vendor     = EXCLUDED.vendor,
   lastscanned = NOW()
 RETURNING id
 `
@@ -30,6 +32,8 @@ type AddDeviceParams struct {
 	Column2 netip.Addr `json:"column_2"`
 	Column3 netip.Addr `json:"column_3"`
 	Column4 string     `json:"column_4"`
+	Column5 string     `json:"column_5"`
+	Column6 string     `json:"column_6"`
 }
 
 // =========================== END EVENTS TABLE QUERIES ===========================
@@ -39,6 +43,8 @@ func (q *Queries) AddDevice(ctx context.Context, arg AddDeviceParams) (int64, er
 		arg.Column2,
 		arg.Column3,
 		arg.Column4,
+		arg.Column5,
+		arg.Column6,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -664,7 +670,7 @@ func (q *Queries) GetDeviceVulnerabilityStats(ctx context.Context) (GetDeviceVul
 }
 
 const getDevices = `-- name: GetDevices :many
-SELECT id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned FROM devices
+SELECT id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned, os, vendor FROM devices
 `
 
 func (q *Queries) GetDevices(ctx context.Context) ([]Device, error) {
@@ -684,6 +690,8 @@ func (q *Queries) GetDevices(ctx context.Context) ([]Device, error) {
 			&i.Mac,
 			&i.Firstscanned,
 			&i.Lastscanned,
+			&i.Os,
+			&i.Vendor,
 		); err != nil {
 			return nil, err
 		}
@@ -747,11 +755,11 @@ func (q *Queries) GetDevicesWithCVE(ctx context.Context, cveID string) ([]GetDev
 
 const getDevicesWithCVECounts = `-- name: GetDevicesWithCVECounts :many
 SELECT
-    d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned,
+    d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned, d.os, d.vendor,
     COALESCE(COUNT(dc.device_id), 0) as cve_count
 FROM devices d
 LEFT JOIN device_cves dc ON d.id = dc.device_id
-GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned
+GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.os, d.vendor, d.firstscanned, d.lastscanned
 ORDER BY cve_count DESC, d.id ASC
 `
 
@@ -763,6 +771,8 @@ type GetDevicesWithCVECountsRow struct {
 	Mac          pgtype.Text      `json:"mac"`
 	Firstscanned pgtype.Timestamp `json:"firstscanned"`
 	Lastscanned  pgtype.Timestamp `json:"lastscanned"`
+	Os           pgtype.Text      `json:"os"`
+	Vendor       pgtype.Text      `json:"vendor"`
 	CveCount     interface{}      `json:"cve_count"`
 }
 
@@ -783,6 +793,8 @@ func (q *Queries) GetDevicesWithCVECounts(ctx context.Context) ([]GetDevicesWith
 			&i.Mac,
 			&i.Firstscanned,
 			&i.Lastscanned,
+			&i.Os,
+			&i.Vendor,
 			&i.CveCount,
 		); err != nil {
 			return nil, err

@@ -51,7 +51,7 @@ module.exports = {
           secondary: "#666",
           dark: "#1d2a33",
           light: "#283a45",
-          muted: "dbdbdb"
+          muted: "dbdbdb",
         },
         status: {
           error: "#b50d0d",
