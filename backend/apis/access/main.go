@@ -86,15 +86,15 @@ func (s *Server) getDeviceCVEs(c fiber.Ctx) error {
 	response := make([]DeviceCVEResponse, len(cves))
 	for i, cve := range cves {
 		response[i] = DeviceCVEResponse{
-			ID:           cve.ID,
-			DeviceID:     cve.DeviceID,
-			CveID:        cve.CveID,
-			MatchedCpe:   cve.MatchedCpe,
-			Description:  cve.Description,
-			BaseScore:    0,
-			BaseSeverity: "",
-			VectorString: "",
-			DetectedAt:   "",
+			ID:            cve.ID,
+			DeviceID:      cve.DeviceID,
+			CveID:         cve.CveID,
+			MatchedCpe:    cve.MatchedCpe,
+			Description:   cve.Description,
+			BaseScore:     0,
+			BaseSeverity:  "",
+			VectorString:  "",
+			DetectedAt:    "",
 			PublishedDate: "",
 		}
 
