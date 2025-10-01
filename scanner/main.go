@@ -1048,18 +1048,28 @@ func main() {
 	var networkRange string
 	var err error
 	var config Config
-	if _, err := os.Stat("settings.toml"); os.IsNotExist(err) {
-		file, err := os.Create("settings.toml")
-		if err == nil {
-			file.Close()
+
+	// Try config/settings.toml first, then fall back to settings.toml
+	configPath := "config/settings.toml"
+	if _, err := os.Stat(configPath); os.IsNotExist(err) {
+		configPath = "settings.toml"
+		if _, err := os.Stat(configPath); os.IsNotExist(err) {
+			// Create in config if it exists, otherwise in current directory
+			if _, err := os.Stat("config"); err == nil {
+				configPath = "config/settings.toml"
+			}
+			file, err := os.Create(configPath)
+			if err == nil {
+				file.Close()
+			}
 		}
 	}
 	if err != nil {
 		log.Fatalf("Error creating settings.toml: %s", err.Error())
 	}
-	configFile, err := os.Open("settings.toml")
+	configFile, err := os.Open(configPath)
 	if err != nil {
-		log.Fatalf("Error opening settings.toml %s", err.Error())
+		log.Fatalf("Error opening %s: %s", configPath, err.Error())
 	}
 	defer configFile.Close()
 
@@ -1136,10 +1146,10 @@ func main() {
 	if err != nil {
 		log.Fatalf("Error saving settings: %s", err.Error())
 	}
-	if err := os.WriteFile("settings.toml", configOut, 0644); err != nil {
+	if err := os.WriteFile(configPath, configOut, 0644); err != nil {
 		log.Fatalf("Error writing settings to file: %s", err.Error())
 	} else {
-		fmt.Println("Configuration saved to settings.toml")
+		fmt.Printf("Configuration saved to %s\n", configPath)
 	}
 
 	// AUTHENTICATE
