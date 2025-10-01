@@ -1,10 +1,9 @@
 import React from "react";
-import "./dashboard.css";
 import Sidebar from "../components/sidebar";
 import NotificationBox from "../components/NotificationBox";
 import Banner from "../components/Banner";
 
-/* 
+/*
 TODO LIST
 1. Sidebar with navigation links (Home, Scans, Devices, Vulnerabilities) and settings links (settings, account, logout)
 2. Top bar with logo, DADP/Scanhouse title, search bar
@@ -13,7 +12,7 @@ TODO LIST
 
 NOTES
 1. Needs a container for all flexbox content
-2. Banner should stay at the top 
+2. Banner should stay at the top
 3. Sidebar should stay at the left
 
 BLOCK
@@ -26,7 +25,7 @@ BLOCK
 */
 function MainColumn() {
   return (
-    <div className="mainColumnContainer">
+    <div>
       <h1>Welcome</h1>
       <p>Scan networks and discover digital assets</p>
       <p>14 devices found</p>
@@ -39,17 +38,17 @@ function MainColumn() {
 function Dashboard() {
   return (
     <>
-      <div className="banner">
+      <div className="text-center bg-secondary-bg">
         <Banner />
       </div>
-      <div className="container">
-        <div className="sidebar">
+      <div className="flex min-h-screen w-full flex-row justify-evenly text-center">
+        <div className="order-1 bg-secondary-bg flex-grow">
           <Sidebar />
         </div>
-        <div className="mainColumn">
+        <div className="order-2 bg-primary-bg flex-grow-[5]">
           <MainColumn />
         </div>
-        <div className="notificationColumn">
+        <div className="order-3 bg-secondary-bg flex-grow">
           <NotificationBox />
         </div>
       </div>

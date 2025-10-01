@@ -1,13 +1,12 @@
 import React from "react";
-import "./Banner.css";
 
 //an <h1> with the name centred and a searchbar at the right side
 function Banner() {
   return (
-    <div className="bannerContainer">
-      <span className="bannerName">Digital Asset Discovery Platform</span>
+    <div className="flex justify-end items-center">
+      <span className="text-[25pt] text-white m-auto">Digital Asset Discovery Platform</span>
       <input
-        className="bannerSearch"
+        className="mr-[5%]"
         type="text"
         placeholder="Search..."
       />

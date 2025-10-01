@@ -1,6 +1,5 @@
 import React from "react";
 import Sidebar from "../components/sidebar";
-import "./scan.css";
 
 function Scan() {
   const runScan = () => {
@@ -8,11 +7,11 @@ function Scan() {
   };
 
   return (
-    <div className="scanContainer">
-      <div className="scanSidebar">
+    <div className="flex min-h-screen w-full flex-row justify-left text-center">
+      <div className="order-1 bg-secondary-bg flex-grow">
         <Sidebar />
       </div>
-      <div className="scanMainColumn">
+      <div className="order-2 bg-primary-bg flex-grow-[6]">
         <button onClick={runScan}>Run new Scan</button>
         <table>
           <caption>Previous Scans</caption>

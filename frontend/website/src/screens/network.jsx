@@ -1,14 +1,13 @@
 import React from "react";
 import Sidebar from "../components/sidebar";
-import "./network.css";
 
 function Network() {
   return (
-    <div className="networkContainer">
-      <div className="networkSidebar">
+    <div className="flex min-h-screen w-full flex-row justify-left text-center">
+      <div className="order-1 bg-secondary-bg flex-grow">
         <Sidebar />
       </div>
-      <div className="networkMainColumn">
+      <div className="order-2 bg-primary-bg flex-grow-[6]">
         <p>NETWORK</p>
       </div>
     </div>

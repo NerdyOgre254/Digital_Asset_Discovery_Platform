@@ -1,6 +1,5 @@
 import { useState } from "react";
 import React from "react";
-import "./login.css";
 import logo from "../assets/logo-new.png";
 
 const Login = ({ atLogin }) => {
@@ -38,9 +37,9 @@ const Login = ({ atLogin }) => {
   };
   //return UI
   return (
-    <>
-      <img className="Logo" src={logo} alt="Logo" />;
-      <div className="LoginForm">
+    <div className="flex justify-center items-center min-h-screen mx-auto">
+      <img className="block mx-auto w-1/4" src={logo} alt="Logo" />;
+      <div className="text-center border-[5px] border-solid border-accent rounded-[5px] bg-accent p-6 m-6">
         <form onSubmit={handleLogin}>
           <label>Username:</label>
           <input
@@ -61,7 +60,7 @@ const Login = ({ atLogin }) => {
           <input type="submit" value="Log In" onClick={handleLogin} />
         </form>
       </div>
-    </>
+    </div>
   );
 };
 

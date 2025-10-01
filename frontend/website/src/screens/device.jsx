@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../components/sidebar";
-import "./device.css";
 
 const AssetList = () => {
   //states for assets, CVEs, load and error states
@@ -205,11 +204,11 @@ const AssetList = () => {
 
 const Device = () => {
   return (
-    <div className="deviceContainer">
-      <div className="deviceSidebar">
+    <div className="flex min-h-screen w-full flex-row justify-left text-center">
+      <div className="order-1 bg-secondary-bg flex-grow">
         <Sidebar />
       </div>
-      <div className="deviceMainColumn">
+      <div className="order-2 bg-primary-bg flex-grow-[6] text-white">
         <AssetList />
       </div>
     </div>
