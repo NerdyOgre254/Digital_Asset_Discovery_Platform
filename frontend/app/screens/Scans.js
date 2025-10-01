@@ -18,12 +18,7 @@ import {
   updateScheduleStatus,
   deleteSchedule,
 } from "../hooks/useApi";
-import {
-  useAgentsRealtime,
-  useScanJobsRealtime,
-  usePendingJobsRealtime,
-  useRealtimeSync,
-} from "../hooks/useRealtimeApi";
+import { useAgentsRealtime, useRealtimeSync } from "../hooks/useRealtimeApi";
 export default function Scans() {
   const navigation = useNavigation();
   const [firstIP, setFirstIP] = useState("");
@@ -33,7 +28,7 @@ export default function Scans() {
   const [isScheduleMode, setIsScheduleMode] = useState(false);
   const [scheduleName, setScheduleName] = useState("");
   const [cronExpression, setCronExpression] = useState("0 0 * * *");
-  const [viewMode, setViewMode] = useState("history"); // "history", "schedules", or "jobs"
+  const [viewMode, setViewMode] = useState("history"); // "history" or "schedules"
   const [selectedAgent, setSelectedAgent] = useState(null);
 
   // Initialize websocket connection
@@ -62,23 +57,6 @@ export default function Scans() {
     mutate: refreshSchedules,
   } = useSchedules();
   const schedulesArray = Array.isArray(schedules) ? schedules : [];
-
-  // Use real-time jobs hooks
-  const {
-    data: jobs,
-    error: _jobsError,
-    isLoading: jobsLoading,
-    mutate: refreshJobs,
-  } = useScanJobsRealtime();
-  const jobsArray = Array.isArray(jobs) ? jobs : [];
-
-  const {
-    data: pendingJobs,
-    error: _pendingJobsError,
-    isLoading: _pendingJobsLoading,
-    mutate: refreshPendingJobs,
-  } = usePendingJobsRealtime();
-  const pendingJobsArray = Array.isArray(pendingJobs) ? pendingJobs : [];
 
   const handleStartScan = async () => {
     if (!firstIP.trim()) {
@@ -143,8 +121,6 @@ export default function Scans() {
         // Create an immediate scan job
         await createScanJob(ipRange, "-A", agentToUse.id);
         refreshHistory();
-        refreshJobs();
-        refreshPendingJobs();
       }
 
       // Reset form
@@ -237,19 +213,7 @@ export default function Scans() {
 
           {/* Agent Selection */}
           <View className="gap-sm">
-            <View className="flex-row items-center justify-between">
-              <UIText className="text-body font-bold">Select Agent</UIText>
-              <View className="flex-row items-center">
-                <View
-                  className={`w-2 h-2 rounded-full mr-xs ${
-                    isConnected ? "bg-green-500" : "bg-red-500"
-                  }`}
-                />
-                <UIText className="text-xs text-gray-500">
-                  {isConnected ? "Real-time" : "Offline"}
-                </UIText>
-              </View>
-            </View>
+            <UIText className="text-body font-bold">Select Agent</UIText>
             {agentsLoading ? (
               <UIText className="text-caption">Loading agents...</UIText>
             ) : agentsArray.length === 0 ? (
@@ -308,11 +272,12 @@ export default function Scans() {
             />
           )}
 
-          <UIText className="text-caption">
-            {isScheduleMode
-              ? "Schedule recurring scans with cron expressions. Default is daily at midnight."
-              : "Comprehensive scan includes service detection and OS fingerprinting for accurate CVE detection"}
-          </UIText>
+          {isScheduleMode && (
+            <UIText className="text-caption">
+              Schedule recurring scans with cron expressions. Default is daily
+              at midnight.
+            </UIText>
+          )}
 
           <ScanButton
             title={
@@ -399,44 +364,6 @@ export default function Scans() {
           )}
         </View>
 
-        {/* Pending Jobs Alert */}
-        {pendingJobsArray.length > 0 && (
-          <View className="bg-yellow-50 border border-yellow-200 rounded-lg p-lg mb-lg">
-            <View className="flex-row items-center justify-between mb-sm">
-              <UIText className="text-yellow-800 font-bold">
-                ⏳ {pendingJobsArray.length} Pending Job
-                {pendingJobsArray.length > 1 ? "s" : ""}
-              </UIText>
-              <Button variant="ghost" size="icon" onPress={refreshPendingJobs}>
-                <MaterialCommunityIcons
-                  name="refresh"
-                  size={18}
-                  color="#92400e"
-                />
-              </Button>
-            </View>
-            {pendingJobsArray.slice(0, 3).map((job) => (
-              <View
-                key={job.id}
-                className="bg-white p-sm rounded mb-xs last:mb-0"
-              >
-                <UIText className="font-bold text-sm">Job #{job.id}</UIText>
-                <UIText className="text-xs text-gray-600">
-                  {job.ip_range} • {job.scan_type}
-                </UIText>
-                <UIText className="text-xs text-gray-500">
-                  Created: {new Date(job.created_at).toLocaleString()}
-                </UIText>
-              </View>
-            ))}
-            {pendingJobsArray.length > 3 && (
-              <UIText className="text-xs text-yellow-700 mt-sm">
-                +{pendingJobsArray.length - 3} more pending jobs
-              </UIText>
-            )}
-          </View>
-        )}
-
         <View className="bg-surface rounded-lg flex-1 p-lg mb-lg gap-sm">
           <View className="flex-row justify-between items-center mb-sm">
             <View className="flex-row gap-xs">
@@ -451,19 +378,6 @@ export default function Scans() {
                   }
                 >
                   History
-                </UIText>
-              </Button>
-              <Button
-                variant={viewMode === "jobs" ? "default" : "ghost"}
-                onPress={() => setViewMode("jobs")}
-                size="sm"
-              >
-                <UIText
-                  className={
-                    viewMode === "jobs" ? "text-white" : "text-primary"
-                  }
-                >
-                  Jobs
                 </UIText>
               </Button>
               <Button
@@ -484,11 +398,7 @@ export default function Scans() {
               variant="ghost"
               size="icon"
               onPress={
-                viewMode === "history"
-                  ? refreshHistory
-                  : viewMode === "jobs"
-                    ? refreshJobs
-                    : refreshSchedules
+                viewMode === "history" ? refreshHistory : refreshSchedules
               }
             >
               <MaterialCommunityIcons name="refresh" size={22} />
@@ -496,8 +406,7 @@ export default function Scans() {
           </View>
 
           {((viewMode === "history" && loading) ||
-            (viewMode === "schedules" && schedulesLoading) ||
-            (viewMode === "jobs" && jobsLoading)) && (
+            (viewMode === "schedules" && schedulesLoading)) && (
             <ActivityIndicator size="large" />
           )}
 
@@ -542,104 +451,6 @@ export default function Scans() {
                       subtitle={subtitle}
                       status={item.status}
                     />
-                  );
-                })
-              )}
-            </>
-          )}
-
-          {viewMode === "jobs" && !jobsLoading && (
-            <>
-              {jobsArray.length === 0 ? (
-                <UIText className="text-center py-lg">No scan jobs yet.</UIText>
-              ) : (
-                jobsArray.map((item) => {
-                  const createdAt = new Date(item.created_at);
-                  const scheduledAt = item.scheduled_at
-                    ? new Date(item.scheduled_at)
-                    : null;
-                  const startedAt = item.started_at
-                    ? new Date(item.started_at)
-                    : null;
-                  const completedAt = item.completed_at
-                    ? new Date(item.completed_at)
-                    : null;
-
-                  const getStatusColor = (status) => {
-                    switch (status) {
-                      case "pending":
-                        return "bg-yellow-100 text-yellow-800";
-                      case "running":
-                        return "bg-blue-100 text-blue-800";
-                      case "completed":
-                        return "bg-green-100 text-green-800";
-                      case "failed":
-                        return "bg-red-100 text-red-800";
-                      default:
-                        return "bg-gray-100 text-gray-800";
-                    }
-                  };
-
-                  return (
-                    <View key={item.id} className="bg-white p-md rounded mb-sm">
-                      <View className="flex-row justify-between items-start mb-sm">
-                        <View className="flex-1">
-                          <UIText className="font-bold">Job #{item.id}</UIText>
-                          <UIText className="text-caption">
-                            {item.ip_range} • {item.scan_type}
-                          </UIText>
-                          <UIText className="text-caption">
-                            Created:{" "}
-                            {!isNaN(createdAt)
-                              ? createdAt.toLocaleDateString() +
-                                " " +
-                                createdAt.toLocaleTimeString()
-                              : "Unknown"}
-                          </UIText>
-                          {scheduledAt && !isNaN(scheduledAt) && (
-                            <UIText className="text-caption">
-                              Scheduled:{" "}
-                              {scheduledAt.toLocaleDateString() +
-                                " " +
-                                scheduledAt.toLocaleTimeString()}
-                            </UIText>
-                          )}
-                          {startedAt && !isNaN(startedAt) && (
-                            <UIText className="text-caption">
-                              Started:{" "}
-                              {startedAt.toLocaleDateString() +
-                                " " +
-                                startedAt.toLocaleTimeString()}
-                            </UIText>
-                          )}
-                          {completedAt && !isNaN(completedAt) && (
-                            <UIText className="text-caption">
-                              Completed:{" "}
-                              {completedAt.toLocaleDateString() +
-                                " " +
-                                completedAt.toLocaleTimeString()}
-                            </UIText>
-                          )}
-                          {item.error_message && (
-                            <UIText className="text-caption text-red-600">
-                              Error: {item.error_message}
-                            </UIText>
-                          )}
-                        </View>
-                        <View
-                          className={`px-sm py-xs rounded ${getStatusColor(item.status)}`}
-                        >
-                          <UIText className="text-xs font-bold">
-                            {item.status.toUpperCase()}
-                          </UIText>
-                        </View>
-                      </View>
-                      {item.scan_history_id && (
-                        <UIText className="text-caption">
-                          Scan History ID: {item.scan_history_id}
-                        </UIText>
-                      )}
-                    </View>
                   );
                 })
               )}
