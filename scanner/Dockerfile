@@ -1,7 +1,7 @@
 FROM golang:1.25-alpine AS builder
 
-# Install nmap and build dependencies
-RUN apk add --no-cache nmap git ca-certificates
+# Install nmap with scripts and build dependencies
+RUN apk add --no-cache nmap nmap-scripts git ca-certificates
 
 WORKDIR /app
 
@@ -18,8 +18,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o scanner .
 # Final stage - minimal runtime image
 FROM alpine:latest
 
-# Install nmap (runtime dependency)
-RUN apk add --no-cache nmap ca-certificates
+# Install nmap with scripts (runtime dependency)
+RUN apk add --no-cache nmap nmap-scripts ca-certificates
 
 WORKDIR /app
 
