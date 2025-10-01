@@ -1,0 +1,24 @@
+# config/settings.toml
+
+# Backend API host (where results get sent)
+Hostname = "http://localhost"
+
+
+# IP range to scan
+IPRange = "your local ip range"
+
+# Timeout for scans (in seconds or "60s")
+Timeout = "600s"
+
+# Number of retries per scan
+Retries = "5"
+
+# Nmap scan type (example: -A for aggressive scan, -sV for service/version, etc.)
+Scantype = "-A"
+
+# API credentials (must exist in backend /setup/createapiuser)
+APINickname = "api user generated in app"
+APIKey = "api key generated in app"
+
+# Run without interactive UI
+Headless = true
