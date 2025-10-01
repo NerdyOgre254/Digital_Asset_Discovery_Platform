@@ -26,10 +26,7 @@ WORKDIR /app
 # Copy the binary from builder
 COPY --from=builder /app/scanner .
 
-# Create config directory for settings.toml
-RUN mkdir -p config
-
-# Mount point for configuration
-VOLUME ["/app/config"]
+# Copy config directory with settings.toml
+COPY config/ ./config/
 
 ENTRYPOINT ["./scanner"]
