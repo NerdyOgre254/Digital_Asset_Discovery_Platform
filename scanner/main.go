@@ -1031,9 +1031,6 @@ func executeScanJob(config Config, job ScanJob, token string, wsClient *WebSocke
 	fmt.Printf("Job %d scan results submitted successfully\n", job.ID)
 	wsClient.SendStatusUpdate("scan_completed", job.ID)
 
-	// Reset status to online after completing scan
-	setStatus("online", 0, wsClient)
-
 	return nil
 }
 
@@ -1219,6 +1216,8 @@ func main() {
 				} else {
 					fmt.Printf("Job %d completed successfully\n", job.ID)
 					_ = updateJobStatus(config.Hostname, config.APINickname, config.APIKey, job.ID, "completed")
+					// Reset status to online after job is fully completed
+					setStatus("online", 0, wsClient)
 				}
 			}
 		}

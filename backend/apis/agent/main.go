@@ -594,18 +594,26 @@ func (s *Server) handleStatusUpdate(agentID int64, data json.RawMessage) {
 
 // Handle WebSocket heartbeats.
 func (s *Server) handleWebSocketHeartbeat(agentID int64) {
-	err := s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
+	// Get current agent status before updating
+	agent, err := s.queries.GetAgent(context.Background(), agentID)
+	if err != nil {
+		log.Printf("Failed to get agent for heartbeat: %v", err)
+		return
+	}
+
+	// Update heartbeat timestamp without changing status
+	err = s.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
 		ID:     agentID,
-		Status: StatusOnline,
+		Status: agent.Status, // Keep current status
 	})
 	if err != nil {
 		log.Printf("Failed to update agent heartbeat: %v", err)
 	}
 
-	// Broadcast heartbeat to frontend via WebSocket
+	// Broadcast heartbeat to frontend via WebSocket with current status
 	heartbeatUpdate := map[string]interface{}{
 		"agent_id":  agentID,
-		"status":    StatusOnline,
+		"status":    agent.Status,
 		"timestamp": time.Now().Format(time.RFC3339),
 	}
 	s.frontendHub.BroadcastEvent("agent_heartbeat", heartbeatUpdate)
