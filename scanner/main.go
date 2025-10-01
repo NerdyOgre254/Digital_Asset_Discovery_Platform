@@ -212,7 +212,11 @@ func (ws *WebSocketClient) Connect() error {
 		HandshakeTimeout: 10 * time.Second,
 	}
 
-	conn, _, err := dialer.Dial(wsURL, nil)
+	// Set WebSocket headers
+	headers := http.Header{}
+	headers.Set("Origin", ws.config.Hostname)
+
+	conn, _, err := dialer.Dial(wsURL, headers)
 	if err != nil {
 		return fmt.Errorf("failed to connect to WebSocket: %v", err)
 	}
