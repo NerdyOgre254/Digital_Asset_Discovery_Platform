@@ -1,12 +1,7 @@
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
+import { View, Text, ScrollView, ActivityIndicator } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Button } from "@/components/ui/button";
 
 import Screen from "../components/Screen";
 import BackButton from "../components/BackButton";
@@ -117,13 +112,18 @@ export default function CVEDetail() {
               <Text className="text-text-dark text-body font-bold uppercase">
                 Affected Devices
               </Text>
-              <TouchableOpacity onPress={refreshDevices} disabled={loading}>
+              <Button
+                onPress={refreshDevices}
+                disabled={loading}
+                variant="ghost"
+                size="icon"
+              >
                 <MaterialCommunityIcons
                   name={loading ? "loading" : "refresh"}
                   size={20}
                   color="#374151"
                 />
-              </TouchableOpacity>
+              </Button>
             </View>
 
             {loading && (

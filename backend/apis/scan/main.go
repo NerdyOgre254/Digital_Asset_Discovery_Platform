@@ -216,14 +216,15 @@ func (s *Server) storeCVE(ctx context.Context, cve CVE) error {
 
 	// Convert base score to pgtype.Numeric
 	baseScore := pgtype.Numeric{}
-	if cve.BaseScore >= 0 {
-		if err := baseScore.Scan(cve.BaseScore); err != nil {
+	if cve.BaseScore > 0 {
+		// Convert float64 to string, then scan (pgtype.Numeric.Scan doesn't accept float64 directly)
+		scoreStr := strconv.FormatFloat(cve.BaseScore, 'f', 1, 64)
+		if err := baseScore.Scan(scoreStr); err != nil {
 			log.Printf("Failed to convert base score %f: %v", cve.BaseScore, err)
-			// If conversion fails, set as invalid rather than leaving in unknown state
 			baseScore = pgtype.Numeric{Valid: false}
 		}
 	} else {
-		// Only set to null for negative values (invalid scores)
+		// Score is 0 or negative (invalid)
 		baseScore = pgtype.Numeric{Valid: false}
 	}
 

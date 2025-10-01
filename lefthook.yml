@@ -1,28 +1,32 @@
 # Lefthook configuration for Digital Asset Discovery Platform
 # https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md
 
-# Pre-commit: Fast checks that warn but don't block commits
+# Pre-commit: Auto-fix linting issues (same as pre-push to prevent mismatches)
 pre-commit:
   parallel: true
-  continue_on_error: true  # Don't block commits, just warn
+  continue_on_error: true
   commands:
-    # Quick formatting checks (warn only)
-    go-fmt-check-backend:
-      glob: "backend/**/*.go"
-      run: cd backend/apis && gofmt -d $(find . -name "*.go") | head -10 || true
-
-    go-fmt-check-scanner:
-      glob: "scanner/**/*.go"
-      run: cd scanner && gofmt -d $(find . -name "*.go") | head -10 || true
-
-    # Basic syntax checks (warn only)
-    eslint-check-app:
+    # Frontend linting with auto-fix
+    eslint-frontend-app:
       glob: "frontend/app/**/*.{js,jsx}"
-      run: 'cd frontend/app && npm run lint || echo "Warning: ESLint issues found"'
+      run: 'cd frontend/app && npm run lint:fix || true'
+      stage_fixed: true
 
-    eslint-check-website:
+    eslint-frontend-website:
       glob: "frontend/website/**/*.{js,jsx,ts,tsx}"
-      run: 'cd frontend/website && npm run lint || echo "Warning: ESLint issues found"'
+      run: 'cd frontend/website && npm run lint:fix || true'
+      stage_fixed: true
+
+    # Go formatting
+    go-fmt-backend:
+      glob: "backend/**/*.go"
+      run: 'cd backend/apis && gofmt -w -s $(find . -name "*.go") || true'
+      stage_fixed: true
+
+    go-fmt-scanner:
+      glob: "scanner/**/*.go"
+      run: 'cd scanner && gofmt -w -s $(find . -name "*.go") || true'
+      stage_fixed: true
 
 # Pre-push: Comprehensive checks that block pushes on failure
 pre-push:

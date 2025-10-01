@@ -2,6 +2,13 @@ import { View, FlatList, ActivityIndicator } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Text as UIText } from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
 
 const CVEItem = ({ cve }) => {
   const getSeverityColor = (severity) => {
@@ -25,65 +32,63 @@ const CVEItem = ({ cve }) => {
   };
 
   const formatScore = (score) => {
-    if (!score || score === "NaN") return "N/A";
+    if (!score || score === 0) return "N/A";
     return parseFloat(score).toFixed(1);
   };
 
   return (
-    <View className="bg-grey-very-light p-3 rounded-md border-l-4 border-background">
-      <View className="flex-row justify-between items-center mb-sm">
-        <UIText className="text-body font-bold flex-1">{cve.cve_id}</UIText>
-        {cve.base_severity && (
-          <View
-            className="px-sm py-xs rounded-xl"
-            style={{ backgroundColor: getSeverityColor(cve.base_severity) }}
-          >
-            <UIText className="text-caption text-white">
-              {cve.base_severity}
-            </UIText>
-          </View>
-        )}
-      </View>
-
-      <UIText
-        className="text-body-small text-text-secondary mb-sm leading-5"
-        numberOfLines={3}
-      >
-        {cve.description || "No description available"}
-      </UIText>
-
-      <View className="border-t border-grey-light pt-sm gap-xs">
-        <View className="flex-row">
-          <UIText className="text-caption font-semibold text-grey-light w-20">
-            Score:
-          </UIText>
-          <UIText className="text-caption text-text-light flex-1">
-            {formatScore(cve.base_score)}
-          </UIText>
-        </View>
-        {cve.matched_cpe && (
-          <View className="flex-row">
-            <UIText className="text-caption font-semibold text-grey-light w-20">
-              CPE:
-            </UIText>
-            <UIText
-              className="text-caption text-text-light flex-1"
-              numberOfLines={1}
+    <Card className="gap-3">
+      <CardHeader className="pb-0">
+        <View className="flex-row justify-between items-center">
+          <CardTitle className="flex-1">{cve.cve_id}</CardTitle>
+          {cve.base_severity && (
+            <View
+              className="px-sm py-xs rounded-xl"
+              style={{ backgroundColor: getSeverityColor(cve.base_severity) }}
             >
-              {cve.matched_cpe}
+              <UIText className="text-caption text-white font-semibold">
+                {cve.base_severity}
+              </UIText>
+            </View>
+          )}
+        </View>
+      </CardHeader>
+
+      <CardContent className="gap-3 pt-0">
+        <CardDescription numberOfLines={3}>
+          {cve.description || "No description available"}
+        </CardDescription>
+
+        <View className="gap-xs">
+          <View className="flex-row">
+            <UIText className="text-caption font-semibold text-muted-foreground w-20">
+              Score:
+            </UIText>
+            <UIText className="text-caption flex-1">
+              {formatScore(cve.base_score)}
             </UIText>
           </View>
-        )}
-        <View className="flex-row">
-          <UIText className="text-caption font-semibold text-grey-light w-20">
-            Published:
-          </UIText>
-          <UIText className="text-caption text-text-light flex-1">
-            {formatDate(cve.published_date)}
-          </UIText>
+          {cve.matched_cpe && (
+            <View className="flex-row">
+              <UIText className="text-caption font-semibold text-muted-foreground w-20">
+                CPE:
+              </UIText>
+              <UIText className="text-caption flex-1" numberOfLines={1}>
+                {cve.matched_cpe}
+              </UIText>
+            </View>
+          )}
+          <View className="flex-row">
+            <UIText className="text-caption font-semibold text-muted-foreground w-20">
+              Published:
+            </UIText>
+            <UIText className="text-caption flex-1">
+              {formatDate(cve.published_date)}
+            </UIText>
+          </View>
         </View>
-      </View>
-    </View>
+      </CardContent>
+    </Card>
   );
 };
 

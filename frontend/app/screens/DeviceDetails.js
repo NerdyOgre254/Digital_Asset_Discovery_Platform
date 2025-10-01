@@ -2,12 +2,12 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   FlatList,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Button } from "@/components/ui/button";
 
 import Screen from "../components/Screen";
 import BackButton from "../components/BackButton";
@@ -34,9 +34,10 @@ function SeverityBadge({ level }) {
 
 function CVERow({ item, onPress }) {
   return (
-    <TouchableOpacity
-      className="flex-row items-center bg-overlay p-sm rounded-md"
+    <Button
+      className="flex-row items-center bg-overlay p-sm rounded-md h-auto"
       onPress={() => onPress(item)}
+      variant="ghost"
     >
       <View className="flex-1 mr-sm">
         <Text className="text-text-dark text-body-small font-bold mb-xs">
@@ -51,7 +52,7 @@ function CVERow({ item, onPress }) {
       </View>
       <SeverityBadge level={item.base_severity} />
       <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
-    </TouchableOpacity>
+    </Button>
   );
 }
 
@@ -123,13 +124,18 @@ export default function DeviceDetails() {
               <Text className="text-text-dark text-body font-bold uppercase">
                 Vulnerabilities
               </Text>
-              <TouchableOpacity onPress={() => mutate()} disabled={isLoading}>
+              <Button
+                onPress={() => mutate()}
+                disabled={isLoading}
+                variant="ghost"
+                size="icon"
+              >
                 <MaterialCommunityIcons
                   name={isLoading ? "loading" : "refresh"}
                   size={20}
                   color="#374151"
                 />
-              </TouchableOpacity>
+              </Button>
             </View>
 
             {isLoading && (

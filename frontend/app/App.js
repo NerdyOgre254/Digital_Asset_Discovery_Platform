@@ -13,7 +13,6 @@ import Dashboard from "./screens/Dashboard";
 import Home from "./screens/Home";
 import Assets from "./screens/Assets";
 import ShowRisks from "./screens/ShowRisks";
-import Map from "./screens/Map";
 import Scans from "./screens/Scans";
 import CVEDetail from "./screens/CVEDetail";
 import ScanResults from "./screens/ScanResults";
@@ -35,7 +34,6 @@ const RootStack = createNativeStackNavigator({
     DeviceDetails: DeviceDetails,
     Risks: ShowRisks,
     CVEDetail: CVEDetail,
-    Map: Map,
   },
 });
 

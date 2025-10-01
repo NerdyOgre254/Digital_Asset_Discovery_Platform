@@ -1,5 +1,6 @@
-import { View, TouchableOpacity, Platform } from "react-native";
+import { View, Platform } from "react-native";
 import { Text as UIText } from "@/components/ui/text";
+import { Button } from "@/components/ui/button";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
@@ -9,7 +10,6 @@ const tabs = [
   { name: "Assets", label: "Assets", icon: "cube-scan" },
   { name: "Risks", label: "Risks", icon: "alert-outline" },
   { name: "Scans", label: "Scans", icon: "radar" },
-  { name: "Map", label: "Map", icon: "map" },
 ];
 
 export default function TaskBar({ active }) {
@@ -39,10 +39,11 @@ export default function TaskBar({ active }) {
         const color = isActive ? "#4F9CFF" : "#E6EEF2";
 
         return (
-          <TouchableOpacity
+          <Button
             key={tab.name}
-            className="items-center flex-1 gap-0.5 justify-center"
+            className="items-center flex-1 gap-0.5 justify-center h-auto"
             onPress={() => navigateToTab(tab.name)}
+            variant="ghost"
           >
             <Icon
               name={tab.icon}
@@ -50,10 +51,10 @@ export default function TaskBar({ active }) {
               color={color}
               className={`mb-0.5 ${isActive ? "shadow-text-glow" : ""}`}
             />
-            <UIText className="text-caption" style={{ color }}>
+            <UIText className="text-xs" style={{ color }} numberOfLines={1}>
               {tab.label}
             </UIText>
-          </TouchableOpacity>
+          </Button>
         );
       })}
     </View>

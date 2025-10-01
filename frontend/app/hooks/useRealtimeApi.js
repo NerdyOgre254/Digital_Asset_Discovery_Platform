@@ -13,13 +13,13 @@ export const useAgentsRealtime = () => {
   const swrResult = useAgents();
   const agentStatuses = useAgentStatusRealtime();
   const { isConnected } = useWebSocket();
-  const [enhancedData, setEnhancedData] = useState(swrResult.data);
+  const [enhancedData, setEnhancedData] = useState([]);
   const lastUpdateRef = useRef(0);
 
   // Update data when SWR data changes or real-time status updates
   useEffect(() => {
-    if (!swrResult.data) {
-      setEnhancedData(swrResult.data);
+    if (!swrResult.data || !Array.isArray(swrResult.data)) {
+      setEnhancedData([]);
       return;
     }
 
@@ -68,12 +68,12 @@ export const useAgentsRealtime = () => {
 export const useScanJobsRealtime = () => {
   const swrResult = useScanJobs();
   const jobStatuses = useJobStatusRealtime();
-  const [enhancedData, setEnhancedData] = useState(swrResult.data);
+  const [enhancedData, setEnhancedData] = useState([]);
   const lastUpdateRef = useRef(0);
 
   useEffect(() => {
-    if (!swrResult.data) {
-      setEnhancedData(swrResult.data);
+    if (!swrResult.data || !Array.isArray(swrResult.data)) {
+      setEnhancedData([]);
       return;
     }
 
@@ -107,12 +107,12 @@ export const useScanJobsRealtime = () => {
 export const usePendingJobsRealtime = () => {
   const swrResult = usePendingJobs();
   const jobStatuses = useJobStatusRealtime();
-  const [enhancedData, setEnhancedData] = useState(swrResult.data);
+  const [enhancedData, setEnhancedData] = useState([]);
   const lastUpdateRef = useRef(0);
 
   useEffect(() => {
-    if (!swrResult.data) {
-      setEnhancedData(swrResult.data);
+    if (!swrResult.data || !Array.isArray(swrResult.data)) {
+      setEnhancedData([]);
       return;
     }
 

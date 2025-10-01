@@ -1,10 +1,4 @@
-import {
-  View,
-  TouchableOpacity,
-  ActivityIndicator,
-  ScrollView,
-  Platform,
-} from "react-native";
+import { View, ActivityIndicator, ScrollView, Platform } from "react-native";
 import { Button } from "@/components/ui/button";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -51,9 +45,10 @@ function CVERow({ item, onPress }) {
   }
 
   return (
-    <TouchableOpacity
-      className="flex-row items-center py-sm px-xs bg-overlay rounded-xs my-px"
+    <Button
+      className="flex-row items-center py-sm px-xs bg-overlay rounded-xs my-px h-auto"
       onPress={() => onPress(item)}
+      variant="ghost"
     >
       <View className="w-7 h-7 rounded-xs bg-text-dark items-center justify-center mr-sm">
         <MaterialCommunityIcons name="alert" size={16} color="white" />
@@ -68,7 +63,7 @@ function CVERow({ item, onPress }) {
       </View>
       {hasSeverity && <SeverityBadge level={item.base_severity} />}
       <MaterialCommunityIcons name="chevron-right" size={20} color="#9ca3af" />
-    </TouchableOpacity>
+    </Button>
   );
 }
 
