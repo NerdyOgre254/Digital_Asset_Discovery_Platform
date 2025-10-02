@@ -1,14 +1,12 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Radar, Monitor, Network, Settings } from "lucide-react";
+import { LayoutDashboard, Radar, Monitor } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/scan", label: "Scans", icon: Radar },
   { to: "/device", label: "Devices", icon: Monitor },
-  { to: "/network", label: "Network", icon: Network },
-  { to: "/options", label: "Settings", icon: Settings },
 ];
 
 function Sidebar() {

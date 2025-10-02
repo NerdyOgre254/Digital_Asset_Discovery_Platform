@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import React from "react";
 import {
-  BrowserRouter as Router,
+  HashRouter as Router,
   Routes,
   Route,
   Navigate,
@@ -11,8 +11,6 @@ import Login from "./screens/login";
 import Dashboard from "./screens/dashboard";
 import Scan from "./screens/scan";
 import Device from "./screens/device";
-import Network from "./screens/network";
-import Options from "./screens/options";
 
 function App() {
   const [isLoggedIn, setLoggedIn] = useState(false);
@@ -29,7 +27,7 @@ function App() {
   };
 
   return (
-    <>
+    <Router>
       <Routes>
         <Route
           path="/"
@@ -65,24 +63,8 @@ function App() {
             </PrivateRoute>
           }
         />
-        <Route
-          path="/network"
-          element={
-            <PrivateRoute isLoggedIn={isLoggedIn}>
-              <Network />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/options"
-          element={
-            <PrivateRoute isLoggedIn={isLoggedIn}>
-              <Options />
-            </PrivateRoute>
-          }
-        />
       </Routes>
-    </>
+    </Router>
   );
 }
 

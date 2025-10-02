@@ -1,11 +1,31 @@
 import React from "react";
+import useSWR from "swr";
 import Sidebar from "../components/sidebar";
-import NotificationBox from "../components/NotificationBox";
 import Banner from "../components/Banner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Monitor, ShieldAlert, Clock, Activity } from "lucide-react";
+import { Monitor, ShieldAlert, Clock, AlertCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 
-function StatCard({ title, value, icon: IconComponent, subtitle, trend }) {
+const fetcher = (url) => fetch(url, {
+  method: "GET",
+  credentials: "include",
+  headers: {
+    "Content-Type": "application/json",
+  },
+}).then(async (res) => {
+  if (!res.ok) {
+    throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
+  }
+  const contentType = res.headers.get("content-type");
+  if (!contentType || !contentType.includes("application/json")) {
+    const text = await res.text();
+    throw new Error(`Expected JSON but received: ${text.substring(0, 100)}`);
+  }
+  return res.json();
+});
+
+function StatCard({ title, value, icon: IconComponent, subtitle, isLoading }) {
   const Icon = IconComponent;
   return (
     <Card className="hover:shadow-lg transition-shadow">
@@ -16,13 +36,13 @@ function StatCard({ title, value, icon: IconComponent, subtitle, trend }) {
         <Icon className="w-5 h-5 text-accent" />
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-bold">{value}</div>
-        {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
-        {trend && (
-          <p className="text-xs text-green-500 mt-2 flex items-center gap-1">
-            <Activity className="w-3 h-3" />
-            {trend}
-          </p>
+        {isLoading ? (
+          <Skeleton className="h-10 w-20" />
+        ) : (
+          <>
+            <div className="text-3xl font-bold">{value}</div>
+            {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
+          </>
         )}
       </CardContent>
     </Card>
@@ -30,6 +50,40 @@ function StatCard({ title, value, icon: IconComponent, subtitle, trend }) {
 }
 
 function MainColumn() {
+  const { data: devices, isLoading: devicesLoading } = useSWR("/access/getdevices", fetcher);
+  const { data: scans, error: scansError, isLoading: scansLoading } = useSWR("/scan/history", fetcher);
+
+  const devicesArray = Array.isArray(devices) ? devices : [];
+  const scansArray = Array.isArray(scans) ? scans : [];
+
+  const totalDevices = devicesArray.length;
+  const totalVulnerabilities = devicesArray.reduce((sum, device) => sum + (device.cve_count || 0), 0);
+
+  const lastScan = scansArray.length > 0 ? scansArray[0] : null;
+  const lastScanTime = lastScan?.completed_at ? new Date(lastScan.completed_at) : null;
+  const timeSinceLastScan = lastScanTime ? Math.floor((Date.now() - lastScanTime.getTime()) / (1000 * 60 * 60)) : null;
+
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case "running":
+        return <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/50">Running</Badge>;
+      case "completed":
+        return <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/50">Completed</Badge>;
+      case "failed":
+        return <Badge variant="destructive">Failed</Badge>;
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
+  const formatTimeAgo = (date) => {
+    const hours = Math.floor((Date.now() - new Date(date).getTime()) / (1000 * 60 * 60));
+    if (hours < 1) return "Less than an hour ago";
+    if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    const days = Math.floor(hours / 24);
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+  };
+
   return (
     <div className="p-6 space-y-6">
       <div>
@@ -42,22 +96,24 @@ function MainColumn() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
           title="Devices Found"
-          value="14"
+          value={totalDevices}
           icon={Monitor}
           subtitle="Across all networks"
-          trend="+3 this week"
+          isLoading={devicesLoading}
         />
         <StatCard
           title="Vulnerabilities"
-          value="6"
+          value={totalVulnerabilities}
           icon={ShieldAlert}
-          subtitle="2 critical, 4 medium"
+          subtitle={`${devicesArray.filter(d => d.cve_count > 0).length} devices affected`}
+          isLoading={devicesLoading}
         />
         <StatCard
           title="Last Scan"
-          value="8 hours"
+          value={timeSinceLastScan !== null ? `${timeSinceLastScan}h` : "N/A"}
           icon={Clock}
-          subtitle="ago"
+          subtitle={timeSinceLastScan !== null ? "ago" : "No scans yet"}
+          isLoading={scansLoading}
         />
       </div>
 
@@ -66,22 +122,37 @@ function MainColumn() {
           <CardTitle>Recent Scans</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-              <div>
-                <p className="font-medium">Production Network Scan</p>
-                <p className="text-sm text-muted-foreground">8 hours ago</p>
-              </div>
-              <div className="text-sm font-medium text-green-500">Completed</div>
+          {scansLoading ? (
+            <div className="space-y-3">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
             </div>
-            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-              <div>
-                <p className="font-medium">Guest WiFi Scan</p>
-                <p className="text-sm text-muted-foreground">2 days ago</p>
-              </div>
-              <div className="text-sm font-medium text-green-500">Completed</div>
+          ) : scansError ? (
+            <div className="flex items-center gap-2 text-red-500">
+              <AlertCircle className="w-5 h-5" />
+              <span>Error loading scans: {scansError.message}</span>
             </div>
-          </div>
+          ) : scansArray.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              No scans yet. Run your first scan to get started.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {scansArray.slice(0, 5).map((scan) => (
+                <div key={scan.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                  <div>
+                    <p className="font-medium">{scan.scan_name || `Scan #${scan.id}`}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {scan.completed_at ? formatTimeAgo(scan.completed_at) : formatTimeAgo(scan.started_at)}
+                      {scan.total_hosts > 0 && ` • ${scan.total_hosts} hosts`}
+                      {scan.total_cves > 0 && ` • ${scan.total_cves} CVEs`}
+                    </p>
+                  </div>
+                  {getStatusBadge(scan.status)}
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
@@ -98,9 +169,6 @@ function Dashboard() {
         </div>
         <div className="flex-1 bg-background">
           <MainColumn />
-        </div>
-        <div className="w-80 flex-shrink-0 bg-muted/30 border-l border-border overflow-y-auto">
-          <NotificationBox />
         </div>
       </div>
     </div>

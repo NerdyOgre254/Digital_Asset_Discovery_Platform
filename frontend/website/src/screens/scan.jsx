@@ -1,23 +1,35 @@
 import React from "react";
+import useSWR from "swr";
 import Sidebar from "../components/sidebar";
 import Banner from "../components/Banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { PlayCircle, Eye, Download, Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PlayCircle, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+
+const fetcher = (url) => fetch(url, {
+  method: "GET",
+  credentials: "include",
+  headers: {
+    "Content-Type": "application/json",
+  },
+}).then(async (res) => {
+  if (!res.ok) {
+    throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
+  }
+  const contentType = res.headers.get("content-type");
+  if (!contentType || !contentType.includes("application/json")) {
+    const text = await res.text();
+    throw new Error(`Expected JSON but received: ${text.substring(0, 100)}`);
+  }
+  return res.json();
+});
 
 function Scan() {
-  const runScan = () => {
-    alert("Running Scan Now");
-  };
-
-  const scans = [
-    { id: 1, name: "Test_Scan_01", date: "24/4/2025", status: "running" },
-    { id: 2, name: "Production_Scan_12", date: "20/4/2025", status: "completed" },
-    { id: 3, name: "Guest_Network_04", date: "18/4/2025", status: "completed" },
-    { id: 4, name: "IoT_Scan_07", date: "15/4/2025", status: "failed" },
-  ];
+  const { data: scans, error, isLoading, mutate } = useSWR("/scan/history", fetcher);
+  const scansArray = Array.isArray(scans) ? scans : [];
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -37,6 +49,12 @@ function Scan() {
     }
   };
 
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Unknown";
+    return date.toLocaleDateString() + " " + date.toLocaleTimeString();
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <Banner />
@@ -50,51 +68,63 @@ function Scan() {
               <div>
                 <h1 className="text-3xl font-bold">Network Scans</h1>
                 <p className="text-muted-foreground mt-1">
-                  Manage and monitor your network scanning operations
+                  View and monitor your network scanning operations
                 </p>
               </div>
-              <Button onClick={runScan} size="lg" className="gap-2">
-                <PlayCircle className="w-5 h-5" />
-                Run New Scan
+              <Button onClick={() => mutate()} size="lg" className="gap-2" variant="outline">
+                <RefreshCw className="w-5 h-5" />
+                Refresh
               </Button>
             </div>
 
             <Card>
               <CardHeader>
-                <CardTitle>Previous Scans</CardTitle>
+                <CardTitle>Scan History</CardTitle>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {scans.map((scan) => (
-                      <TableRow key={scan.id}>
-                        <TableCell className="font-medium">{scan.name}</TableCell>
-                        <TableCell>{scan.date}</TableCell>
-                        <TableCell>{getStatusBadge(scan.status)}</TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" className="gap-1">
-                              <Eye className="w-4 h-4" />
-                              View
-                            </Button>
-                            <Button variant="outline" size="sm" className="gap-1">
-                              <Download className="w-4 h-4" />
-                              Export
-                            </Button>
-                          </div>
-                        </TableCell>
+                {isLoading ? (
+                  <div className="space-y-3">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                  </div>
+                ) : error ? (
+                  <div className="flex items-center gap-2 text-red-500 p-4">
+                    <AlertCircle className="w-5 h-5" />
+                    <span>Error loading scans: {error.message}</span>
+                  </div>
+                ) : scansArray.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">
+                    No scans found. Use the mobile app or scanner to start scanning.
+                  </p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Started</TableHead>
+                        <TableHead>Completed</TableHead>
+                        <TableHead>Hosts</TableHead>
+                        <TableHead>CVEs</TableHead>
+                        <TableHead>Status</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {scansArray.map((scan) => (
+                        <TableRow key={scan.id}>
+                          <TableCell className="font-medium">
+                            {scan.scan_name || `Scan #${scan.id}`}
+                          </TableCell>
+                          <TableCell>{formatDate(scan.started_at)}</TableCell>
+                          <TableCell>{scan.completed_at ? formatDate(scan.completed_at) : "-"}</TableCell>
+                          <TableCell>{scan.total_hosts || 0}</TableCell>
+                          <TableCell>{scan.total_cves || 0}</TableCell>
+                          <TableCell>{getStatusBadge(scan.status)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
               </CardContent>
             </Card>
           </div>
