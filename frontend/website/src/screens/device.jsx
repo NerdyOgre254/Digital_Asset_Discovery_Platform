@@ -41,19 +41,29 @@ const AssetList = () => {
     }
   };
 
-  const getSeverityBadge = (severity) => {
-    const severityLower = severity?.toLowerCase();
-    switch (severityLower) {
-      case "critical":
-        return <Badge variant="destructive" className="bg-red-600">Critical</Badge>;
-      case "high":
-        return <Badge variant="destructive">High</Badge>;
-      case "medium":
-        return <Badge variant="outline" className="bg-orange-500/10 text-orange-500 border-orange-500/50">Medium</Badge>;
-      case "low":
-        return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/50">Low</Badge>;
+  const getSeverityFromScore = (score) => {
+    if (!score || score === 0) return null;
+    if (score >= 9.0) return "CRITICAL";
+    if (score >= 7.0) return "HIGH";
+    if (score >= 4.0) return "MEDIUM";
+    return "LOW";
+  };
+
+  const getSeverityBadge = (severity, score) => {
+    const actualSeverity = severity || getSeverityFromScore(score);
+    const severityUpper = actualSeverity?.toUpperCase();
+
+    switch (severityUpper) {
+      case "CRITICAL":
+        return <Badge className="bg-red-600 text-white hover:bg-red-700 font-semibold px-3 py-1">CRITICAL</Badge>;
+      case "HIGH":
+        return <Badge className="bg-orange-500 text-white hover:bg-orange-600 font-semibold px-3 py-1">HIGH</Badge>;
+      case "MEDIUM":
+        return <Badge className="bg-yellow-500 text-white hover:bg-yellow-600 font-semibold px-3 py-1">MEDIUM</Badge>;
+      case "LOW":
+        return <Badge className="bg-green-600 text-white hover:bg-green-700 font-semibold px-3 py-1">LOW</Badge>;
       default:
-        return <Badge variant="secondary">{severity}</Badge>;
+        return actualSeverity ? <Badge variant="secondary" className="font-semibold px-3 py-1">{actualSeverity}</Badge> : null;
     }
   };
 
@@ -99,31 +109,65 @@ const AssetList = () => {
       );
     }
 
+    // Sort CVEs: scored ones first (highest to lowest), then unscored ones
+    const sortedCves = [...cves].sort((a, b) => {
+      const scoreA = a.base_score || 0;
+      const scoreB = b.base_score || 0;
+      if (scoreA === 0 && scoreB === 0) return 0;
+      if (scoreA === 0) return 1;
+      if (scoreB === 0) return -1;
+      return scoreB - scoreA;
+    });
+
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-2 mb-2">
           <Shield className="w-5 h-5 text-muted-foreground" />
           <h4 className="font-semibold">Vulnerabilities ({cves.length})</h4>
         </div>
-        {cves.map((cve, index) => (
-          <Card key={cve.id || index} className="border-orange-500/30">
-            <CardContent className="pt-4">
-              <div className="space-y-2">
-                <div className="flex items-start justify-between">
-                  <div className="font-mono text-sm font-bold">{cve.id}</div>
-                  {getSeverityBadge(cve.severity)}
+        {sortedCves.map((cve, index) => {
+          const score = cve.base_score && cve.base_score !== 0 ? parseFloat(cve.base_score).toFixed(1) : null;
+          const severity = score ? getSeverityFromScore(score) : cve.base_severity;
+
+          return (
+            <Card key={cve.id || index} className="border-l-4 border-l-orange-500">
+              <CardHeader className="pb-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-baseline gap-3 mb-1">
+                      {score && (
+                        <div className="text-3xl font-bold text-orange-600">{score}</div>
+                      )}
+                      <CardTitle className="text-base font-bold font-mono">{cve.cve_id}</CardTitle>
+                    </div>
+                  </div>
+                  {getSeverityBadge(severity, score)}
                 </div>
-                <p className="text-sm text-muted-foreground">{cve.description}</p>
-                {cve.score && (
-                  <div className="text-sm">
-                    <span className="font-medium">CVSS Score: </span>
-                    <span className="text-orange-500 font-bold">{cve.score}</span>
+              </CardHeader>
+              <CardContent className="pt-0 space-y-3">
+                <p className="text-sm leading-relaxed">
+                  {cve.description || "No description available"}
+                </p>
+                {(cve.published_date || cve.matched_cpe) && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2 border-t text-sm">
+                    {cve.published_date && (
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-semibold text-xs text-muted-foreground uppercase">Published:</span>
+                        <span>{new Date(cve.published_date).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                    {cve.matched_cpe && (
+                      <div className="flex items-baseline gap-2 md:col-span-2">
+                        <span className="font-semibold text-xs text-muted-foreground uppercase">CPE:</span>
+                        <span className="font-mono text-xs break-all">{cve.matched_cpe}</span>
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
     );
   };

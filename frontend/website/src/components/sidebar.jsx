@@ -14,7 +14,7 @@ function Sidebar() {
   const location = useLocation();
 
   return (
-    <nav className="flex flex-col h-full bg-secondary-bg border-r border-border p-4">
+    <nav className="flex flex-col h-screen sticky top-0 bg-sidebar border-r border-sidebar-border p-4">
       <div className="space-y-2">
         {navItems.map((item) => {
           const isActive = location.pathname === item.to;
