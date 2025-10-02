@@ -11,6 +11,7 @@ import Login from "./screens/login";
 import Dashboard from "./screens/dashboard";
 import Scan from "./screens/scan";
 import Device from "./screens/device";
+import Admin from "./screens/admin";
 
 function App() {
   const [isLoggedIn, setLoggedIn] = useState(false);
@@ -60,6 +61,14 @@ function App() {
           element={
             <PrivateRoute isLoggedIn={isLoggedIn}>
               <Device />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <PrivateRoute isLoggedIn={isLoggedIn}>
+              <Admin />
             </PrivateRoute>
           }
         />
