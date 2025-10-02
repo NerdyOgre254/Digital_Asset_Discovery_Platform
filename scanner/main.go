@@ -1179,7 +1179,7 @@ func main() {
 	}
 
 	// AUTHENTICATE
-	fmt.Println("Authenticating with server...")
+	fmt.Printf("Authenticating with server as '%s'...\n", config.APINickname)
 	token, err := authenticate(config.Hostname, config.APINickname, config.APIKey)
 	if err != nil {
 		log.Fatalf("Authentication failed: %s", err.Error())

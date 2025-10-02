@@ -1,16 +1,15 @@
 import React from "react";
-import "./Banner.css";
+import { Shield } from "lucide-react";
 
-//an <h1> with the name centred and a searchbar at the right side
 function Banner() {
   return (
-    <div className="bannerContainer">
-      <span className="bannerName">Digital Asset Discovery Platform</span>
-      <input
-        className="bannerSearch"
-        type="text"
-        placeholder="Search..."
-      />
+    <div className="flex justify-between items-center px-6 py-4 bg-secondary-bg border-b border-border">
+      <div className="flex items-center gap-3">
+        <Shield className="w-8 h-8 text-accent" />
+        <h1 className="text-2xl font-bold text-foreground">
+          Digital Asset Discovery Platform
+        </h1>
+      </div>
     </div>
   );
 }

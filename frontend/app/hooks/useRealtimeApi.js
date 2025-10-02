@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { mutate } from "swr";
 import { useAgents, useScanJobs, usePendingJobs } from "./useApi";
 import {
   useWebSocket,
   useAgentStatusRealtime,
   useJobStatusRealtime,
+  useWebSocketEvent,
 } from "./useWebSocket";
 import websocketService from "../services/websocket";
 
@@ -15,6 +16,27 @@ export const useAgentsRealtime = () => {
   const { isConnected } = useWebSocket();
   const [enhancedData, setEnhancedData] = useState([]);
   const lastUpdateRef = useRef(0);
+
+  // Listen for new agent registrations
+  useWebSocketEvent(
+    "agent_registered",
+    useCallback((agentData) => {
+      if (__DEV__) {
+        // eslint-disable-next-line no-console
+        console.log("New agent registered via WebSocket:", agentData);
+      }
+      // Immediately add the new agent to the list
+      setEnhancedData((prev) => {
+        const exists = prev.find((a) => a.id === agentData.id);
+        if (exists) {
+          return prev;
+        }
+        return [agentData, ...prev];
+      });
+      // Also trigger a full refresh to ensure data consistency
+      mutate("/agent/list");
+    }, [])
+  );
 
   // Update data when SWR data changes or real-time status updates
   useEffect(() => {

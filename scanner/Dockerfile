@@ -26,7 +26,7 @@ WORKDIR /app
 # Copy the binary from builder
 COPY --from=builder /app/scanner .
 
-# Copy config directory with settings.toml
-COPY config/ ./config/
+# Config directory will be mounted at runtime via volume
+# Example: docker run -v ./config:/app/config scanner
 
 ENTRYPOINT ["./scanner"]

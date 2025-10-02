@@ -1,39 +1,43 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import "./Sidebar.css";
+import { Link, useLocation } from "react-router-dom";
+import { LayoutDashboard, Radar, Monitor, Settings } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-//TODO: get icons from material UI and put them in front of the links
+const navItems = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/scan", label: "Scans", icon: Radar },
+  { to: "/device", label: "Devices", icon: Monitor },
+  { to: "/admin", label: "Admin", icon: Settings },
+];
 
 function Sidebar() {
+  const location = useLocation();
+
   return (
-    <nav className="sidebarList">
-      <ul>
-        <li>
-          <Link to="/dashboard" className="sidebarLink">
-            Dashboard
-          </Link>
-        </li>
-        <li>
-          <Link to="/scan" className="sidebarLink">
-            Scans
-          </Link>
-        </li>
-        <li>
-          <Link to="/device" className="sidebarLink">
-            Device
-          </Link>
-        </li>
-        <li>
-          <Link to="/network" className="sidebarLink">
-            Network
-          </Link>
-        </li>
-        <li>
-          <Link to="/options" className="sidebarLink">
-            Options
-          </Link>
-        </li>
-      </ul>
+    <nav className="flex flex-col h-screen sticky top-0 bg-sidebar border-r border-sidebar-border p-4">
+      <div className="space-y-2">
+        {navItems.map((item) => {
+          const isActive = location.pathname === item.to;
+          const Icon = item.icon;
+
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200",
+                "hover:bg-accent/20 hover:translate-x-1",
+                isActive
+                  ? "bg-accent text-primary-foreground shadow-md"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="font-medium">{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

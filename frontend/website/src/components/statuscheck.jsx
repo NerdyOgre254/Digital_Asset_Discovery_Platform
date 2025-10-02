@@ -1,14 +1,13 @@
-//sends network request to backend, creating 'promise' Object. On click, this function waits for the return result of the promise object
-//await = promise object, allows waiting for other object (folding clothes while waiting for pot to boil)
+// Status check function - logs status to console
+// Note: This is a one-time action, not using SWR as data isn't rendered
 const StatusCheck = async () => {
-  await fetch("/status")
-    .then((Response) => Response.text())
-    .then((status) => {
-      console.log("Status:", status);
-    })
-    .catch((error) => {
-      console.error("Error fetching status: ", error);
-    });
+  try {
+    const response = await fetch("/status");
+    const status = await response.text();
+    console.log("Status:", status);
+  } catch (error) {
+    console.error("Error fetching status: ", error);
+  }
 };
 
 export default StatusCheck;
