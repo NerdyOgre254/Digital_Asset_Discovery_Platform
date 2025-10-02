@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../components/sidebar";
+import Banner from "../components/Banner";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ChevronDown, ChevronRight, Shield, AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const AssetList = () => {
-  //states for assets, CVEs, load and error states
   const [assetList, setAssetList] = useState([]);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState(null);
@@ -10,26 +15,21 @@ const AssetList = () => {
   const [cveData, setCveData] = useState({});
   const [loading, setLoading] = useState({});
 
-  //fetches CVE for a unique assetId
   const fetchCves = async (assetId) => {
     if (cveData[assetId]) {
       return;
     }
-    //track load status for multiple objects, sets all to true to enable further work
     setLoading((prev) => ({ ...prev, [assetId]: true }));
 
-    //note use of backticks (`) to allow variable string composition inline rather than a separate string creation function
     try {
       const response = await fetch(`/access/devices/${assetId}/cves`);
 
-      //add response validation
       if (!response.ok) {
         throw new Error(
           `HTTP Error ${response.status}: ${response.statusText}`
         );
       }
 
-      //check content type before parsing
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         const text = await response.text();
@@ -51,7 +51,6 @@ const AssetList = () => {
     }
   };
 
-  //event handler for clicking asset dropdown
   const handleAssetClick = async (asset) => {
     const assetId = asset.id;
     if (selectedAsset === assetId) {
@@ -62,42 +61,85 @@ const AssetList = () => {
     }
   };
 
-  //CVE detail rendering
+  const getSeverityBadge = (severity) => {
+    const severityLower = severity?.toLowerCase();
+    switch (severityLower) {
+      case "critical":
+        return <Badge variant="destructive" className="bg-red-600">Critical</Badge>;
+      case "high":
+        return <Badge variant="destructive">High</Badge>;
+      case "medium":
+        return <Badge variant="outline" className="bg-orange-500/10 text-orange-500 border-orange-500/50">Medium</Badge>;
+      case "low":
+        return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/50">Low</Badge>;
+      default:
+        return <Badge variant="secondary">{severity}</Badge>;
+    }
+  };
+
   const renderCves = (assetId) => {
     if (loading[assetId]) {
-      return <div className="cve-loading">Loading CVE...</div>;
+      return (
+        <div className="space-y-3">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+      );
     }
 
-    //null check
     const cves = cveData[assetId];
     if (!cves) return null;
 
-    //error check
     if (cves.error) {
-      return <div className="cve-error">Error: {cves.error}</div>;
-    }
-
-    //no CVEs check
-    if (!cves.length) {
-      return <div className="cve-empty">No CVEs found for this asset.</div>;
-    }
-
-    //CVE return with formatting
-    return (
-      <div className="cve-list">
-        <h4>CVEs ({cves.length})</h4>
-        {cves.map((cve, index) => (
-          <div key={cve.id || index} className="cve-item">
-            <div className="cve-id">{cve.id}</div>
-            <div className="cve-severity">
-              Severity:{" "}
-              <span className={`severity-${cve.severity?.toLowerCase()}`}>
-                {cve.severity}
-              </span>
+      return (
+        <Card className="border-red-500/50 bg-red-500/10">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-2 text-red-500">
+              <AlertCircle className="w-5 h-5" />
+              <span>Error: {cves.error}</span>
             </div>
-            <div className="cve-description">{cve.description}</div>
-            {cve.score && <div className="cve-score">Score: {cve.score}</div>}
-          </div>
+          </CardContent>
+        </Card>
+      );
+    }
+
+    if (!cves.length) {
+      return (
+        <Card className="border-green-500/50 bg-green-500/10">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-2 text-green-500">
+              <Shield className="w-5 h-5" />
+              <span>No CVEs found for this asset</span>
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
+
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 mb-2">
+          <Shield className="w-5 h-5 text-muted-foreground" />
+          <h4 className="font-semibold">Vulnerabilities ({cves.length})</h4>
+        </div>
+        {cves.map((cve, index) => (
+          <Card key={cve.id || index} className="border-orange-500/30">
+            <CardContent className="pt-4">
+              <div className="space-y-2">
+                <div className="flex items-start justify-between">
+                  <div className="font-mono text-sm font-bold">{cve.id}</div>
+                  {getSeverityBadge(cve.severity)}
+                </div>
+                <p className="text-sm text-muted-foreground">{cve.description}</p>
+                {cve.score && (
+                  <div className="text-sm">
+                    <span className="font-medium">CVSS Score: </span>
+                    <span className="text-orange-500 font-bold">{cve.score}</span>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
     );
@@ -145,74 +187,137 @@ const AssetList = () => {
     fetchAssetList();
   }, []);
 
-  //actual rendering done here
   const renderAssetAttributes = (asset, index) => {
     const assetId = asset.id;
     const isExpanded = selectedAsset === assetId;
 
-    //arrows pulled direct from character map ↓ (U+2193) → (U+2192)
     return (
-      <div key={index} className={`asset-item ${isExpanded ? "expanded" : ""}`}>
-        <div
-          className="asset-header"
+      <Card key={index} className={cn("transition-all", isExpanded && "ring-2 ring-accent")}>
+        <CardHeader
+          className="cursor-pointer hover:bg-muted/50 transition-colors"
           onClick={() => handleAssetClick(asset, index)}
-          style={{ cursor: "pointer" }}
         >
-          <h2>
-            Item {index + 1}{" "}
-            <span className="expand-indicator">{isExpanded ? "↓" : "→"}</span>
-          </h2>
-        </div>
+          <CardTitle className="flex items-center justify-between">
+            <span className="flex items-center gap-2">
+              {isExpanded ? (
+                <ChevronDown className="w-5 h-5" />
+              ) : (
+                <ChevronRight className="w-5 h-5" />
+              )}
+              Device {index + 1}
+            </span>
+          </CardTitle>
+        </CardHeader>
 
-        <div className="asset-details">
-          {Object.entries(asset).map(([key, value]) => (
-            <div key={key} className="asset-attribute">
-              <strong>{key}:</strong>
-              <span className="asset-value">
-                {typeof value === "object" && value !== null
-                  ? JSON.stringify(value, null, 2)
-                  : String(value)}
-              </span>
+        {isExpanded && (
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
+              {Object.entries(asset).map(([key, value]) => (
+                <div key={key} className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">
+                    {key}
+                  </div>
+                  <div className="text-sm font-mono break-all">
+                    {typeof value === "object" && value !== null
+                      ? JSON.stringify(value, null, 2)
+                      : String(value)}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        {isExpanded && <div className="cve-section">{renderCves(assetId)}</div>}
-      </div>
+            <div className="pt-4 border-t">
+              {renderCves(assetId)}
+            </div>
+          </CardContent>
+        )}
+      </Card>
     );
   };
 
   if (listLoading) {
-    return <div>Loading Assets...</div>;
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Banner />
+        <div className="flex flex-1">
+          <div className="w-64 flex-shrink-0">
+            <Sidebar />
+          </div>
+          <div className="flex-1 bg-background p-6">
+            <div className="space-y-4">
+              <Skeleton className="h-10 w-64" />
+              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-32 w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (listError) {
-    return <div>Error: {listError}</div>;
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Banner />
+        <div className="flex flex-1">
+          <div className="w-64 flex-shrink-0">
+            <Sidebar />
+          </div>
+          <div className="flex-1 bg-background p-6">
+            <Card className="border-red-500/50 bg-red-500/10">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-2 text-red-500">
+                  <AlertCircle className="w-6 h-6" />
+                  <div>
+                    <div className="font-semibold">Error Loading Devices</div>
+                    <div className="text-sm">{listError}</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div>
-      <h1>Asset List</h1>
-      {assetList.length === 0 ? (
-        <p>No assets listed</p>
-      ) : (
-        assetList.map((asset, index) => renderAssetAttributes(asset, index))
-      )}
+    <div className="min-h-screen flex flex-col">
+      <Banner />
+      <div className="flex flex-1">
+        <div className="w-64 flex-shrink-0">
+          <Sidebar />
+        </div>
+        <div className="flex-1 bg-background p-6">
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-3xl font-bold">Discovered Devices</h1>
+              <p className="text-muted-foreground mt-1">
+                View detailed information and vulnerabilities for each device
+              </p>
+            </div>
+
+            {assetList.length === 0 ? (
+              <Card>
+                <CardContent className="pt-6 text-center text-muted-foreground">
+                  No devices found. Run a scan to discover assets on your network.
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {assetList.map((asset, index) => renderAssetAttributes(asset, index))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
 
 const Device = () => {
-  return (
-    <div className="flex min-h-screen w-full flex-row justify-left text-center">
-      <div className="order-1 bg-secondary-bg flex-grow">
-        <Sidebar />
-      </div>
-      <div className="order-2 bg-primary-bg flex-grow-[6] text-white">
-        <AssetList />
-      </div>
-    </div>
-  );
+  return <AssetList />;
 };
 
 export default Device;
