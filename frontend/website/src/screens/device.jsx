@@ -5,7 +5,7 @@ import Banner from "../components/Banner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChevronDown, ChevronRight, Shield, AlertCircle } from "lucide-react";
+import { ChevronDown, ChevronRight, Shield, AlertCircle, Monitor, Network, HardDrive } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const fetcher = (url) => fetch(url, {
@@ -129,48 +129,177 @@ const AssetList = () => {
   };
 
 
+  const getCveBadgeVariant = (count) => {
+    if (count === 0) return "secondary";
+    if (count >= 10) return "destructive";
+    if (count >= 5) return "destructive";
+    return "outline";
+  };
+
+  const getCveBadgeColor = (count) => {
+    if (count === 0) return "";
+    if (count >= 10) return "bg-red-600";
+    if (count >= 5) return "bg-orange-500";
+    return "bg-yellow-500/10 text-yellow-500 border-yellow-500/50";
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "N/A";
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+    if (diffHours < 1) return "Just now";
+    if (diffHours < 24) return `${diffHours}h ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString();
+  };
+
   const renderAssetAttributes = (asset, index) => {
     const assetId = asset.id;
     const isExpanded = selectedAsset === assetId;
+    const cveCount = asset.cve_count || 0;
 
     return (
-      <Card key={index} className={cn("transition-all", isExpanded && "ring-2 ring-accent")}>
+      <Card
+        key={index}
+        className={cn(
+          "transition-all hover:shadow-md",
+          isExpanded && "ring-2 ring-accent",
+          cveCount >= 10 && "border-red-500/50",
+          cveCount >= 5 && cveCount < 10 && "border-orange-500/30"
+        )}
+      >
         <CardHeader
-          className="cursor-pointer hover:bg-muted/50 transition-colors"
+          className="cursor-pointer hover:bg-muted/50 transition-colors pb-3"
           onClick={() => handleAssetClick(asset, index)}
         >
-          <CardTitle className="flex items-center justify-between">
-            <span className="flex items-center gap-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Monitor className="w-5 h-5 text-accent" />
+              <div>
+                <CardTitle className="text-base">
+                  {asset.hostname || `Device #${asset.id}`}
+                </CardTitle>
+                <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                  {asset.ipfour && (
+                    <span className="flex items-center gap-1">
+                      <Network className="w-3 h-3" />
+                      {asset.ipfour}
+                    </span>
+                  )}
+                  {asset.os && (
+                    <span className="flex items-center gap-1">
+                      <HardDrive className="w-3 h-3" />
+                      {asset.os}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Badge
+                variant={getCveBadgeVariant(cveCount)}
+                className={cn(
+                  "flex items-center gap-1",
+                  cveCount >= 10 && "bg-red-600",
+                  cveCount >= 5 && cveCount < 10 && "bg-orange-500",
+                  cveCount > 0 && cveCount < 5 && getCveBadgeColor(cveCount)
+                )}
+              >
+                {cveCount > 0 ? (
+                  <>
+                    <AlertCircle className="w-3 h-3" />
+                    {cveCount} CVE{cveCount !== 1 ? 's' : ''}
+                  </>
+                ) : (
+                  <>
+                    <Shield className="w-3 h-3" />
+                    No CVEs
+                  </>
+                )}
+              </Badge>
+
               {isExpanded ? (
-                <ChevronDown className="w-5 h-5" />
+                <ChevronDown className="w-5 h-5 text-muted-foreground" />
               ) : (
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
               )}
-              Device {index + 1}
-            </span>
-          </CardTitle>
+            </div>
+          </div>
+
+          <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
+            {asset.mac && <span>MAC: {asset.mac}</span>}
+            {asset.vendor && <span>Vendor: {asset.vendor}</span>}
+            {asset.lastscanned && <span>Last seen: {formatDate(asset.lastscanned)}</span>}
+          </div>
         </CardHeader>
 
         {isExpanded && (
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
-              {Object.entries(asset).map(([key, value]) => (
-                <div key={key} className="space-y-1">
-                  <div className="text-xs font-medium text-muted-foreground uppercase">
-                    {key}
-                  </div>
-                  <div className="text-sm font-mono break-all">
-                    {typeof value === "object" && value !== null
-                      ? JSON.stringify(value, null, 2)
-                      : String(value)}
-                  </div>
+          <CardContent className="space-y-4 pt-0">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 p-4 bg-muted/30 rounded-lg">
+              <div className="space-y-1">
+                <div className="text-xs font-medium text-muted-foreground uppercase">ID</div>
+                <div className="text-sm font-mono">{asset.id}</div>
+              </div>
+              {asset.hostname && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">Hostname</div>
+                  <div className="text-sm font-mono break-all">{asset.hostname}</div>
                 </div>
-              ))}
+              )}
+              {asset.ipfour && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">IPv4</div>
+                  <div className="text-sm font-mono">{asset.ipfour}</div>
+                </div>
+              )}
+              {asset.ipsix && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">IPv6</div>
+                  <div className="text-sm font-mono break-all">{asset.ipsix}</div>
+                </div>
+              )}
+              {asset.mac && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">MAC Address</div>
+                  <div className="text-sm font-mono">{asset.mac}</div>
+                </div>
+              )}
+              {asset.os && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">Operating System</div>
+                  <div className="text-sm">{asset.os}</div>
+                </div>
+              )}
+              {asset.vendor && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">Vendor</div>
+                  <div className="text-sm">{asset.vendor}</div>
+                </div>
+              )}
+              {asset.firstscanned && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">First Seen</div>
+                  <div className="text-sm">{new Date(asset.firstscanned).toLocaleString()}</div>
+                </div>
+              )}
+              {asset.lastscanned && (
+                <div className="space-y-1">
+                  <div className="text-xs font-medium text-muted-foreground uppercase">Last Seen</div>
+                  <div className="text-sm">{new Date(asset.lastscanned).toLocaleString()}</div>
+                </div>
+              )}
             </div>
 
-            <div className="pt-4 border-t">
-              <CveDisplay assetId={assetId} />
-            </div>
+            {cveCount > 0 && (
+              <div className="pt-4 border-t">
+                <CveDisplay assetId={assetId} />
+              </div>
+            )}
           </CardContent>
         )}
       </Card>
@@ -248,7 +377,9 @@ const AssetList = () => {
               </Card>
             ) : (
               <div className="space-y-4">
-                {assetList.map((asset, index) => renderAssetAttributes(asset, index))}
+                {assetList
+                  .sort((a, b) => (b.cve_count || 0) - (a.cve_count || 0))
+                  .map((asset, index) => renderAssetAttributes(asset, index))}
               </div>
             )}
           </div>
