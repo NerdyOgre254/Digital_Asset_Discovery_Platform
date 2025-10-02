@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import useSWR from "swr";
 import Sidebar from "../components/sidebar";
 import Banner from "../components/Banner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,57 +8,36 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronDown, ChevronRight, Shield, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+const fetcher = (url) => fetch(url, {
+  method: "GET",
+  credentials: "include",
+  headers: {
+    "Content-Type": "application/json",
+  },
+}).then(async (res) => {
+  if (!res.ok) {
+    throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
+  }
+  const contentType = res.headers.get("content-type");
+  if (!contentType || !contentType.includes("application/json")) {
+    const text = await res.text();
+    throw new Error(`Expected JSON but received: ${text.substring(0, 100)}`);
+  }
+  return res.json();
+});
+
 const AssetList = () => {
-  const [assetList, setAssetList] = useState([]);
-  const [listLoading, setListLoading] = useState(true);
-  const [listError, setListError] = useState(null);
+  const { data: assetList, error: listError, isLoading: listLoading } = useSWR("/access/getdevices", fetcher);
   const [selectedAsset, setSelectedAsset] = useState(null);
-  const [cveData, setCveData] = useState({});
-  const [loading, setLoading] = useState({});
+  const [cveRequests, setCveRequests] = useState({});
 
-  const fetchCves = async (assetId) => {
-    if (cveData[assetId]) {
-      return;
-    }
-    setLoading((prev) => ({ ...prev, [assetId]: true }));
-
-    try {
-      const response = await fetch(`/access/devices/${assetId}/cves`);
-
-      if (!response.ok) {
-        throw new Error(
-          `HTTP Error ${response.status}: ${response.statusText}`
-        );
-      }
-
-      const contentType = response.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        const text = await response.text();
-        throw new Error(
-          `Expected JSON but received: ${text.substring(0, 100)}`
-        );
-      }
-
-      const cves = await response.json();
-      setCveData((prev) => ({ ...prev, [assetId]: cves }));
-    } catch (error) {
-      console.error("Error fetching CVEs: ", error);
-      setCveData((prev) => ({
-        ...prev,
-        [assetId]: { error: `CVE Load Failure: ${error.message}` },
-      }));
-    } finally {
-      setLoading((prev) => ({ ...prev, [assetId]: false }));
-    }
-  };
-
-  const handleAssetClick = async (asset) => {
+  const handleAssetClick = (asset) => {
     const assetId = asset.id;
     if (selectedAsset === assetId) {
       setSelectedAsset(null);
     } else {
       setSelectedAsset(assetId);
-      await fetchCves(assetId);
+      setCveRequests((prev) => ({ ...prev, [assetId]: true }));
     }
   };
 
@@ -77,8 +57,14 @@ const AssetList = () => {
     }
   };
 
-  const renderCves = (assetId) => {
-    if (loading[assetId]) {
+  const CveDisplay = ({ assetId }) => {
+    const shouldFetch = cveRequests[assetId];
+    const { data: cves, error, isLoading } = useSWR(
+      shouldFetch ? `/access/devices/${assetId}/cves` : null,
+      fetcher
+    );
+
+    if (isLoading) {
       return (
         <div className="space-y-3">
           <Skeleton className="h-20 w-full" />
@@ -87,23 +73,20 @@ const AssetList = () => {
       );
     }
 
-    const cves = cveData[assetId];
-    if (!cves) return null;
-
-    if (cves.error) {
+    if (error) {
       return (
         <Card className="border-red-500/50 bg-red-500/10">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2 text-red-500">
               <AlertCircle className="w-5 h-5" />
-              <span>Error: {cves.error}</span>
+              <span>Error: CVE Load Failure: {error.message}</span>
             </div>
           </CardContent>
         </Card>
       );
     }
 
-    if (!cves.length) {
+    if (!cves || !cves.length) {
       return (
         <Card className="border-green-500/50 bg-green-500/10">
           <CardContent className="pt-6">
@@ -145,47 +128,6 @@ const AssetList = () => {
     );
   };
 
-  //fetches list of assets
-  const fetchAssetList = async () => {
-    try {
-      const response = await fetch("/access/getdevices", {
-        method: "GET",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      //error response
-      if (!response.ok) {
-        throw new Error(
-          `HTTP Error ${response.status}: ${response.statusText}`
-        );
-      }
-
-      //content type validation
-      const contentType = response.headers.get("content-type");
-      if (!contentType || !contentType.includes("application/json")) {
-        const text = await response.text();
-        throw new Error(
-          `Expected JSON but received: ${text.substring(0, 100)}`
-        );
-      }
-
-      const result = await response.json();
-      setAssetList(result);
-    } catch (error) {
-      console.error("Asset list fetch error:", error);
-      setListError(error.message);
-    } finally {
-      setListLoading(false);
-    }
-  };
-
-  // useEffect only for initial data loading hence empty dependency array at end
-  useEffect(() => {
-    fetchAssetList();
-  }, []);
 
   const renderAssetAttributes = (asset, index) => {
     const assetId = asset.id;
@@ -227,7 +169,7 @@ const AssetList = () => {
             </div>
 
             <div className="pt-4 border-t">
-              {renderCves(assetId)}
+              <CveDisplay assetId={assetId} />
             </div>
           </CardContent>
         )}
@@ -271,7 +213,7 @@ const AssetList = () => {
                   <AlertCircle className="w-6 h-6" />
                   <div>
                     <div className="font-semibold">Error Loading Devices</div>
-                    <div className="text-sm">{listError}</div>
+                    <div className="text-sm">{listError.message}</div>
                   </div>
                 </div>
               </CardContent>
@@ -298,7 +240,7 @@ const AssetList = () => {
               </p>
             </div>
 
-            {assetList.length === 0 ? (
+            {!assetList || assetList.length === 0 ? (
               <Card>
                 <CardContent className="pt-6 text-center text-muted-foreground">
                   No devices found. Run a scan to discover assets on your network.
