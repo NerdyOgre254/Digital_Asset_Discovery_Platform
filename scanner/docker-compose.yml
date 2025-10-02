@@ -1,0 +1,13 @@
+# Windows Docker Compose file
+# Use: docker compose up
+
+services:
+  scanner:
+    build: .
+    image: scanner:latest
+    command: ["--headless"]
+    volumes:
+      - type: bind
+        source: ./config
+        target: /app/config
+    restart: unless-stopped
