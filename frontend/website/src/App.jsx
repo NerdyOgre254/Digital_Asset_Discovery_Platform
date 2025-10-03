@@ -23,6 +23,18 @@ function App() {
     }
   }, []);
 
+  // Check for cookie changes periodically to detect logout
+  useEffect(() => {
+    const checkAuth = setInterval(() => {
+      const hasAuthCookie = document.cookie.split(';').some(c => c.trim().startsWith('auth='));
+      if (!hasAuthCookie && isLoggedIn) {
+        setLoggedIn(false);
+      }
+    }, 1000);
+
+    return () => clearInterval(checkAuth);
+  }, [isLoggedIn]);
+
   const onLogin = (newState) => {
     setLoggedIn(newState);
   };

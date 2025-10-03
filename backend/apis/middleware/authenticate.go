@@ -2,7 +2,6 @@
 package authenticate
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/gofiber/fiber/v3"
@@ -14,11 +13,11 @@ func RequireLogin(c fiber.Ctx) error {
 		return []byte(os.Getenv("JWT_SECRET")), nil
 	})
 	if err != nil {
-		return c.SendString(err.Error())
+		return c.Status(fiber.StatusUnauthorized).SendString(err.Error())
 	}
 
 	if !token.Valid {
-		return fmt.Errorf("invalid token")
+		return c.Status(fiber.StatusUnauthorized).SendString("invalid token")
 	}
 	return c.Next()
 }

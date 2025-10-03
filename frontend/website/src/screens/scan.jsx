@@ -10,65 +10,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { PlayCircle, Loader2, AlertCircle, RefreshCw, Calendar, Clock, Trash2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { createAuthFetcher, createAuthPost, createAuthPut, createAuthDelete } from "@/lib/auth";
 
-const fetcher = (url) => fetch(url, {
-  method: "GET",
-  credentials: "include",
-  headers: {
-    "Content-Type": "application/json",
-  },
-}).then(async (res) => {
-  if (!res.ok) {
-    throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
-  }
-  const contentType = res.headers.get("content-type");
-  if (!contentType || !contentType.includes("application/json")) {
-    const text = await res.text();
-    throw new Error(`Expected JSON but received: ${text.substring(0, 100)}`);
-  }
-  return res.json();
-});
-
-const postData = (url, data) => fetch(url, {
-  method: "POST",
-  credentials: "include",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify(data),
-}).then(async (res) => {
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `HTTP Error ${res.status}`);
-  }
-  return res.json();
-});
-
-const putData = (url, data) => fetch(url, {
-  method: "PUT",
-  credentials: "include",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify(data),
-}).then(async (res) => {
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `HTTP Error ${res.status}`);
-  }
-  return res.text();
-});
-
-const deleteData = (url) => fetch(url, {
-  method: "DELETE",
-  credentials: "include",
-}).then(async (res) => {
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `HTTP Error ${res.status}`);
-  }
-  return res.text();
-});
+const fetcher = createAuthFetcher();
+const postData = createAuthPost();
+const putData = createAuthPut();
+const deleteData = createAuthDelete();
 
 function Scan() {
   const [firstIP, setFirstIP] = useState("");

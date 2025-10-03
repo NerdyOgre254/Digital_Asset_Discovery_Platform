@@ -7,24 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronDown, ChevronRight, Shield, AlertCircle, Monitor, Network, HardDrive } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { createAuthFetcher } from "@/lib/auth";
 
-const fetcher = (url) => fetch(url, {
-  method: "GET",
-  credentials: "include",
-  headers: {
-    "Content-Type": "application/json",
-  },
-}).then(async (res) => {
-  if (!res.ok) {
-    throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
-  }
-  const contentType = res.headers.get("content-type");
-  if (!contentType || !contentType.includes("application/json")) {
-    const text = await res.text();
-    throw new Error(`Expected JSON but received: ${text.substring(0, 100)}`);
-  }
-  return res.json();
-});
+const fetcher = createAuthFetcher();
 
 const AssetList = () => {
   const { data: assetList, error: listError, isLoading: listLoading } = useSWR("/access/getdevices", fetcher);
