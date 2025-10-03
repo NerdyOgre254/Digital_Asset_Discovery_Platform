@@ -14,6 +14,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { UserPlus, Copy, CheckCircle2, AlertCircle, Key } from "lucide-react";
+import { handleAuthError } from "@/lib/auth";
 
 function MainColumn() {
   const [nickname, setNickname] = useState("");
@@ -40,6 +41,11 @@ function MainColumn() {
           "Content-Type": "application/json",
         },
       });
+
+      if (response.status === 401 || response.status === 403) {
+        handleAuthError();
+        return;
+      }
 
       const data = await response.json();
 

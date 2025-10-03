@@ -6,24 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Monitor, ShieldAlert, Clock, AlertCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { createAuthFetcher } from "@/lib/auth";
 
-const fetcher = (url) => fetch(url, {
-  method: "GET",
-  credentials: "include",
-  headers: {
-    "Content-Type": "application/json",
-  },
-}).then(async (res) => {
-  if (!res.ok) {
-    throw new Error(`HTTP Error ${res.status}: ${res.statusText}`);
-  }
-  const contentType = res.headers.get("content-type");
-  if (!contentType || !contentType.includes("application/json")) {
-    const text = await res.text();
-    throw new Error(`Expected JSON but received: ${text.substring(0, 100)}`);
-  }
-  return res.json();
-});
+const fetcher = createAuthFetcher();
 
 function StatCard({ title, value, icon: IconComponent, subtitle, isLoading }) {
   const Icon = IconComponent;
