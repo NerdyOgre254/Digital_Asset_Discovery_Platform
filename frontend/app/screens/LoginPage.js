@@ -135,9 +135,7 @@ export default function LoginPage() {
                 onPress={() => navigation.navigate("ForgotPass")}
                 className="items-center py-md h-auto"
                 variant="link"
-              >
-                <UIText className="text-primary">FORGOT PASSWORD?</UIText>
-              </Button>
+              ></Button>
             </CardContent>
           </Card>
         </View>

@@ -306,7 +306,7 @@ export default function Scans() {
           )}
 
           {agentsArray.length === 0 && !agentsLoading && !agentsError && (
-            <UIText className="text-status-warning mt-sm">
+            <UIText className="text-status-error mt-sm">
               No agents registered. Scanner needs to be running.
             </UIText>
           )}
