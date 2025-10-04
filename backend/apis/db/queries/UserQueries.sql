@@ -67,8 +67,8 @@ DELETE FROM events WHERE id = $1;
 -- =========================== END EVENTS TABLE QUERIES ===========================
 
 -- name: AddDevice :one
-INSERT INTO devices (hostname, ipfour, ipsix, mac, os, vendor)
-VALUES ($1::text, $2::inet, $3::inet, $4::text, $5::text, $6::text)
+INSERT INTO devices (hostname, ipfour, ipsix, mac, os, vendor, network_name)
+VALUES ($1::text, $2::inet, $3::inet, $4::text, $5::text, $6::text, $7::text)
 ON CONFLICT (mac)
 DO UPDATE SET
   hostname   = EXCLUDED.hostname,
@@ -76,6 +76,7 @@ DO UPDATE SET
   ipsix      = EXCLUDED.ipsix,
   os         = EXCLUDED.os,
   vendor     = EXCLUDED.vendor,
+  network_name = EXCLUDED.network_name,
   lastscanned = NOW()
 RETURNING id;
   
@@ -89,7 +90,7 @@ SELECT
     COALESCE(COUNT(dc.device_id), 0) as cve_count
 FROM devices d
 LEFT JOIN device_cves dc ON d.id = dc.device_id
-GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.os, d.vendor, d.firstscanned, d.lastscanned
+GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.os, d.vendor, d.network_name, d.firstscanned, d.lastscanned
 ORDER BY cve_count DESC, d.id ASC;
 
 -- =========================== API USERS TABLE QUERIES ===========================
@@ -316,7 +317,7 @@ WHERE status = 'online'
 -- name: GetAndUpdateStaleAgentsOffline :many
 UPDATE agents
 SET status = 'offline', updated_at = NOW()
-WHERE status = 'online'
+WHERE status != 'offline'
   AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds')
 RETURNING id, agent_name;
 

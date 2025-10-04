@@ -1,10 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import useSWR from "swr";
 import Sidebar from "../components/sidebar";
 import Banner from "../components/Banner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ChevronDown, ChevronRight, Shield, AlertCircle, Monitor, Network, HardDrive } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createAuthFetcher } from "@/lib/auth";
@@ -15,6 +22,27 @@ const AssetList = () => {
   const { data: assetList, error: listError, isLoading: listLoading } = useSWR("/access/getdevices", fetcher);
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [cveRequests, setCveRequests] = useState({});
+  const [selectedNetwork, setSelectedNetwork] = useState("all");
+
+  // Extract unique network names and filter devices
+  const networkNames = useMemo(() => {
+    if (!assetList) return [];
+    const names = new Set();
+    assetList.forEach((asset) => {
+      if (asset.network_name) {
+        names.add(asset.network_name);
+      }
+    });
+    return Array.from(names).sort();
+  }, [assetList]);
+
+  const filteredAssets = useMemo(() => {
+    if (!assetList) return [];
+    if (selectedNetwork === "all") {
+      return assetList;
+    }
+    return assetList.filter((asset) => asset.network_name === selectedNetwork);
+  }, [assetList, selectedNetwork]);
 
   const handleAssetClick = (asset) => {
     const assetId = asset.id;
@@ -213,9 +241,14 @@ const AssetList = () => {
                   {asset.hostname || `Device #${asset.id}`}
                 </CardTitle>
                 <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                  {asset.network_name && (
+                    <Badge variant="outline" className="text-xs">
+                      <Network className="w-3 h-3 mr-1" />
+                      {asset.network_name}
+                    </Badge>
+                  )}
                   {asset.ipfour && (
                     <span className="flex items-center gap-1">
-                      <Network className="w-3 h-3" />
                       {asset.ipfour}
                     </span>
                   )}
@@ -398,15 +431,40 @@ const AssetList = () => {
               </p>
             </div>
 
+            {networkNames.length > 0 && (
+              <div className="flex items-center gap-4">
+                <label className="text-sm font-medium">Filter by Network:</label>
+                <Select value={selectedNetwork} onValueChange={setSelectedNetwork}>
+                  <SelectTrigger className="w-64">
+                    <SelectValue placeholder="All Networks" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Networks</SelectItem>
+                    {networkNames.map((network) => (
+                      <SelectItem key={network} value={network}>
+                        {network}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             {!assetList || assetList.length === 0 ? (
               <Card>
                 <CardContent className="pt-6 text-center text-muted-foreground">
                   No devices found. Run a scan to discover assets on your network.
                 </CardContent>
               </Card>
+            ) : filteredAssets.length === 0 ? (
+              <Card>
+                <CardContent className="pt-6 text-center text-muted-foreground">
+                  No devices found for the selected network.
+                </CardContent>
+              </Card>
             ) : (
               <div className="space-y-4">
-                {assetList
+                {filteredAssets
                   .sort((a, b) => (b.cve_count || 0) - (a.cve_count || 0))
                   .map((asset, index) => renderAssetAttributes(asset, index))}
               </div>

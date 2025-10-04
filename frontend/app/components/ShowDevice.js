@@ -13,6 +13,7 @@ const ShowDevice = ({
   mac,
   os,
   vendor,
+  network_name,
   firstscanned,
   lastscanned,
   cve_count = 0,
@@ -32,7 +33,21 @@ const ShowDevice = ({
       >
         <Card className="mb-md">
           <CardHeader className="flex-row justify-between items-center">
-            <CardTitle>Device #{id}</CardTitle>
+            <View className="flex-1">
+              <CardTitle>Device #{id}</CardTitle>
+              {network_name && (
+                <View className="flex-row items-center gap-1 mt-1">
+                  <MaterialCommunityIcons
+                    name="network"
+                    size={14}
+                    color="#48585fff"
+                  />
+                  <Text className="text-xs text-muted-foreground">
+                    {network_name}
+                  </Text>
+                </View>
+              )}
+            </View>
             <View
               className={`flex-row items-center gap-xs ${cve_count > 0 ? "bg-overlay p-xs rounded-sm" : ""}`}
             >

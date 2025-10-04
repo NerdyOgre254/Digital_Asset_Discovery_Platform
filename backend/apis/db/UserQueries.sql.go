@@ -14,8 +14,8 @@ import (
 
 const addDevice = `-- name: AddDevice :one
 
-INSERT INTO devices (hostname, ipfour, ipsix, mac, os, vendor)
-VALUES ($1::text, $2::inet, $3::inet, $4::text, $5::text, $6::text)
+INSERT INTO devices (hostname, ipfour, ipsix, mac, os, vendor, network_name)
+VALUES ($1::text, $2::inet, $3::inet, $4::text, $5::text, $6::text, $7::text)
 ON CONFLICT (mac)
 DO UPDATE SET
   hostname   = EXCLUDED.hostname,
@@ -23,6 +23,7 @@ DO UPDATE SET
   ipsix      = EXCLUDED.ipsix,
   os         = EXCLUDED.os,
   vendor     = EXCLUDED.vendor,
+  network_name = EXCLUDED.network_name,
   lastscanned = NOW()
 RETURNING id
 `
@@ -34,6 +35,7 @@ type AddDeviceParams struct {
 	Column4 string     `json:"column_4"`
 	Column5 string     `json:"column_5"`
 	Column6 string     `json:"column_6"`
+	Column7 string     `json:"column_7"`
 }
 
 // =========================== END EVENTS TABLE QUERIES ===========================
@@ -45,6 +47,7 @@ func (q *Queries) AddDevice(ctx context.Context, arg AddDeviceParams) (int64, er
 		arg.Column4,
 		arg.Column5,
 		arg.Column6,
+		arg.Column7,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -451,7 +454,7 @@ func (q *Queries) GetAllCVEs(ctx context.Context, arg GetAllCVEsParams) ([]Cfe, 
 const getAndUpdateStaleAgentsOffline = `-- name: GetAndUpdateStaleAgentsOffline :many
 UPDATE agents
 SET status = 'offline', updated_at = NOW()
-WHERE status = 'online'
+WHERE status != 'offline'
   AND (last_heartbeat IS NULL OR last_heartbeat < NOW() - INTERVAL '30 seconds')
 RETURNING id, agent_name
 `
@@ -670,7 +673,7 @@ func (q *Queries) GetDeviceVulnerabilityStats(ctx context.Context) (GetDeviceVul
 }
 
 const getDevices = `-- name: GetDevices :many
-SELECT id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned, os, vendor FROM devices
+SELECT id, hostname, ipfour, ipsix, mac, firstscanned, lastscanned, os, vendor, network_name FROM devices
 `
 
 func (q *Queries) GetDevices(ctx context.Context) ([]Device, error) {
@@ -692,6 +695,7 @@ func (q *Queries) GetDevices(ctx context.Context) ([]Device, error) {
 			&i.Lastscanned,
 			&i.Os,
 			&i.Vendor,
+			&i.NetworkName,
 		); err != nil {
 			return nil, err
 		}
@@ -755,11 +759,11 @@ func (q *Queries) GetDevicesWithCVE(ctx context.Context, cveID string) ([]GetDev
 
 const getDevicesWithCVECounts = `-- name: GetDevicesWithCVECounts :many
 SELECT
-    d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned, d.os, d.vendor,
+    d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.firstscanned, d.lastscanned, d.os, d.vendor, d.network_name,
     COALESCE(COUNT(dc.device_id), 0) as cve_count
 FROM devices d
 LEFT JOIN device_cves dc ON d.id = dc.device_id
-GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.os, d.vendor, d.firstscanned, d.lastscanned
+GROUP BY d.id, d.hostname, d.ipfour, d.ipsix, d.mac, d.os, d.vendor, d.network_name, d.firstscanned, d.lastscanned
 ORDER BY cve_count DESC, d.id ASC
 `
 
@@ -773,6 +777,7 @@ type GetDevicesWithCVECountsRow struct {
 	Lastscanned  pgtype.Timestamp `json:"lastscanned"`
 	Os           pgtype.Text      `json:"os"`
 	Vendor       pgtype.Text      `json:"vendor"`
+	NetworkName  pgtype.Text      `json:"network_name"`
 	CveCount     interface{}      `json:"cve_count"`
 }
 
@@ -795,6 +800,7 @@ func (q *Queries) GetDevicesWithCVECounts(ctx context.Context) ([]GetDevicesWith
 			&i.Lastscanned,
 			&i.Os,
 			&i.Vendor,
+			&i.NetworkName,
 			&i.CveCount,
 		); err != nil {
 			return nil, err

@@ -796,7 +796,7 @@ func (s *Server) createJob(c fiber.Ctx) error {
 
 	// Set defaults
 	if req.ScanType == "" {
-		req.ScanType = "-A"
+		req.ScanType = "-sV -O --version-intensity 5 --host-timeout 5m"
 	}
 
 	var scheduledAt pgtype.Timestamp
@@ -944,7 +944,7 @@ func (s *Server) createSchedule(c fiber.Ctx) error {
 
 	// Set defaults
 	if req.ScanType == "" {
-		req.ScanType = "-A"
+		req.ScanType = "-sV -O --version-intensity 5 --host-timeout 5m"
 	}
 
 	// Parse cron expression to calculate next run time

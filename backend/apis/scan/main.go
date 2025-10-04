@@ -140,6 +140,7 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 			Column4: device.MAC,
 			Column5: device.OS,
 			Column6: device.Vendor,
+			Column7: source,
 		}
 
 		deviceID, err := s.queries.AddDevice(c, dbdev)

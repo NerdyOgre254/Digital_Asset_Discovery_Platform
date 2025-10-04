@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { View, FlatList, ActivityIndicator, Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,6 +7,14 @@ import { printToFileAsync } from "expo-print";
 import { shareAsync } from "expo-sharing";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import TopBar from "../components/TopBar";
 import Screen from "../components/Screen";
 import Taskbar from "../components/Taskbar";
@@ -15,6 +24,7 @@ import { useDevices } from "../hooks/useApi";
 export default function Assets() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const [selectedNetwork, setSelectedNetwork] = useState("all");
   const {
     data: devices,
     error,
@@ -22,7 +32,31 @@ export default function Assets() {
     mutate: refreshDevices,
   } = useDevices();
 
-  const devicesArray = Array.isArray(devices) ? devices : [];
+  const devicesArray = useMemo(
+    () => (Array.isArray(devices) ? devices : []),
+    [devices]
+  );
+
+  // Extract unique network names
+  const networkNames = useMemo(() => {
+    const names = new Set();
+    devicesArray.forEach((device) => {
+      if (device.network_name) {
+        names.add(device.network_name);
+      }
+    });
+    return Array.from(names).sort();
+  }, [devicesArray]);
+
+  // Filter devices by selected network
+  const filteredDevices = useMemo(() => {
+    if (selectedNetwork === "all") {
+      return devicesArray;
+    }
+    return devicesArray.filter(
+      (device) => device.network_name === selectedNetwork
+    );
+  }, [devicesArray, selectedNetwork]);
 
   const generatePdf = async () => {
     const content = devicesArray
@@ -81,6 +115,31 @@ export default function Assets() {
           </View>
         </View>
 
+        {networkNames.length > 0 && (
+          <View className="mb-4">
+            <Text className="text-sm text-muted-foreground mb-2">
+              Filter by Network
+            </Text>
+            <Select value={selectedNetwork} onValueChange={setSelectedNetwork}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="All Networks" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem label="All Networks" value="all">
+                    All Networks
+                  </SelectItem>
+                  {networkNames.map((network) => (
+                    <SelectItem key={network} label={network} value={network}>
+                      {network}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </View>
+        )}
+
         {error && (
           <View className="items-center gap-2 py-4">
             <MaterialCommunityIcons
@@ -95,7 +154,7 @@ export default function Assets() {
         )}
 
         <FlatList
-          data={devicesArray}
+          data={filteredDevices}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => <ShowDevice {...item} />}
           showsVerticalScrollIndicator={false}

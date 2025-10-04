@@ -58,6 +58,7 @@ type Device struct {
 	Lastscanned  pgtype.Timestamp `json:"lastscanned"`
 	Os           pgtype.Text      `json:"os"`
 	Vendor       pgtype.Text      `json:"vendor"`
+	NetworkName  pgtype.Text      `json:"network_name"`
 }
 
 type DeviceCfe struct {
