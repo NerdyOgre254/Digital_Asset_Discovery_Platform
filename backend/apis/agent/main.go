@@ -170,6 +170,29 @@ func (h *WebSocketHub) Run() {
 				delete(h.agents, agent.AgentID)
 				close(agent.Send)
 				log.Printf("Agent %d (%s) disconnected from WebSocket", agent.AgentID, agent.AgentName)
+
+				// Update agent status to offline in database
+				go func(agentID int64, agentName string) {
+					err := h.queries.UpdateAgentHeartbeat(context.Background(), db.UpdateAgentHeartbeatParams{
+						ID:     agentID,
+						Status: "offline",
+					})
+					if err != nil {
+						log.Printf("Failed to update agent %d status to offline on disconnect: %v", agentID, err)
+					} else {
+						log.Printf("Agent %d (%s) marked offline in database", agentID, agentName)
+					}
+
+					// Broadcast offline event to frontend
+					if h.frontendHub != nil {
+						offlineUpdate := map[string]interface{}{
+							"agent_id":  agentID,
+							"status":    "offline",
+							"timestamp": time.Now().Format(time.RFC3339),
+						}
+						h.frontendHub.BroadcastEvent("agent_status", offlineUpdate)
+					}
+				}(agent.AgentID, agent.AgentName)
 			}
 			h.mu.Unlock()
 
