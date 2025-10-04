@@ -7,7 +7,6 @@ import Toast from "react-native-toast-message";
 
 import LoginScreen from "./screens/LoginScreen";
 import LoginPage from "./screens/LoginPage";
-import ForgotPass from "./screens/ForgotPass";
 import FirstSetupScreen from "./screens/FirstSetup";
 import Dashboard from "./screens/Dashboard";
 import Home from "./screens/Home";
@@ -24,7 +23,6 @@ const RootStack = createNativeStackNavigator({
   screens: {
     Home: { screen: LoginScreen },
     Login: LoginPage,
-    ForgotPass: ForgotPass,
     FirstSetup: FirstSetupScreen,
     HomePage: Home,
     Dashboard: Dashboard,

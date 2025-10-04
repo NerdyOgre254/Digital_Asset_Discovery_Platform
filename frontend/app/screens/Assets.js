@@ -105,7 +105,7 @@ export default function Assets() {
         <View className="flex-row justify-between items-center mb-4">
           <Text className="font-semibold text-lg">Discovered Devices</Text>
           <View className="flex-row gap-2">
-            <Button onPress={generatePdf} size="icon" variant="secondary">
+            <Button onPress={generatePdf}>
               <MaterialCommunityIcons name="download" size={20} color="white" />
             </Button>
             <Button onPress={refreshDevices}>
