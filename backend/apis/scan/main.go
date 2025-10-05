@@ -125,10 +125,18 @@ func (s *Server) submitScan(c fiber.Ctx) error {
 			}
 		}
 
-		// Validate MAC format but store as string
+		// Validate MAC format - skip devices without valid MAC
+		// IMPORTANT: MAC address is required for device tracking as it's the primary identifier
+		if device.MAC == "" {
+			log.Printf("⚠️  WARNING: Skipping device %s - NO MAC ADDRESS", device.IPv4)
+			log.Printf("    → Scanner needs root/admin privileges to capture MAC addresses")
+			log.Printf("    → On Windows: Run scanner.exe as Administrator (not in Docker)")
+			log.Printf("    → On Linux: Run with sudo or CAP_NET_RAW capability")
+			continue
+		}
 		_, err = net.ParseMAC(device.MAC)
 		if err != nil {
-			log.Printf("Failed to parse MAC %s: %v", device.MAC, err)
+			log.Printf("❌ ERROR: Invalid MAC address format '%s' for device %s: %v", device.MAC, device.IPv4, err)
 			continue
 		}
 

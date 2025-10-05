@@ -35,10 +35,15 @@ type NmapRun struct {
 }
 
 type Host struct {
+	Status    HostStatus `xml:"status"`
 	Addresses []Address  `xml:"address"`
 	Hostnames []Hostname `xml:"hostnames>hostname"`
 	Ports     []PortInfo `xml:"ports>port"`
 	OS        OS         `xml:"os"`
+}
+
+type HostStatus struct {
+	State string `xml:"state,attr"`
 }
 
 type Address struct {
@@ -960,12 +965,10 @@ func executeScanJob(config Config, job ScanJob, token string, wsClient *WebSocke
 	}
 
 	// Execute nmap scan
-	cmd := exec.Command(
-		"nmap",
-		job.ScanType,
-		"-oX", "-", // XML output to stdout
-		cidrRange,
-	)
+	// Split scan type into separate arguments
+	scanArgs := strings.Fields(job.ScanType)
+	nmapArgs := append(scanArgs, "-oX", "-", cidrRange)
+	cmd := exec.Command("nmap", nmapArgs...)
 
 	log.Printf("Executing nmap command: %v", cmd.Args)
 	wsClient.SendStatusUpdate("executing_nmap", job.ID)
@@ -977,13 +980,8 @@ func executeScanJob(config Config, job ScanJob, token string, wsClient *WebSocke
 	wsClient.SendStatusUpdate("nmap_completed", job.ID)
 	if err != nil && strings.Contains(strings.ToLower(string(xmlOut)), "unprivileged") {
 		fmt.Println("Lacking privileges, retrying with --unprivileged")
-		cmd := exec.Command(
-			"nmap",
-			"--unprivileged",
-			job.ScanType,
-			"-oX", "-",
-			cidrRange,
-		)
+		nmapArgs = append([]string{"--unprivileged"}, nmapArgs...)
+		cmd := exec.Command("nmap", nmapArgs...)
 		xmlOut, err = cmd.CombinedOutput()
 	}
 
@@ -1019,8 +1017,26 @@ func executeScanJob(config Config, job ScanJob, token string, wsClient *WebSocke
 		"scan_type":       job.ScanType,
 	}
 
-	// Process hosts
+	// Process hosts - only include hosts that are "up" and have at least one address
 	for _, h := range scan.Hosts {
+		if h.Status.State != "up" {
+			log.Printf("Skipping host with status: %s", h.Status.State)
+			continue
+		}
+
+		// Additional validation: skip hosts without valid addresses
+		hasValidAddress := false
+		for _, addr := range h.Addresses {
+			if addr.Type == "ipv4" || addr.Type == "ipv6" || addr.Type == "mac" {
+				hasValidAddress = true
+				break
+			}
+		}
+		if !hasValidAddress {
+			log.Printf("Skipping host with no valid addresses")
+			continue
+		}
+
 		host := processHost(h)
 		apiScan.Hosts = append(apiScan.Hosts, host)
 	}
@@ -1166,7 +1182,7 @@ func main() {
 		config.Retries = "1"
 	}
 	if config.Scantype == "" {
-		config.Scantype = "-A"
+		config.Scantype = "-F -sV --version-intensity 0 --host-timeout 2m"
 	}
 	configOut, err := toml.Marshal(config)
 	if err != nil {
@@ -1262,29 +1278,19 @@ func main() {
 	// BEGIN SCAN WITH TIMESTAMP, SOME SCANS CAN BE LONG
 	scanStartTime := time.Now()
 	fmt.Printf("Commencing scan of range %s at %s\n", networkRange, scanStartTime.Format(time.RFC1123))
-	cmd := exec.Command(
-		"nmap",
-		config.Scantype, // default -A
-		"-oX", "-",      //xml output, std-out
-		"--host-timeout", config.Timeout, // default 45s
-		"--max-retries", config.Retries, // default 1
-		config.IPRange, // in CIDR
-	)
+
+	// Split scan type into separate arguments
+	scanArgs := strings.Fields(config.Scantype)
+	nmapArgs := append(scanArgs, "-oX", "-", "--host-timeout", config.Timeout, "--max-retries", config.Retries, config.IPRange)
+	cmd := exec.Command("nmap", nmapArgs...)
 	xmlOut, err := cmd.CombinedOutput()
 
 	/* If the scan is performed on a device lacking permissions
 	or non eth interfaces, --unpriveleged may be required */
 	if err != nil && strings.Contains(strings.ToLower(string(xmlOut)), "unprivileged") {
 		fmt.Println("Lacking privileges or scanning on a non-eth port. Retrying with --unprivileged")
-		cmd := exec.Command(
-			"nmap",
-			"--unpriveleged",
-			config.Scantype, // default -A
-			"-oX", "-",
-			"--host-timeout", config.Timeout, // default 45s
-			"--max-retries", config.Retries, // default 1
-			config.IPRange, // in CIDR
-		)
+		nmapArgs = append([]string{"--unprivileged"}, nmapArgs...)
+		cmd := exec.Command("nmap", nmapArgs...)
 		xmlOut, err = cmd.CombinedOutput()
 	}
 
@@ -1313,7 +1319,26 @@ func main() {
 		"retries":         config.Retries,
 	}
 
+	// Process hosts - only include hosts that are "up" and have at least one address
 	for _, h := range scan.Hosts {
+		if h.Status.State != "up" {
+			log.Printf("Skipping host with status: %s", h.Status.State)
+			continue
+		}
+
+		// Additional validation: skip hosts without valid addresses
+		hasValidAddress := false
+		for _, addr := range h.Addresses {
+			if addr.Type == "ipv4" || addr.Type == "ipv6" || addr.Type == "mac" {
+				hasValidAddress = true
+				break
+			}
+		}
+		if !hasValidAddress {
+			log.Printf("Skipping host with no valid addresses")
+			continue
+		}
+
 		host := processHost(h)
 		apiScan.Hosts = append(apiScan.Hosts, host)
 	}

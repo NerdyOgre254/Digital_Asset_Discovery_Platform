@@ -65,11 +65,13 @@ type AgentConnection struct {
 
 // WebSocket hub for managing agent connections.
 type WebSocketHub struct {
-	agents     map[int64]*AgentConnection
-	register   chan *AgentConnection
-	unregister chan *AgentConnection
-	broadcast  chan []byte
-	mu         sync.RWMutex
+	agents      map[int64]*AgentConnection
+	register    chan *AgentConnection
+	unregister  chan *AgentConnection
+	broadcast   chan []byte
+	mu          sync.RWMutex
+	queries     *db.Queries
+	frontendHub *FrontendHub
 }
 
 // Frontend WebSocket connection.
@@ -146,12 +148,14 @@ func (h *FrontendHub) BroadcastEvent(eventType string, data interface{}) {
 	}
 }
 
-func NewWebSocketHub() *WebSocketHub {
+func NewWebSocketHub(queries *db.Queries, frontendHub *FrontendHub) *WebSocketHub {
 	return &WebSocketHub{
-		agents:     make(map[int64]*AgentConnection),
-		register:   make(chan *AgentConnection),
-		unregister: make(chan *AgentConnection),
-		broadcast:  make(chan []byte, 256),
+		agents:      make(map[int64]*AgentConnection),
+		register:    make(chan *AgentConnection),
+		unregister:  make(chan *AgentConnection),
+		broadcast:   make(chan []byte, 256),
+		queries:     queries,
+		frontendHub: frontendHub,
 	}
 }
 
@@ -266,11 +270,14 @@ func main() {
 	}
 	defer conn.Close()
 
-	// Initialize WebSocket hub and Frontend hub
-	hub := NewWebSocketHub()
+	// Initialize Frontend hub first
 	frontendHub := NewFrontendHub()
+	queries := db.New(conn)
+
+	// Initialize WebSocket hub with queries and frontendHub
+	hub := NewWebSocketHub(queries, frontendHub)
 	scheduler := cron.New()
-	server := &Server{db.New(conn), hub, frontendHub, scheduler}
+	server := &Server{queries, hub, frontendHub, scheduler}
 
 	// Start WebSocket hub and Frontend hub
 	go hub.Run()
@@ -819,7 +826,7 @@ func (s *Server) createJob(c fiber.Ctx) error {
 
 	// Set defaults
 	if req.ScanType == "" {
-		req.ScanType = "-sV -O --version-intensity 5 --host-timeout 5m"
+		req.ScanType = "-F -sV --version-intensity 0 --host-timeout 2m"
 	}
 
 	var scheduledAt pgtype.Timestamp
@@ -967,7 +974,7 @@ func (s *Server) createSchedule(c fiber.Ctx) error {
 
 	// Set defaults
 	if req.ScanType == "" {
-		req.ScanType = "-sV -O --version-intensity 5 --host-timeout 5m"
+		req.ScanType = "-F -sV --version-intensity 0 --host-timeout 2m"
 	}
 
 	// Parse cron expression to calculate next run time
