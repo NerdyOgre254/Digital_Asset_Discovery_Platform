@@ -69,7 +69,9 @@ function Scan() {
   };
 
   const formatDate = (dateString) => {
-    const date = new Date(dateString);
+    // Append 'Z' to ensure UTC parsing if not already present
+    const dateStr = dateString.endsWith('Z') ? dateString : dateString + 'Z';
+    const date = new Date(dateStr);
     if (isNaN(date.getTime())) return "Unknown";
     return date.toLocaleDateString() + " " + date.toLocaleTimeString();
   };
@@ -116,7 +118,7 @@ function Scan() {
           schedule_name: scheduleName.trim(),
           agent_id: agentToUse.id,
           ip_range: ipRange,
-          scan_type: "-A",
+          scan_type: "-sV -O --version-intensity 5 --host-timeout 5m",
           cron_expression: cronExpression,
         });
         mutateSchedules();
@@ -124,7 +126,7 @@ function Scan() {
         await postData("/agent/job", {
           agent_id: agentToUse.id,
           ip_range: ipRange,
-          scan_type: "-A",
+          scan_type: "-sV -O --version-intensity 5 --host-timeout 5m",
         });
         mutate();
       }
@@ -392,6 +394,7 @@ function Scan() {
                         <TableHeader>
                           <TableRow>
                             <TableHead>Name</TableHead>
+                            <TableHead>Network</TableHead>
                             <TableHead>Started</TableHead>
                             <TableHead>Completed</TableHead>
                             <TableHead>Hosts</TableHead>
@@ -404,6 +407,13 @@ function Scan() {
                             <TableRow key={scan.id}>
                               <TableCell className="font-medium">
                                 {scan.scan_name || `Scan #${scan.id}`}
+                              </TableCell>
+                              <TableCell>
+                                {scan.scanner_source && (
+                                  <Badge variant="outline" className="text-xs">
+                                    {scan.scanner_source}
+                                  </Badge>
+                                )}
                               </TableCell>
                               <TableCell>{formatDate(scan.started_at)}</TableCell>
                               <TableCell>{scan.completed_at ? formatDate(scan.completed_at) : "-"}</TableCell>
