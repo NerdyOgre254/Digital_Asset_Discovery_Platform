@@ -1,5 +1,6 @@
 import { useState } from "react";
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import logo from "../assets/logo-new.png";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Shield } from "lucide-react";
 
 const Login = ({ atLogin }) => {
+  const navigate = useNavigate();
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -92,6 +94,15 @@ const Login = ({ atLogin }) => {
             )}
             <Button type="submit" className="w-full" size="lg">
               Sign In
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              size="lg"
+              onClick={() => navigate('/setup')}
+            >
+              First Setup
             </Button>
           </form>
         </CardContent>

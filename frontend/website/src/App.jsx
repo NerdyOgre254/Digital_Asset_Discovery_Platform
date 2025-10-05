@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
 import Login from "./screens/login";
+import Setup from "./screens/setup";
 import Dashboard from "./screens/dashboard";
 import Scan from "./screens/scan";
 import Device from "./screens/device";
@@ -49,6 +50,16 @@ function App() {
               <Navigate to="/dashboard" />
             ) : (
               <Login atLogin={onLogin} />
+            )
+          }
+        />
+        <Route
+          path="/setup"
+          element={
+            isLoggedIn ? (
+              <Navigate to="/dashboard" />
+            ) : (
+              <Setup atLogin={onLogin} />
             )
           }
         />

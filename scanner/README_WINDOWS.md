@@ -1,15 +1,7 @@
 # Running Scanner on Windows (Native)
-
 ## Why Not Docker on Windows?
 
-**Docker on Windows cannot capture MAC addresses properly** due to how Windows handles container networking (Hyper-V/WSL2 network translation).
-
-The backend requires MAC addresses to uniquely identify and track devices. Running in Docker on Windows results in:
-- Missing MAC addresses in scan results
-- Devices not being added to the database
-- "Last seen" timestamps never updating
-- Incomplete device discovery
-
+**Docker on Windows cannot capture MAC addresses properly due to how it does networking**
 ## Prerequisites
 
 1. **Nmap** - Download from https://nmap.org/download.html
@@ -30,38 +22,15 @@ The backend requires MAC addresses to uniquely identify and track devices. Runni
    - Optionally adjust `IPRange`, `Scantype`, etc.
 
 3. **Build the scanner**
-   ```bash
    cd scanner
-   build.bat
-   ```
+   .\build.bat
    This creates `scanner.exe`
 
 ## Running
 
 ### Headless Mode (Recommended)
-
-Simply run:
-```bash
-run-headless.bat
-```
-
-Or double-click `run-headless.bat`
-
-The scanner will:
-- Register with the backend
-- Connect via WebSocket
-- Wait for scan jobs from the web interface
-- Execute scans when assigned
-- Report results back automatically
-
-### Manual Mode (One-time scan)
-
-Run from command prompt:
-```bash
-scanner.exe
-```
-
-This performs a single scan of the configured IP range and exits.
+in a terminal run
+.\run-headless.bat
 
 **Note:** If MAC addresses aren't being captured, you may need to run as Administrator. Most modern nmap installations work without admin rights.
 
@@ -86,31 +55,3 @@ This performs a single scan of the configured IP range and exits.
 - Verify backend is running and accessible
 - Check `Hostname` in settings.toml matches your backend URL
 - Ensure no firewall is blocking the connection
-
-## Comparing Deployment Options
-
-| Feature | Docker (Windows) | Native (Windows) | Docker (Linux) |
-|---------|------------------|------------------|----------------|
-| MAC Address Capture | ❌ Missing | ✅ Works | ✅ Works |
-| Device Tracking | ❌ Broken | ✅ Works | ✅ Works |
-| Last Seen Updates | ❌ Never updates | ✅ Updates | ✅ Updates |
-| Setup Complexity | ⚠️ Simple but broken | ⚠️ Requires Nmap | ✅ Simple |
-| Admin Rights | Not required | Usually not required* | Uses capabilities |
-
-**Recommendation:**
-- **Windows:** Use native scanner (this guide)
-- **Linux:** Use Docker with `docker compose up -d` (works fine with CAP_NET_RAW)
-
-## Deployment
-
-For permanent deployment as a Windows service, consider using [NSSM (Non-Sucking Service Manager)](https://nssm.cc/):
-
-```bash
-# Install NSSM
-# Download from https://nssm.cc/download
-
-# Install scanner as service
-nssm install Scanner "C:\path\to\scanner\scanner.exe" --headless
-nssm set Scanner AppDirectory "C:\path\to\scanner"
-nssm start Scanner
-```
