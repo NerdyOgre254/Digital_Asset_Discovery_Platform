@@ -1,13 +1,28 @@
-# Windows Docker Compose file
-# Use: docker compose up
+# Docker Compose for Scanner
+#
+# ⚠️  WINDOWS USERS: Docker cannot capture MAC addresses on Windows!
+#    Use native scanner instead - see QUICKSTART.md
+#    1. Run build.bat
+#    2. Run run-headless.bat
+#
+# Linux: This should work with proper MAC capture
+# Usage: docker compose up -d
 
 services:
   scanner:
     build: .
     image: scanner:latest
     command: ["--headless"]
+    network_mode: host
+    cap_add:
+      - NET_RAW        # Required for nmap to capture MAC addresses
+      - NET_ADMIN      # Required for network scanning
     volumes:
       - type: bind
         source: ./config
         target: /app/config
     restart: unless-stopped
+
+    # Alternative: Use privileged mode if cap_add doesn't work
+    # Uncomment the line below and comment out cap_add section above
+    # privileged: true

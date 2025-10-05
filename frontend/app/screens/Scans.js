@@ -113,13 +113,17 @@ export default function Scans() {
           scheduleName.trim(),
           agentToUse.id,
           ipRange,
-          "-A",
+          "-F -sV --version-intensity 0 --host-timeout 2m",
           cronExpression
         );
         refreshSchedules();
       } else {
         // Create an immediate scan job
-        await createScanJob(ipRange, "-A", agentToUse.id);
+        await createScanJob(
+          ipRange,
+          "-F -sV --version-intensity 0 --host-timeout 2m",
+          agentToUse.id
+        );
         refreshHistory();
       }
 

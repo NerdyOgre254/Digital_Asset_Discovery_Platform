@@ -118,7 +118,7 @@ function Scan() {
           schedule_name: scheduleName.trim(),
           agent_id: agentToUse.id,
           ip_range: ipRange,
-          scan_type: "-sV -O --version-intensity 5 --host-timeout 5m",
+          scan_type: "-F -sV --version-intensity 0 --host-timeout 2m",
           cron_expression: cronExpression,
         });
         mutateSchedules();
@@ -126,7 +126,7 @@ function Scan() {
         await postData("/agent/job", {
           agent_id: agentToUse.id,
           ip_range: ipRange,
-          scan_type: "-sV -O --version-intensity 5 --host-timeout 5m",
+          scan_type: "-F -sV --version-intensity 0 --host-timeout 2m",
         });
         mutate();
       }

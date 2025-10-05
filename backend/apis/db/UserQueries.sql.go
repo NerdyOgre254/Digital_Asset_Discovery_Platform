@@ -18,13 +18,13 @@ INSERT INTO devices (hostname, ipfour, ipsix, mac, os, vendor, network_name)
 VALUES ($1::text, $2::inet, $3::inet, $4::text, $5::text, $6::text, $7::text)
 ON CONFLICT (mac)
 DO UPDATE SET
-  hostname   = EXCLUDED.hostname,
-  ipfour     = EXCLUDED.ipfour,
-  ipsix      = EXCLUDED.ipsix,
-  os         = EXCLUDED.os,
-  vendor     = EXCLUDED.vendor,
+  hostname     = EXCLUDED.hostname,
+  ipfour       = EXCLUDED.ipfour,
+  ipsix        = EXCLUDED.ipsix,
+  os           = EXCLUDED.os,
+  vendor       = EXCLUDED.vendor,
   network_name = EXCLUDED.network_name,
-  lastscanned = NOW()
+  lastscanned  = NOW()
 RETURNING id
 `
 
