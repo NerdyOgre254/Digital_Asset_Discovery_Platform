@@ -45,8 +45,19 @@ function MainColumn() {
   const totalVulnerabilities = devicesArray.reduce((sum, device) => sum + (device.cve_count || 0), 0);
 
   const lastScan = scansArray.length > 0 ? scansArray[0] : null;
-  const lastScanTime = lastScan?.completed_at ? new Date(lastScan.completed_at) : null;
-  const timeSinceLastScan = lastScanTime ? Math.floor((Date.now() - lastScanTime.getTime()) / (1000 * 60 * 60)) : null;
+  const lastScanTime = lastScan?.started_at
+    ? new Date(lastScan.started_at.endsWith('Z') ? lastScan.started_at : lastScan.started_at + 'Z')
+    : null;
+  const getTimeSinceLastScan = () => {
+    if (!lastScanTime) return null;
+    const minutes = Math.floor((Date.now() - lastScanTime.getTime()) / (1000 * 60));
+    if (minutes < 60) return { value: minutes, unit: 'm' };
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return { value: hours, unit: 'h' };
+    const days = Math.floor(hours / 24);
+    return { value: days, unit: 'd' };
+  };
+  const timeSinceLastScan = getTimeSinceLastScan();
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -62,7 +73,8 @@ function MainColumn() {
   };
 
   const formatTimeAgo = (date) => {
-    const hours = Math.floor((Date.now() - new Date(date).getTime()) / (1000 * 60 * 60));
+    const dateStr = date.endsWith('Z') ? date : date + 'Z';
+    const hours = Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60));
     if (hours < 1) return "Less than an hour ago";
     if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
     const days = Math.floor(hours / 24);
@@ -95,7 +107,7 @@ function MainColumn() {
         />
         <StatCard
           title="Last Scan"
-          value={timeSinceLastScan !== null ? `${timeSinceLastScan}h` : "N/A"}
+          value={timeSinceLastScan !== null ? `${timeSinceLastScan.value}${timeSinceLastScan.unit}` : "N/A"}
           icon={Clock}
           subtitle={timeSinceLastScan !== null ? "ago" : "No scans yet"}
           isLoading={scansLoading}
